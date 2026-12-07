@@ -1,0 +1,297 @@
+/*
+ * Motief – opslag.js
+ * Voortgang in localStorage, plus export naar en import uit een bestand.
+ * Andere code leest en schrijft de save alleen via Motief.opslag.
+ */
+(function () {
+  'use strict';
+
+  var SLEUTEL = 'motief.save';
+  var SLEUTEL_KAPOT = 'motief.save.kapot';
+  var VERSIE = 1;
+  var RANGEN = ['agent', 'rechercheur', 'inspecteur', 'hoofdinspecteur'];
+  var RANGNAMEN = {
+    agent: 'Agent',
+    rechercheur: 'Rechercheur',
+    inspecteur: 'Inspecteur',
+    hoofdinspecteur: 'Hoofdinspecteur'
+  };
+
+  /* ---------- localStorage, met terugval als die niet werkt ---------- */
+
+  var geheugen = {};
+  var opslagWerkt = (function () {
+    try {
+      var proef = '__motief_proef__';
+      window.localStorage.setItem(proef, proef);
+      window.localStorage.removeItem(proef);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  })();
+
+  function lees(sleutel) {
+    if (opslagWerkt) {
+      try { return window.localStorage.getItem(sleutel); } catch (e) { /* val terug */ }
+    }
+    return Object.prototype.hasOwnProperty.call(geheugen, sleutel) ? geheugen[sleutel] : null;
+  }
+
+  function schrijf(sleutel, waarde) {
+    if (opslagWerkt) {
+      try {
+        window.localStorage.setItem(sleutel, waarde);
+        return true;
+      } catch (e) { /* vol of geblokkeerd: val terug */ }
+    }
+    geheugen[sleutel] = waarde;
+    return false;
+  }
+
+  /* ---------- De vorm van een save ---------- */
+
+  function nieuweSave() {
+    var nu = new Date().toISOString();
+    return {
+      app: 'motief',
+      versie: VERSIE,
+      aangemaakt: nu,
+      bijgewerkt: nu,
+      rang: 'agent',
+      punten: 0,
+      // Per zaak-id of seed: { status: 'opgelost' | 'gefaald', punten, datum }
+      zaken: {},
+      // Per hoofdstuk-id van de Academie: datum van voltooien
+      academie: {},
+      // Ids van vrijgespeelde Naslag-pagina's
+      naslag: []
+    };
+  }
+
+  function isObject(x) {
+    return x !== null && typeof x === 'object' && !Array.isArray(x);
+  }
+
+  function isDatum(x) {
+    return typeof x === 'string' && !isNaN(Date.parse(x));
+  }
+
+  // Oudere saves omzetten naar de huidige versie. Nog leeg: er is alleen versie 1.
+  function migreer(save) {
+    return save;
+  }
+
+  /*
+   * Controleert een (geïmporteerde of geladen) save en vult ontbrekende velden aan.
+   * Gooit een Error met een Nederlandse melding als de save niet bruikbaar is.
+   */
+  function controleer(ruw) {
+    if (!isObject(ruw)) {
+      throw new Error('Dit bestand is geen Motief-save.');
+    }
+    if (ruw.app !== 'motief') {
+      throw new Error('Dit bestand is geen Motief-save.');
+    }
+    if (typeof ruw.versie !== 'number' || ruw.versie < 1 || Math.floor(ruw.versie) !== ruw.versie) {
+      throw new Error('De save heeft geen geldige versie.');
+    }
+    if (ruw.versie > VERSIE) {
+      throw new Error('Deze save komt uit een nieuwere versie van Motief en kan hier niet worden geladen.');
+    }
+
+    var save = migreer(ruw);
+    var basis = nieuweSave();
+
+    if (save.rang !== undefined && RANGEN.indexOf(save.rang) === -1) {
+      throw new Error('De save bevat een onbekende rang.');
+    }
+    if (save.punten !== undefined && (typeof save.punten !== 'number' || !isFinite(save.punten))) {
+      throw new Error('De punten in de save zijn ongeldig.');
+    }
+    if (save.zaken !== undefined && !isObject(save.zaken)) {
+      throw new Error('De zaken in de save zijn ongeldig.');
+    }
+    if (save.academie !== undefined && !isObject(save.academie)) {
+      throw new Error('De Academie-voortgang in de save is ongeldig.');
+    }
+    if (save.naslag !== undefined && !Array.isArray(save.naslag)) {
+      throw new Error('De Naslag in de save is ongeldig.');
+    }
+
+    var zaken = {};
+    if (save.zaken) {
+      Object.keys(save.zaken).forEach(function (id) {
+        var z = save.zaken[id];
+        if (!isObject(z) || (z.status !== 'opgelost' && z.status !== 'gefaald')) {
+          throw new Error('Een zaak in de save is ongeldig (' + id + ').');
+        }
+        zaken[id] = {
+          status: z.status,
+          punten: typeof z.punten === 'number' && isFinite(z.punten) ? z.punten : 0,
+          datum: isDatum(z.datum) ? z.datum : null
+        };
+      });
+    }
+
+    return {
+      app: 'motief',
+      versie: VERSIE,
+      aangemaakt: isDatum(save.aangemaakt) ? save.aangemaakt : basis.aangemaakt,
+      bijgewerkt: isDatum(save.bijgewerkt) ? save.bijgewerkt : basis.bijgewerkt,
+      rang: save.rang || basis.rang,
+      punten: typeof save.punten === 'number' ? save.punten : basis.punten,
+      zaken: zaken,
+      academie: save.academie ? Object.assign({}, save.academie) : {},
+      naslag: save.naslag ? save.naslag.filter(function (x) { return typeof x === 'string'; }) : []
+    };
+  }
+
+  /* ---------- Laden en bewaren ---------- */
+
+  function meld(save) {
+    try {
+      window.dispatchEvent(new CustomEvent('motief:opslag', { detail: kopie(save) }));
+    } catch (e) { /* oude browser: geen melding */ }
+  }
+
+  function kopie(save) {
+    return JSON.parse(JSON.stringify(save));
+  }
+
+  // Geeft altijd een bruikbare save terug (een kopie; wijzig via bewaar of wijzig).
+  function laad() {
+    var tekst = lees(SLEUTEL);
+    if (tekst === null) {
+      // Eerste bezoek: meteen vastleggen, zodat "in dienst sinds" niet steeds verschuift.
+      var eerste = nieuweSave();
+      schrijf(SLEUTEL, JSON.stringify(eerste));
+      return eerste;
+    }
+    try {
+      return controleer(JSON.parse(tekst));
+    } catch (e) {
+      // Kapotte save niet weggooien: apart bewaren en opnieuw beginnen.
+      schrijf(SLEUTEL_KAPOT, tekst);
+      var nieuw = nieuweSave();
+      schrijf(SLEUTEL, JSON.stringify(nieuw));
+      return nieuw;
+    }
+  }
+
+  // Bewaart de save. Geeft true als het in localStorage staat, false bij alleen-geheugen.
+  function bewaar(save) {
+    var schoon = controleer(save);
+    schoon.bijgewerkt = new Date().toISOString();
+    var blijvend = schrijf(SLEUTEL, JSON.stringify(schoon));
+    meld(schoon);
+    return blijvend;
+  }
+
+  // Lees, pas aan met een functie, en bewaar in één keer.
+  function wijzig(aanpassing) {
+    var save = laad();
+    aanpassing(save);
+    bewaar(save);
+    return laad();
+  }
+
+  /* ---------- Export en import ---------- */
+
+  function datumVoorBestand(d) {
+    function tweeCijfers(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + tweeCijfers(d.getMonth() + 1) + '-' + tweeCijfers(d.getDate());
+  }
+
+  // Downloadt de huidige save als JSON-bestand. Geeft de bestandsnaam terug.
+  function exporteer() {
+    var save = laad();
+    var tekst = JSON.stringify(save, null, 2);
+    var blob = new Blob([tekst], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var naam = 'motief-save-' + datumVoorBestand(new Date()) + '.json';
+
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = naam;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+    return naam;
+  }
+
+  // Leest een save uit een bestand (File) en vervangt de huidige. Geeft een Promise.
+  function importeer(bestand) {
+    return new Promise(function (klaar, mislukt) {
+      if (!bestand) {
+        mislukt(new Error('Geen bestand gekozen.'));
+        return;
+      }
+      if (bestand.size > 5 * 1024 * 1024) {
+        mislukt(new Error('Dit bestand is te groot voor een Motief-save.'));
+        return;
+      }
+      var lezer = new FileReader();
+      lezer.onerror = function () {
+        mislukt(new Error('Het bestand kon niet worden gelezen.'));
+      };
+      lezer.onload = function () {
+        var ruw;
+        try {
+          ruw = JSON.parse(String(lezer.result));
+        } catch (e) {
+          mislukt(new Error('Dit bestand is geen geldige JSON.'));
+          return;
+        }
+        try {
+          var save = controleer(ruw);
+          var blijvend = schrijf(SLEUTEL, JSON.stringify(save));
+          meld(save);
+          klaar({ save: kopie(save), blijvend: blijvend });
+        } catch (e) {
+          mislukt(e);
+        }
+      };
+      lezer.readAsText(bestand);
+    });
+  }
+
+  /* ---------- Hulpjes voor de rest van de site ---------- */
+
+  function rangNaam(rang) {
+    return RANGNAMEN[rang] || RANGNAMEN.agent;
+  }
+
+  function telling(save) {
+    var opgelost = 0;
+    var gefaald = 0;
+    Object.keys(save.zaken).forEach(function (id) {
+      if (save.zaken[id].status === 'opgelost') opgelost++;
+      else gefaald++;
+    });
+    return { opgelost: opgelost, gefaald: gefaald };
+  }
+
+  // Wijzigingen uit een ander tabblad doorgeven.
+  window.addEventListener('storage', function (e) {
+    if (e.key === SLEUTEL) meld(laad());
+  });
+
+  window.Motief = window.Motief || {};
+  window.Motief.opslag = {
+    VERSIE: VERSIE,
+    RANGEN: RANGEN.slice(),
+    blijvend: opslagWerkt,
+    laad: laad,
+    bewaar: bewaar,
+    wijzig: wijzig,
+    exporteer: exporteer,
+    importeer: importeer,
+    controleer: controleer,
+    rangNaam: rangNaam,
+    telling: telling
+  };
+})();

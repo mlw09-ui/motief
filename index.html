@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motief – Het Bureau</title>
+  <meta name="description" content="Motief: leer hoe mensen denken en liegen, en los daarna zaken op.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="css/basis.css">
+  <link rel="stylesheet" href="css/dossier.css">
+</head>
+<body>
+  <a class="skiplink" href="#inhoud">Naar de inhoud</a>
+
+  <header class="kop">
+    <div class="kop__binnen">
+      <p class="kop__afdeling">Politie Grauwhaven · Recherche</p>
+      <h1 class="kop__titel"><a href="#bureau">Motief</a></h1>
+      <p class="kop__regel getypt" id="dienstregel">Het Bureau</p>
+    </div>
+    <dl class="kop__status" aria-label="Jouw status">
+      <div><dt>Rang</dt><dd data-veld="rang">Agent</dd></div>
+      <div><dt>Opgelost</dt><dd data-veld="opgelost">0</dd></div>
+    </dl>
+  </header>
+
+  <main id="inhoud" class="inhoud" tabindex="-1">
+
+    <!-- Het Bureau: de hub met vijf deuren -->
+    <section class="scherm" data-scherm="bureau" aria-labelledby="bureau-titel">
+      <div class="scherm__kop">
+        <h2 id="bureau-titel">Het Bureau</h2>
+        <p class="getypt gedempt">Vijf deuren. Kies waar je heen gaat, rechercheur.</p>
+      </div>
+
+      <ol class="deuren">
+        <li>
+          <article class="deur deur--dicht" aria-disabled="true">
+            <span class="deur__tab">01</span>
+            <h3 class="deur__titel">De Academie</h3>
+            <p class="deur__tekst getypt">Training in hoe mensen denken en liegen. Optioneel.</p>
+            <span class="stempel stempel--binnenkort" aria-label="Binnenkort beschikbaar">Binnenkort</span>
+          </article>
+        </li>
+        <li>
+          <article class="deur deur--dicht" aria-disabled="true">
+            <span class="deur__tab">02</span>
+            <h3 class="deur__titel">De Campagne</h3>
+            <p class="deur__tekst getypt">Verhaalzaken met een rode draad die door alles heen loopt.</p>
+            <span class="stempel stempel--binnenkort" aria-label="Binnenkort beschikbaar">Binnenkort</span>
+          </article>
+        </li>
+        <li>
+          <article class="deur deur--dicht" aria-disabled="true">
+            <span class="deur__tab">03</span>
+            <h3 class="deur__titel">Dienst draaien</h3>
+            <p class="deur__tekst getypt">Eindeloze losse zaken, ergens ter wereld.</p>
+            <span class="stempel stempel--binnenkort" aria-label="Binnenkort beschikbaar">Binnenkort</span>
+          </article>
+        </li>
+        <li>
+          <a class="deur deur--open" href="#dossierkast">
+            <span class="paperclip" aria-hidden="true"></span>
+            <span class="deur__tab">04</span>
+            <h3 class="deur__titel">Dossierkast</h3>
+            <p class="deur__tekst getypt">Je rang, opgeloste zaken en je save.</p>
+            <span class="deur__actie">Open de kast <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li>
+          <article class="deur deur--dicht" aria-disabled="true">
+            <span class="deur__tab">05</span>
+            <h3 class="deur__titel">Naslag</h3>
+            <p class="deur__tekst getypt">Biases en persoonlijkheden om op te zoeken.</p>
+            <span class="stempel stempel--binnenkort" aria-label="Binnenkort beschikbaar">Binnenkort</span>
+          </article>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Dossierkast: rang, statistieken en save -->
+    <section class="scherm" data-scherm="dossierkast" aria-labelledby="kast-titel" hidden>
+      <div class="scherm__kop">
+        <a class="terug" href="#bureau"><span aria-hidden="true">←</span> Terug naar het Bureau</a>
+        <h2 id="kast-titel">Dossierkast</h2>
+      </div>
+
+      <div class="kast">
+        <article class="papier">
+          <p class="papier__label">Personeelsdossier</p>
+          <h3 class="papier__titel">Rechercheur, naam onbekend</h3>
+          <dl class="gegevens getypt">
+            <div><dt>Rang</dt><dd data-veld="rang">Agent</dd></div>
+            <div><dt>Punten</dt><dd data-veld="punten">0</dd></div>
+            <div><dt>Zaken opgelost</dt><dd data-veld="opgelost">0</dd></div>
+            <div><dt>Zaken gefaald</dt><dd data-veld="gefaald">0</dd></div>
+            <div><dt>In dienst sinds</dt><dd data-veld="aangemaakt">–</dd></div>
+            <div><dt>Laatst bewaard</dt><dd data-veld="bijgewerkt">–</dd></div>
+          </dl>
+          <p class="getypt gedempt leeg-melding">Nog geen zaken in de kast.</p>
+        </article>
+
+        <article class="papier">
+          <p class="papier__label">Save</p>
+          <h3 class="papier__titel">Voortgang bewaren</h3>
+          <p class="getypt">Je voortgang staat in deze browser. Wordt de browser leeggemaakt, dan is hij weg. Exporteer daarom af en toe een kopie naar een bestand.</p>
+          <div class="knoppen">
+            <button type="button" class="knop knop--hoofd" id="knop-export">Exporteer save</button>
+            <button type="button" class="knop" id="knop-import">Importeer save</button>
+            <input type="file" id="bestand-import" accept=".json,application/json" hidden>
+          </div>
+          <p class="melding getypt" id="save-melding" role="status" aria-live="polite"></p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="voet">
+    <p>Motief · Bureau Grauwhaven</p>
+  </footer>
+
+  <script src="js/opslag.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

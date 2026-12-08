@@ -687,6 +687,8 @@
     REGELS: REGELS.slice(),
     controleer: controleer,
     valideerSchema: valideerSchema,
+    botst: botst,
+    minuten: minuten,
     controleerBestand: controleerBestand,
     nodeOpties: nodeOpties,
     verhaalzaakBestanden: verhaalzaakBestanden,

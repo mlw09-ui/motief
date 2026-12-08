@@ -8,7 +8,7 @@
 
   var SLEUTEL = 'motief.save';
   var SLEUTEL_KAPOT = 'motief.save.kapot';
-  var VERSIE = 1;
+  var VERSIE = 2;
   var RANGEN = ['agent', 'rechercheur', 'inspecteur', 'hoofdinspecteur'];
   var RANGNAMEN = {
     agent: 'Agent',
@@ -60,8 +60,10 @@
       bijgewerkt: nu,
       rang: 'agent',
       punten: 0,
-      // Per zaak-id of seed: { status: 'opgelost' | 'gefaald', punten, datum }
+      // Per zaak-id of seed: { status: 'opgelost' | 'gefaald', punten, datum, keuze }
       zaken: {},
+      // Per zaak-id een zaak die nog loopt: { geopend, gevraagd, ontmaskerd, markeringen, notities }
+      lopend: {},
       // Per hoofdstuk-id van de Academie: datum van voltooien
       academie: {},
       // Ids van vrijgespeelde Naslag-pagina's
@@ -77,9 +79,42 @@
     return typeof x === 'string' && !isNaN(Date.parse(x));
   }
 
-  // Oudere saves omzetten naar de huidige versie. Nog leeg: er is alleen versie 1.
+  // Oudere saves omzetten naar de huidige versie.
   function migreer(save) {
-    return save;
+    var s = Object.assign({}, save);
+    if (s.versie === 1) {
+      // Versie 2: voortgang van lopende zaken.
+      s.lopend = {};
+      s.versie = 2;
+    }
+    return s;
+  }
+
+  function tekstLijst(x) {
+    return Array.isArray(x) ? x.filter(function (t) { return typeof t === 'string'; }) : [];
+  }
+
+  function nieuwLopend() {
+    return { geopend: [], gevraagd: [], ontmaskerd: [], markeringen: [], notities: '' };
+  }
+
+  function schoonLopend(l) {
+    return {
+      geopend: tekstLijst(l.geopend),
+      gevraagd: tekstLijst(l.gevraagd),
+      ontmaskerd: tekstLijst(l.ontmaskerd),
+      markeringen: tekstLijst(l.markeringen),
+      notities: typeof l.notities === 'string' ? l.notities.slice(0, 50000) : ''
+    };
+  }
+
+  function schoonKeuze(k) {
+    if (!isObject(k)) return null;
+    return {
+      daders: tekstLijst(k.daders),
+      motief: typeof k.motief === 'string' ? k.motief : '',
+      bewijs: tekstLijst(k.bewijs)
+    };
   }
 
   /*
@@ -115,6 +150,9 @@
     if (save.academie !== undefined && !isObject(save.academie)) {
       throw new Error('De Academie-voortgang in de save is ongeldig.');
     }
+    if (save.lopend !== undefined && !isObject(save.lopend)) {
+      throw new Error('De lopende zaken in de save zijn ongeldig.');
+    }
     if (save.naslag !== undefined && !Array.isArray(save.naslag)) {
       throw new Error('De Naslag in de save is ongeldig.');
     }
@@ -129,8 +167,17 @@
         zaken[id] = {
           status: z.status,
           punten: typeof z.punten === 'number' && isFinite(z.punten) ? z.punten : 0,
-          datum: isDatum(z.datum) ? z.datum : null
+          datum: isDatum(z.datum) ? z.datum : null,
+          keuze: schoonKeuze(z.keuze)
         };
+      });
+    }
+
+    var lopend = {};
+    if (save.lopend) {
+      Object.keys(save.lopend).forEach(function (id) {
+        if (!isObject(save.lopend[id])) throw new Error('Een lopende zaak in de save is ongeldig (' + id + ').');
+        lopend[id] = schoonLopend(save.lopend[id]);
       });
     }
 
@@ -142,6 +189,7 @@
       rang: save.rang || basis.rang,
       punten: typeof save.punten === 'number' ? save.punten : basis.punten,
       zaken: zaken,
+      lopend: lopend,
       academie: save.academie ? Object.assign({}, save.academie) : {},
       naslag: save.naslag ? save.naslag.filter(function (x) { return typeof x === 'string'; }) : []
     };
@@ -280,6 +328,24 @@
     if (e.key === SLEUTEL) meld(laad());
   });
 
+  // De voortgang van één lopende zaak (een kopie).
+  function lopendeZaak(id) {
+    var l = laad().lopend[id];
+    return l ? schoonLopend(l) : nieuwLopend();
+  }
+
+  // Pas de voortgang van één lopende zaak aan en bewaar.
+  function wijzigLopend(id, aanpassing) {
+    var uit;
+    wijzig(function (save) {
+      var l = save.lopend[id] ? schoonLopend(save.lopend[id]) : nieuwLopend();
+      aanpassing(l);
+      save.lopend[id] = l;
+      uit = l;
+    });
+    return uit;
+  }
+
   window.Motief = window.Motief || {};
   window.Motief.opslag = {
     VERSIE: VERSIE,
@@ -288,6 +354,8 @@
     laad: laad,
     bewaar: bewaar,
     wijzig: wijzig,
+    lopendeZaak: lopendeZaak,
+    wijzigLopend: wijzigLopend,
     exporteer: exporteer,
     importeer: importeer,
     controleer: controleer,

@@ -45,12 +45,12 @@
           </article>
         </li>
         <li>
-          <article class="deur deur--dicht" aria-disabled="true">
+          <a class="deur deur--open" href="#campagne">
             <span class="deur__tab">02</span>
             <h3 class="deur__titel">De Campagne</h3>
             <p class="deur__tekst getypt">Verhaalzaken met een rode draad die door alles heen loopt.</p>
-            <span class="stempel stempel--binnenkort" aria-label="Binnenkort beschikbaar">Binnenkort</span>
-          </article>
+            <span class="deur__actie">Naar de zaken <span aria-hidden="true">→</span></span>
+          </a>
         </li>
         <li>
           <article class="deur deur--dicht" aria-disabled="true">
@@ -78,6 +78,21 @@
           </article>
         </li>
       </ol>
+    </section>
+
+    <!-- De Campagne: lijst met verhaalzaken -->
+    <section class="scherm" data-scherm="campagne" aria-labelledby="campagne-titel" hidden>
+      <div class="scherm__kop">
+        <a class="terug" href="#bureau"><span aria-hidden="true">←</span> Terug naar het Bureau</a>
+        <h2 id="campagne-titel">De Campagne</h2>
+        <p class="getypt gedempt">Verhaalzaken, overal ter wereld. Ze liggen klaar op je bureau.</p>
+      </div>
+      <div id="campagne-lijst"></div>
+    </section>
+
+    <!-- Een zaak spelen -->
+    <section class="scherm" data-scherm="zaak" aria-label="Zaak" hidden>
+      <div id="zaak-wortel"></div>
     </section>
 
     <!-- Dossierkast: rang, statistieken en save -->
@@ -123,6 +138,12 @@
   </footer>
 
   <script src="js/opslag.js"></script>
+  <script src="js/dom.js"></script>
+  <script src="js/checker/checker.js"></script>
+  <script src="js/zaak/notitieboek.js"></script>
+  <script src="js/zaak/confronteren.js"></script>
+  <script src="js/zaak/speler.js"></script>
+  <script src="js/campagne.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

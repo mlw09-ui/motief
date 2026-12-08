@@ -14,18 +14,29 @@
     return Array.prototype.slice.call(document.querySelectorAll('[data-scherm]'));
   }
 
+  // Adressen: #bureau, #dossierkast, #campagne, #zaak/<zaak-id>
   function toonScherm(eersteKeer) {
-    var naam = (window.location.hash || '').replace('#', '') || STANDAARD;
+    var adres = (window.location.hash || '').replace(/^#/, '') || STANDAARD;
+    var delen = adres.split('/');
+    var naam = delen[0];
+    var param = delen.slice(1).join('/');
     var lijst = schermen();
     var bestaat = lijst.some(function (s) { return s.getAttribute('data-scherm') === naam; });
-    if (!bestaat) naam = STANDAARD;
+    if (!bestaat || (naam === 'zaak' && !param)) naam = STANDAARD;
 
     lijst.forEach(function (s) {
       s.hidden = s.getAttribute('data-scherm') !== naam;
     });
 
-    var kop = document.querySelector('[data-scherm="' + naam + '"] h2');
-    document.title = 'Motief – ' + (kop ? kop.textContent : 'Het Bureau');
+    if (naam === 'zaak') {
+      // De speler zet zelf de titel zodra de zaak geladen is.
+      document.title = 'Motief – Zaak';
+      window.Motief.speler.open(param);
+    } else {
+      if (naam === 'campagne') window.Motief.campagne.toon();
+      var kop = document.querySelector('[data-scherm="' + naam + '"] h2');
+      document.title = 'Motief – ' + (kop ? kop.textContent : 'Het Bureau');
+    }
 
     if (!eersteKeer) {
       window.scrollTo(0, 0);

@@ -1,0 +1,748 @@
+/*
+ * Motief – speler.js
+ * Een zaak spelen: briefing, verhoren en doorvragen, bewijs onderzoeken,
+ * confronteren, notitieboek, beschuldigen en de onthulling.
+ *
+ * Elke zaak gaat eerst door de checker. De oplossing verschijnt pas
+ * in de onthulling, na de beschuldiging.
+ */
+(function () {
+  'use strict';
+
+  var M = window.Motief;
+  var opslag = M.opslag;
+  var dom = M.dom;
+  var el = dom.el;
+  var notitieboek = M.notitieboek;
+  var confronteren = M.confronteren;
+
+  var MISDADEN = {
+    moord: 'Moord',
+    diefstal: 'Diefstal',
+    fraude: 'Fraude',
+    vermissing: 'Vermissing',
+    chantage: 'Chantage'
+  };
+
+  var SOORTEN = {
+    camera: 'Camerabeeld',
+    pasjeslog: 'Pasjeslog',
+    telefoon: 'Telefoongegevens',
+    getuige: 'Getuige',
+    sporen: 'Sporenonderzoek',
+    document: 'Document',
+    financieel: 'Financieel'
+  };
+
+  var TABS = [
+    ['briefing', 'Briefing'],
+    ['verhoren', 'Verhoren'],
+    ['bewijs', 'Bewijs'],
+    ['notitieboek', 'Notitieboek'],
+    ['beschuldigen', 'Beschuldigen']
+  ];
+
+  var staat = {
+    zaak: null,
+    tab: 'briefing',
+    verdachte: null,
+    confronteer: null,          // id van de bewering waarvoor je bewijs kiest
+    laatsteConfrontatie: null,  // { bewering, tegenstrijdig, reactie }
+    keuze: { daders: [], motief: null, bewijs: [] },
+    oefenen: false,             // opnieuw spelen zonder punten
+    uitslag: null
+  };
+
+  /* ---------- Laden ---------- */
+
+  function wortel() {
+    return document.getElementById('zaak-wortel');
+  }
+
+  function haalJson(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('Status ' + r.status);
+      return r.json();
+    });
+  }
+
+  var schemaBelofte = null;
+  function laadSchema() {
+    if (!schemaBelofte) {
+      schemaBelofte = haalJson('data/zaken/schema.json').catch(function (e) {
+        schemaBelofte = null;
+        throw e;
+      });
+    }
+    return schemaBelofte;
+  }
+
+  function geldigId(id) {
+    return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id);
+  }
+
+  function toonMelding(tekst, fout) {
+    var w = wortel();
+    dom.leeg(w);
+    w.appendChild(el('div', { class: 'scherm__kop' }, [
+      el('a', { class: 'terug', href: '#campagne' }, [el('span', { 'aria-hidden': 'true' }, '← '), 'Terug naar de Campagne'])
+    ]));
+    w.appendChild(el('div', { class: 'papier melding-blad' }, [
+      el('p', { class: 'getypt' + (fout ? ' melding--fout' : ''), role: fout ? 'alert' : 'status', tekst: tekst })
+    ]));
+  }
+
+  var laadTeller = 0;
+
+  // Laadt een zaak uit data/zaken/ en speelt hem, als hij door de checker komt.
+  function open(id) {
+    var mijn = ++laadTeller;
+    if (!geldigId(id)) {
+      toonMelding('Deze zaak bestaat niet.', true);
+      return;
+    }
+    toonMelding('Dossier ' + id + ' wordt opgehaald…');
+    Promise.all([haalJson('data/zaken/' + id + '.json'), laadSchema()]).then(function (r) {
+      if (mijn !== laadTeller) return;
+      speel(r[0], { schema: r[1] });
+    }, function () {
+      if (mijn !== laadTeller) return;
+      toonMelding('Zaak ' + id + ' kon niet worden geladen. Open Motief via GitHub Pages of een lokale webserver; een los geopend bestand kan geen zaken ophalen.', true);
+    });
+  }
+
+  // Speelt een zaak (object). Met opties.schema gaat hij eerst door de checker.
+  function speel(zaak, opties) {
+    opties = opties || {};
+    var uitslag = M.checker.controleer(zaak, { schema: opties.schema });
+    if (!uitslag.geslaagd) {
+      toonMelding('Zaak ' + uitslag.naam + ' is afgekeurd door de checker en kan niet worden gespeeld.', true);
+      return false;
+    }
+    staat.zaak = zaak;
+    staat.verdachte = zaak.verdachten[0].id;
+    staat.confronteer = null;
+    staat.laatsteConfrontatie = null;
+    staat.keuze = { daders: [], motief: null, bewijs: [] };
+    staat.oefenen = false;
+    staat.uitslag = null;
+    staat.tab = opslag.laad().zaken[zaak.id] ? 'onthulling' : 'briefing';
+    document.title = 'Motief – ' + zaak.titel;
+    render();
+    return true;
+  }
+
+  /* ---------- Hulpjes ---------- */
+
+  function verdachte(id) {
+    return staat.zaak.verdachten.filter(function (v) { return v.id === id; })[0];
+  }
+
+  function verklaring(id) {
+    return staat.zaak.verklaringen.filter(function (v) { return v.verdachte === id; })[0];
+  }
+
+  function bewijsstuk(id) {
+    return staat.zaak.bewijs.filter(function (b) { return b.id === id; })[0];
+  }
+
+  function bewijsNummer(id) {
+    var i = staat.zaak.bewijs.map(function (b) { return b.id; }).indexOf(id);
+    return 'Bewijsstuk ' + (i + 1);
+  }
+
+  function lopend() {
+    return opslag.lopendeZaak(staat.zaak.id);
+  }
+
+  function voegToe(lijst, waarde) {
+    if (lijst.indexOf(waarde) === -1) lijst.push(waarde);
+  }
+
+  function alineas(tekst) {
+    return String(tekst).split(/\n\s*\n/).map(function (a) {
+      return el('p', { tekst: a.trim() });
+    });
+  }
+
+  function rij(label, waarde) {
+    return el('div', {}, [el('dt', { tekst: label }), el('dd', { tekst: waarde })]);
+  }
+
+  function gaNaar(tab) {
+    staat.tab = tab;
+    staat.confronteer = null;
+    staat.laatsteConfrontatie = null;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  // Vaste volgorde die per zaak gelijk blijft (zodat de motieven niet in de volgorde van de verdachten staan).
+  function schud(lijst, zaadTekst) {
+    var h = 2166136261;
+    for (var i = 0; i < zaadTekst.length; i++) {
+      h ^= zaadTekst.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    function volgende() {
+      h = (h + 0x6D2B79F5) | 0;
+      var t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    var kopie = lijst.slice();
+    for (var j = kopie.length - 1; j > 0; j--) {
+      var k = Math.floor(volgende() * (j + 1));
+      var tmp = kopie[j];
+      kopie[j] = kopie[k];
+      kopie[k] = tmp;
+    }
+    return kopie;
+  }
+
+  function tijd(t) {
+    return t;
+  }
+
+  /* ---------- Opbouw ---------- */
+
+  function render() {
+    var w = wortel();
+    var z = staat.zaak;
+    dom.leeg(w);
+
+    w.appendChild(el('div', { class: 'scherm__kop zaak__kop' }, [
+      el('a', { class: 'terug', href: '#campagne' }, [el('span', { 'aria-hidden': 'true' }, '← '), 'Terug naar de Campagne']),
+      el('p', { class: 'zaak__meta', tekst: MISDADEN[z.misdaad] + ' · ' + z.locatie + ' · Level ' + opslag.rangNaam(z.level) }),
+      el('h2', { tekst: z.titel }),
+      staat.oefenen ? el('p', { class: 'getypt gedempt', tekst: 'Oefenronde: deze keer tellen er geen punten.' }) : null
+    ]));
+
+    if (staat.tab !== 'onthulling') w.appendChild(tabbalk());
+
+    var tabs = {
+      briefing: toonBriefing,
+      verhoren: toonVerhoren,
+      bewijs: toonBewijs,
+      notitieboek: function () { return notitieboek.toon(z, render); },
+      beschuldigen: toonBeschuldigen,
+      onthulling: toonOnthulling
+    };
+    w.appendChild(el('div', { class: 'zaak__inhoud' }, tabs[staat.tab]()));
+  }
+
+  function tabbalk() {
+    var l = lopend();
+    var tellers = {
+      bewijs: l.geopend.length + '/' + staat.zaak.bewijs.length,
+      notitieboek: l.markeringen.length ? String(l.markeringen.length) : ''
+    };
+    return el('nav', { class: 'tabs', 'aria-label': 'Onderdelen van de zaak' }, TABS.map(function (t) {
+      return el('button', {
+        type: 'button',
+        class: 'tab',
+        'aria-current': staat.tab === t[0] ? 'page' : null,
+        onclick: function () { gaNaar(t[0]); }
+      }, [t[1], tellers[t[0]] ? el('span', { class: 'tab__teller', tekst: tellers[t[0]] }) : null]);
+    }));
+  }
+
+  /* ---------- Briefing ---------- */
+
+  function toonBriefing() {
+    var z = staat.zaak;
+    return [
+      el('div', { class: 'kolommen kolommen--breed' }, [
+        el('article', { class: 'papier dossierblad' }, [
+          el('p', { class: 'papier__label', tekst: 'Briefing' }),
+          el('h3', { class: 'papier__titel', tekst: z.titel }),
+          el('div', { class: 'getypt dossierblad__tekst' }, alineas(z.inleiding))
+        ]),
+        el('aside', { class: 'papier' }, [
+          el('p', { class: 'papier__label', tekst: 'Zaakgegevens' }),
+          el('dl', { class: 'gegevens getypt' }, [
+            rij('Misdaad', MISDADEN[z.misdaad]),
+            rij('Locatie', z.locatie),
+            rij('Level', opslag.rangNaam(z.level)),
+            rij('Verdachten', String(z.verdachten.length)),
+            rij('Bewijsstukken', String(z.bewijs.length))
+          ]),
+          el('div', { class: 'knoppen' }, [
+            el('button', { type: 'button', class: 'knop knop--hoofd', onclick: function () { gaNaar('verhoren'); } }, 'Begin met de verhoren')
+          ])
+        ])
+      ]),
+      el('section', { class: 'verdachten-overzicht' }, [
+        el('h3', { class: 'sectiekop', tekst: 'De verdachten' }),
+        el('ul', { class: 'polaroidrij' }, z.verdachten.map(function (v) {
+          return el('li', {}, [
+            el('button', {
+              type: 'button',
+              class: 'polaroidknop',
+              'aria-label': 'Verhoor ' + v.naam,
+              onclick: function () { staat.verdachte = v.id; gaNaar('verhoren'); }
+            }, dom.polaroid(v))
+          ]);
+        }))
+      ])
+    ];
+  }
+
+  /* ---------- Verhoren ---------- */
+
+  function toonVerhoren() {
+    var z = staat.zaak;
+    var l = lopend();
+    var v = verdachte(staat.verdachte);
+    var verkl = verklaring(v.id);
+
+    var keuze = el('ul', { class: 'polaroidrij polaroidrij--klein', 'aria-label': 'Kies wie je verhoort' }, z.verdachten.map(function (d) {
+      var gekozen = d.id === v.id;
+      return el('li', {}, [
+        el('button', {
+          type: 'button',
+          class: 'polaroidknop',
+          'aria-pressed': gekozen ? 'true' : 'false',
+          onclick: function () {
+            staat.verdachte = d.id;
+            staat.confronteer = null;
+            staat.laatsteConfrontatie = null;
+            render();
+          }
+        }, dom.polaroid(d, gekozen ? 'polaroid--gekozen' : ''))
+      ]);
+    }));
+
+    return [
+      keuze,
+      el('div', { class: 'kolommen' }, [
+        el('article', { class: 'papier verhoor' }, [
+          el('p', { class: 'papier__label', tekst: 'Verhoor · ' + v.rol }),
+          el('h3', { class: 'papier__titel', tekst: 'Verklaring van ' + v.naam }),
+          el('ol', { class: 'beweringen' }, verkl.beweringen.map(function (b) { return toonBewering(v, b, l); }))
+        ]),
+        el('article', { class: 'papier' }, [
+          el('p', { class: 'papier__label', tekst: 'Verhoor · ' + v.naam }),
+          el('h3', { class: 'papier__titel', tekst: 'Doorvragen' }),
+          el('ol', { class: 'doorvragen' }, verkl.doorvragen.map(function (d, i) { return toonDoorvraag(v, d, i, l); }))
+        ])
+      ])
+    ];
+  }
+
+  function toonBewering(v, b, l) {
+    var z = staat.zaak;
+    var ontmaskerd = l.ontmaskerd.indexOf(b.id) !== -1;
+    var kiest = staat.confronteer === b.id;
+    var laatste = staat.laatsteConfrontatie && staat.laatsteConfrontatie.bewering === b.id ? staat.laatsteConfrontatie : null;
+
+    return el('li', { class: 'bewering' + (ontmaskerd ? ' bewering--ontmaskerd' : '') }, [
+      el('p', { class: 'getypt bewering__tekst', tekst: '“' + b.tekst + '”' }),
+      ontmaskerd ? el('span', { class: 'stempel stempel--klein', tekst: 'Tegenstrijdig' }) : null,
+      el('div', { class: 'acties' }, [
+        notitieboek.markeerKnop(z.id, 'bewering:' + b.id, render),
+        el('button', {
+          type: 'button',
+          class: 'tekstknop',
+          'aria-expanded': kiest ? 'true' : 'false',
+          onclick: function () {
+            staat.confronteer = kiest ? null : b.id;
+            staat.laatsteConfrontatie = null;
+            render();
+          }
+        }, kiest ? 'Annuleer' : 'Confronteer met bewijs')
+      ]),
+      kiest ? kiesBewijs(v, b, l) : null,
+      laatste ? toonReactie(v, laatste) : null
+    ]);
+  }
+
+  function kiesBewijs(v, b, l) {
+    var geopend = staat.zaak.bewijs.filter(function (bw) { return l.geopend.indexOf(bw.id) !== -1; });
+    if (!geopend.length) {
+      return el('div', { class: 'kiezer' }, [
+        el('p', { class: 'gedempt', tekst: 'Je hebt nog geen bewijs onderzocht. Open eerst bewijsstukken bij Bewijs.' })
+      ]);
+    }
+    return el('div', { class: 'kiezer' }, [
+      el('p', { class: 'kiezer__titel', tekst: 'Welk bewijs houd je tegen deze bewering?' }),
+      el('ul', {}, geopend.map(function (bw) {
+        return el('li', {}, [
+          el('button', { type: 'button', class: 'kiezer__optie', onclick: function () { doeConfrontatie(v, b, bw); } }, [
+            el('span', { class: 'kiezer__soort', tekst: bewijsNummer(bw.id) + ' · ' + SOORTEN[bw.soort] }),
+            el('span', { class: 'getypt', tekst: bw.tekst })
+          ])
+        ]);
+      }))
+    ]);
+  }
+
+  function doeConfrontatie(v, b, bw) {
+    var u = confronteren.confronteer(staat.zaak, v.id, b, bw);
+    opslag.wijzigLopend(staat.zaak.id, function (l) {
+      if (u.tegenstrijdig) voegToe(l.ontmaskerd, b.id);
+      if (u.doorvraag !== -1) voegToe(l.gevraagd, v.id + ':' + u.doorvraag);
+    });
+    staat.confronteer = null;
+    staat.laatsteConfrontatie = { bewering: b.id, tegenstrijdig: u.tegenstrijdig, reactie: u.reactie };
+    render();
+  }
+
+  function toonReactie(v, c) {
+    return el('div', { class: 'reactie' + (c.tegenstrijdig ? ' reactie--raak' : ''), role: 'status' }, [
+      el('p', { class: 'reactie__uitkomst', tekst: c.tegenstrijdig ? 'Tegenstrijdigheid gevonden.' : 'Geen tegenstrijdigheid.' }),
+      el('blockquote', { class: 'reactie__tekst' }, [
+        el('p', { class: 'getypt', tekst: '“' + c.reactie + '”' }),
+        el('footer', { tekst: '— ' + v.naam })
+      ])
+    ]);
+  }
+
+  function toonDoorvraag(v, d, i, l) {
+    var z = staat.zaak;
+    var sleutel = v.id + ':' + i;
+    var gesteld = l.gevraagd.indexOf(sleutel) !== -1;
+    var open = d.nodig === null || l.geopend.indexOf(d.nodig) !== -1;
+
+    if (gesteld) {
+      return el('li', { class: 'doorvraag doorvraag--gesteld' }, [
+        el('p', { class: 'doorvraag__vraag', tekst: d.vraag }),
+        el('p', { class: 'getypt doorvraag__antwoord', tekst: '“' + d.antwoord + '”' }),
+        el('div', { class: 'acties' }, [notitieboek.markeerKnop(z.id, 'antwoord:' + sleutel, render)])
+      ]);
+    }
+    if (!open) {
+      return el('li', { class: 'doorvraag doorvraag--dicht' }, [
+        el('span', { class: 'slot', 'aria-hidden': 'true' }),
+        el('span', { tekst: 'Deze vraag gaat open als je het juiste bewijs hebt onderzocht.' })
+      ]);
+    }
+    return el('li', { class: 'doorvraag' }, [
+      el('button', {
+        type: 'button',
+        class: 'vraagknop',
+        onclick: function () {
+          opslag.wijzigLopend(z.id, function (lp) { voegToe(lp.gevraagd, sleutel); });
+          render();
+        }
+      }, [el('span', { class: 'vraagknop__label', tekst: 'Vraag' }), el('span', { tekst: d.vraag })])
+    ]);
+  }
+
+  /* ---------- Bewijs ---------- */
+
+  function toonBewijs() {
+    var z = staat.zaak;
+    var l = lopend();
+    return [
+      el('p', { class: 'getypt gedempt uitleg', tekst: 'Onderzoek een bewijsstuk om het in je dossier te krijgen. Sommige doorvragen gaan pas open als je het juiste bewijs hebt.' }),
+      el('ol', { class: 'bewijsrooster' }, z.bewijs.map(function (bw, i) {
+        var open = l.geopend.indexOf(bw.id) !== -1;
+        if (!open) {
+          return el('li', {}, [
+            el('article', { class: 'envelop' }, [
+              el('p', { class: 'envelop__label', tekst: 'Bewijsstuk ' + (i + 1) }),
+              el('p', { class: 'envelop__soort', tekst: SOORTEN[bw.soort] }),
+              el('button', {
+                type: 'button',
+                class: 'knop',
+                onclick: function () {
+                  opslag.wijzigLopend(z.id, function (lp) { voegToe(lp.geopend, bw.id); });
+                  render();
+                }
+              }, 'Onderzoek')
+            ])
+          ]);
+        }
+        return el('li', {}, [
+          el('article', { class: 'bewijsstuk' }, [
+            el('span', { class: 'paperclip', 'aria-hidden': 'true' }),
+            el('p', { class: 'papier__label', tekst: 'Bewijsstuk ' + (i + 1) + ' · ' + SOORTEN[bw.soort] }),
+            el('p', { class: 'getypt', tekst: bw.tekst }),
+            el('div', { class: 'acties' }, [notitieboek.markeerKnop(z.id, 'bewijs:' + bw.id, render)])
+          ])
+        ]);
+      }))
+    ];
+  }
+
+  /* ---------- Beschuldigen ---------- */
+
+  function aantalDaders() {
+    return staat.zaak.level === 'hoofdinspecteur' ? 2 : 1;
+  }
+
+  function toonBeschuldigen() {
+    var z = staat.zaak;
+    var l = lopend();
+    var k = staat.keuze;
+    var aantal = aantalDaders();
+    var geopend = z.bewijs.filter(function (bw) { return l.geopend.indexOf(bw.id) !== -1; });
+    var motieven = schud(z.verdachten.map(function (v) { return v.motief; }).filter(function (m, i, a) { return a.indexOf(m) === i; }), z.id);
+
+    // Alleen bewijs dat je hebt onderzocht telt mee.
+    k.bewijs = k.bewijs.filter(function (id) { return l.geopend.indexOf(id) !== -1; });
+
+    var knop = el('button', { type: 'submit', class: 'knop knop--hoofd' }, 'Beschuldig');
+    var hint = el('p', { class: 'gedempt klein', role: 'status', 'aria-live': 'polite' });
+
+    function werkBij() {
+      var mist = [];
+      if (k.daders.length !== aantal) mist.push(aantal === 1 ? 'wie' : 'twee daders');
+      if (!k.motief) mist.push('het motief');
+      if (!k.bewijs.length) mist.push('bewijs');
+      knop.disabled = mist.length > 0;
+      hint.textContent = mist.length ? 'Nog kiezen: ' + mist.join(', ') + '.' : 'Alles gekozen. Een beschuldiging is definitief.';
+    }
+
+    var wie = el('fieldset', { class: 'keuzeveld' }, [
+      el('legend', { tekst: aantal === 1 ? 'Wie heeft het gedaan?' : 'Wie hebben het gedaan? Kies er twee.' }),
+      el('div', { class: 'keuzes keuzes--polaroid' }, z.verdachten.map(function (v) {
+        var invoer = el('input', {
+          type: aantal === 1 ? 'radio' : 'checkbox',
+          name: 'wie',
+          value: v.id,
+          checked: k.daders.indexOf(v.id) !== -1,
+          onchange: function (e) {
+            if (aantal === 1) {
+              k.daders = [v.id];
+            } else if (e.target.checked) {
+              if (k.daders.length >= aantal) { e.target.checked = false; return; }
+              voegToe(k.daders, v.id);
+            } else {
+              k.daders = k.daders.filter(function (id) { return id !== v.id; });
+            }
+            werkBij();
+          }
+        });
+        return el('label', { class: 'keuze keuze--polaroid' }, [invoer, dom.polaroid(v)]);
+      }))
+    ]);
+
+    var motief = el('fieldset', { class: 'keuzeveld' }, [
+      el('legend', { tekst: 'Wat was het motief?' }),
+      el('div', { class: 'keuzes' }, motieven.map(function (m) {
+        return el('label', { class: 'keuze' }, [
+          el('input', {
+            type: 'radio',
+            name: 'motief',
+            value: m,
+            checked: k.motief === m,
+            onchange: function () { k.motief = m; werkBij(); }
+          }),
+          el('span', { class: 'getypt', tekst: m })
+        ]);
+      }))
+    ]);
+
+    var bewijs = el('fieldset', { class: 'keuzeveld' }, [
+      el('legend', { tekst: 'Met welk bewijs maak je het hard?' }),
+      geopend.length
+        ? el('div', { class: 'keuzes' }, geopend.map(function (bw) {
+            return el('label', { class: 'keuze' }, [
+              el('input', {
+                type: 'checkbox',
+                name: 'bewijs',
+                value: bw.id,
+                checked: k.bewijs.indexOf(bw.id) !== -1,
+                onchange: function (e) {
+                  if (e.target.checked) voegToe(k.bewijs, bw.id);
+                  else k.bewijs = k.bewijs.filter(function (id) { return id !== bw.id; });
+                  werkBij();
+                }
+              }),
+              el('span', {}, [
+                el('span', { class: 'kiezer__soort', tekst: bewijsNummer(bw.id) + ' · ' + SOORTEN[bw.soort] }),
+                el('span', { class: 'getypt', tekst: bw.tekst })
+              ])
+            ]);
+          }))
+        : el('p', { class: 'gedempt', tekst: 'Je hebt nog geen bewijs onderzocht. Zonder bewijs kun je niemand beschuldigen.' })
+    ]);
+
+    var formulier = el('form', {
+      class: 'papier beschuldiging',
+      onsubmit: function (e) {
+        e.preventDefault();
+        if (knop.disabled) return;
+        var tekst = staat.oefenen
+          ? 'Weet je het zeker? (Oefenronde, er tellen geen punten.)'
+          : 'Een beschuldiging is definitief: daarna zie je de oplossing. Weet je het zeker?';
+        if (window.confirm(tekst)) beschuldig();
+      }
+    }, [
+      el('p', { class: 'papier__label', tekst: 'Beschuldiging' }),
+      el('h3', { class: 'papier__titel', tekst: 'Wie, waarom, en hoe weet je het?' }),
+      wie,
+      motief,
+      bewijs,
+      el('div', { class: 'knoppen' }, [knop]),
+      hint
+    ]);
+
+    werkBij();
+    return formulier;
+  }
+
+  // Beoordeelt een keuze. Punten: wie goed +50, motief +25, bewijs +25; verkeerde dader −25.
+  function beoordeel(zaak, keuze) {
+    var daders = zaak.oplossing.daders;
+    var wie = keuze.daders.length === daders.length && keuze.daders.every(function (id) { return daders.indexOf(id) !== -1; });
+    var motief = keuze.motief === zaak.oplossing.motief;
+    var bewijs = keuze.bewijs.some(function (id) { return zaak.oplossing.sleutelbewijs.indexOf(id) !== -1; });
+    var punten = wie ? 50 + (motief ? 25 : 0) + (bewijs ? 25 : 0) : -25;
+    return { opgelost: wie, wie: wie, motief: motief, bewijs: bewijs, punten: punten };
+  }
+
+  function beschuldig() {
+    var z = staat.zaak;
+    var keuze = {
+      daders: staat.keuze.daders.slice(),
+      motief: staat.keuze.motief,
+      bewijs: staat.keuze.bewijs.slice()
+    };
+    var b = beoordeel(z, keuze);
+    var telt = !staat.oefenen && !opslag.laad().zaken[z.id];
+    if (telt) {
+      opslag.wijzig(function (s) {
+        s.zaken[z.id] = {
+          status: b.opgelost ? 'opgelost' : 'gefaald',
+          punten: b.punten,
+          datum: new Date().toISOString(),
+          keuze: keuze
+        };
+        s.punten = Math.max(0, s.punten + b.punten);
+      });
+    }
+    staat.uitslag = { keuze: keuze, beoordeling: b, oefening: !telt };
+    gaNaar('onthulling');
+  }
+
+  /* ---------- Onthulling ---------- */
+
+  function oordeel(goed) {
+    return el('span', { class: 'oordeel ' + (goed ? 'oordeel--goed' : 'oordeel--fout'), tekst: goed ? 'Goed' : 'Fout' });
+  }
+
+  function toonOnthulling() {
+    var z = staat.zaak;
+    var opgeslagen = opslag.laad().zaken[z.id];
+    var u = staat.uitslag;
+    if (!u && opgeslagen && opgeslagen.keuze) {
+      u = { keuze: opgeslagen.keuze, beoordeling: beoordeel(z, opgeslagen.keuze), oefening: false };
+    }
+    if (!u) {
+      staat.tab = 'briefing';
+      return toonBriefing();
+    }
+    var b = u.beoordeling;
+    var punten = u.oefening
+      ? 'Oefenronde: geen punten.'
+      : (opgeslagen ? opgeslagen.punten : b.punten) + ' punten';
+
+    var namen = function (ids) { return ids.map(function (id) { var v = verdachte(id); return v ? v.naam : '?'; }).join(' en '); };
+
+    var kop = el('section', { class: 'papier onthulling__kop' }, [
+      el('p', { class: 'papier__label', tekst: 'Onthulling' }),
+      el('span', { class: 'stempel stempel--groot' + (b.opgelost ? '' : ' stempel--mislukt'), tekst: b.opgelost ? 'Opgelost' : 'Niet opgelost' }),
+      el('p', { class: 'getypt onthulling__punten', tekst: punten }),
+      el('table', { class: 'uitslag' }, [
+        el('caption', { class: 'papier__label', tekst: 'Jouw beschuldiging' }),
+        el('tbody', {}, [
+          el('tr', {}, [el('th', { scope: 'row', tekst: 'Wie' }), el('td', { class: 'getypt', tekst: namen(u.keuze.daders) }), el('td', {}, oordeel(b.wie))]),
+          el('tr', {}, [el('th', { scope: 'row', tekst: 'Motief' }), el('td', { class: 'getypt', tekst: u.keuze.motief || '–' }), el('td', {}, oordeel(b.motief))]),
+          el('tr', {}, [
+            el('th', { scope: 'row', tekst: 'Bewijs' }),
+            el('td', { class: 'getypt', tekst: u.keuze.bewijs.map(bewijsNummer).join(', ') || '–' }),
+            el('td', {}, oordeel(b.bewijs))
+          ])
+        ])
+      ])
+    ]);
+
+    var daders = z.oplossing.daders.map(verdachte);
+    var oplossing = el('section', { class: 'papier' }, [
+      el('p', { class: 'papier__label', tekst: 'De oplossing' }),
+      el('h3', { class: 'papier__titel', tekst: daders.length === 1 ? 'De dader' : 'De daders' }),
+      el('ul', { class: 'polaroidrij polaroidrij--klein' }, daders.map(function (v) {
+        return el('li', {}, dom.polaroid(v, 'polaroid--dader'));
+      })),
+      el('dl', { class: 'gegevens getypt' }, [rij('Motief', z.oplossing.motief)]),
+      el('p', { class: 'papier__label', tekst: 'Sleutelbewijs' }),
+      el('ul', { class: 'lijst' }, z.oplossing.sleutelbewijs.map(function (id) {
+        var bw = bewijsstuk(id);
+        return el('li', {}, [
+          el('span', { class: 'kiezer__soort', tekst: bewijsNummer(id) + ' · ' + SOORTEN[bw.soort] }),
+          el('p', { class: 'getypt', tekst: bw.tekst })
+        ]);
+      }))
+    ]);
+
+    var leugens = [];
+    z.verklaringen.forEach(function (v) {
+      v.beweringen.forEach(function (bew) {
+        if (!bew.klopt) leugens.push({ wie: verdachte(v.verdachte), b: bew });
+      });
+    });
+    var leugenblad = el('section', { class: 'papier' }, [
+      el('p', { class: 'papier__label', tekst: 'De leugens' }),
+      el('h3', { class: 'papier__titel', tekst: 'Wat niet klopte' }),
+      el('ul', { class: 'lijst' }, leugens.map(function (x) {
+        var door = x.b.weerlegdDoor.map(function (ref) {
+          var bw = bewijsstuk(ref);
+          return bw ? bewijsNummer(ref) : 'een andere verklaring';
+        });
+        return el('li', {}, [
+          el('span', { class: 'kiezer__soort', tekst: x.wie.naam + (x.b.liegtOver === 'geheim' ? ' · loog over een geheim' : ' · loog over de daad') }),
+          el('p', { class: 'getypt', tekst: '“' + x.b.tekst + '”' }),
+          door.length ? el('p', { class: 'gedempt klein', tekst: 'Weerlegd door: ' + door.join(', ') + '.' }) : null
+        ]);
+      }))
+    ]);
+
+    var gebeurd = z.waarheid
+      .filter(function (g) { return z.oplossing.daders.indexOf(g.wie) !== -1; })
+      .sort(function (a, c) { return M.checker.minuten(a.van) - M.checker.minuten(c.van); });
+    var tijdlijn = el('section', { class: 'papier' }, [
+      el('p', { class: 'papier__label', tekst: 'Wat er echt gebeurde' }),
+      el('ol', { class: 'tijdlijn' }, gebeurd.map(function (g) {
+        return el('li', { class: g.daad ? 'tijdlijn__daad' : '' }, [
+          el('span', { class: 'tijdlijn__tijd', tekst: tijd(g.van) + '–' + tijd(g.tot) }),
+          el('span', { class: 'getypt', tekst: verdachte(g.wie).naam + ' ' + g.wat })
+        ]);
+      }))
+    ]);
+
+    var knoppen = el('div', { class: 'knoppen' }, [
+      el('a', { class: 'knop knop--licht', href: '#campagne' }, 'Terug naar de Campagne'),
+      el('button', {
+        type: 'button',
+        class: 'knop knop--licht',
+        onclick: function () {
+          opslag.wijzigLopend(z.id, function (l) {
+            l.geopend = [];
+            l.gevraagd = [];
+            l.ontmaskerd = [];
+          });
+          staat.oefenen = true;
+          staat.uitslag = null;
+          staat.keuze = { daders: [], motief: null, bewijs: [] };
+          gaNaar('briefing');
+        }
+      }, 'Opnieuw spelen (oefenronde)')
+    ]);
+
+    return [
+      kop,
+      el('div', { class: 'kolommen' }, [oplossing, leugenblad]),
+      tijdlijn,
+      knoppen
+    ];
+  }
+
+  M.speler = {
+    open: open,
+    speel: speel,
+    beoordeel: beoordeel
+  };
+})();

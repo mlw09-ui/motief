@@ -11,6 +11,10 @@
   --accent: #8B1E1E;
   --gedempt: #6B7280;
   --licht-op-donker: #D8D2C4;
+  --accent-donker: #741818;
+  --metaal: #8A8F98;
+  --lijn-papier: #CFC4AE;
+  --markeer: rgba(139, 30, 30, .12);
 
   /* Letters */
   --letter-getypt: "Courier Prime", "Courier New", Courier, monospace;
@@ -226,7 +230,7 @@ a {
 }
 
 .knop--hoofd:hover {
-  background: #741818;
+  background: var(--accent-donker);
 }
 
 /* Voet */

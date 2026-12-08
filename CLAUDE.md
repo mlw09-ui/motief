@@ -39,6 +39,7 @@ Elke zaak, met de hand geschreven of gegenereerd, gebruikt exact het JSON-formaa
 - `node js/checker/checker.js` controleert alle verhaalzaken in `data/zaken/` en meldt per zaak alleen `geslaagd` of `gefaald (regels)`. Met `--uitleg` komen de meldingen erbij; die noemen alleen de soort fout, nooit inhoud.
 - `node --test tests/` draait de tests: nep-zaken in `tests/nepzaken/` (verzonnen, geen spoilers) en alle verhaalzaken op geslaagd/gefaald.
 - Draai beide na elke wijziging aan een zaak, de checker of het schema.
+- De speler test je in de browser met `tests/nepzaken/goed.json` (via `Motief.speler.speel(zaak, { schema })`). Echte zaken test je alleen met tellingen en ja/nee-uitkomsten: geen screenshots, `read_page`, `get_page_text` of `navigate` naar `#zaak/<echte-id>`, want die tonen inhoud of de titel.
 - Nieuwe fout-nep-zaak? Zet hem in `tests/nepzaken/fout-*.json` en voeg de verwachte regel toe aan `VERWACHT` in `tests/checker.test.js`.
 
 ## 4. Stijl: strak dossier

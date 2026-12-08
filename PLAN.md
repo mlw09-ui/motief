@@ -128,6 +128,7 @@ De kern: een verklaring is geen lap tekst, maar een rij losse **beweringen**. El
 - Het precieze formaat staat als JSON-schema in `data/zaken/schema.json`.
 - `liegtOver` is `"daad"` (de dader verbergt de misdaad), `"geheim"` (een onschuldige verbergt iets anders) of `null`.
 - `doorvragen` met `nodig` gaat pas open als je dat bewijs hebt; zo werkt confronteren.
+- `bewijs[].vrijDoor` (optioneel) zegt hoe je een bewijsstuk verdient. Zonder dit veld ligt het vanaf het begin klaar. Anders is het een lijst met bronnen, waarvan er één genoeg is: een bewijs-id (`"b2"`: komt vrij als je dat bewijsstuk onderzoekt) of een doorvraag als `"v1:0"` (verdachte `v1`, doorvraag 0, tellend vanaf 0; komt vrij als je die vraag stelt). Voorbeeld: `"vrijDoor": ["b2", "v3:1"]`. De checker test dat al het bewijs zo bereikbaar is.
 - `seed` is het nummer van een gegenereerde zaak; voor verhaalzaken blijft het `null`.
 - Persoonlijkheid zijn scores van 0 tot 100, geen labels.
 
@@ -172,6 +173,7 @@ De checker test elke zaak automatisch, zodat jij nooit hoeft te spieken. Hij dra
 - **Realistisch**: gebouwen, beroepen, namen, bedragen en de misdaad passen bij de plek en de mensen.
 - **Het level klopt**: het aantal denkstappen past bij Agent, Rechercheur, Inspecteur of Hoofdinspecteur.
 - **De tekst is af**: geen lege plekken zoals `{naam}` en geen kapotte zinnen.
+- **Al het bewijs is bereikbaar**: via `vrijDoor` en `nodig` kun je vanaf het begin elk bewijsstuk en elke doorvraag bereiken, zonder kringetjes.
 
 Claude Code meldt alleen *geslaagd* of *gefaald* met het zaak-id of de seed, nooit de inhoud of de oplossing.
 

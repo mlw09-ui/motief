@@ -32,7 +32,8 @@
     'waarheid-klopt',
     'realistisch',
     'level-klopt',
-    'tekst-af'
+    'tekst-af',
+    'bewijs-bereikbaar'
   ];
 
   var LEVELS = {
@@ -262,6 +263,62 @@
   }
 
   /* =====================================================================
+   * Bewijs verdienen (vrijDoor)
+   * ===================================================================== */
+
+  // Een doorvraag-sleutel: "v1:0" is doorvraag 0 van verdachte v1.
+  function bestaatDoorvraag(zaak, sleutel) {
+    var delen = sleutel.split(':');
+    var v = zaak.verklaringen.filter(function (x) { return x.verdachte === delen[0]; })[0];
+    return !!(v && v.doorvragen[Number(delen[1])]);
+  }
+
+  // Ligt dit bewijs vrij, gegeven wat de speler al heeft onderzocht en gevraagd?
+  function isVrij(bewijs, geopend, gevraagd) {
+    if (!bewijs.vrijDoor) return true;
+    return bewijs.vrijDoor.some(function (bron) {
+      return bron.indexOf(':') === -1 ? geopend.indexOf(bron) !== -1 : gevraagd.indexOf(bron) !== -1;
+    });
+  }
+
+  // Ids van al het bewijs dat nu vrij ligt.
+  function vrijBewijs(zaak, geopend, gevraagd) {
+    return zaak.bewijs
+      .filter(function (b) { return isVrij(b, geopend || [], gevraagd || []); })
+      .map(function (b) { return b.id; });
+  }
+
+  /*
+   * Speelt de zaak "perfect nieuwsgierig" door: onderzoek alles wat vrij ligt en
+   * stel elke vraag die open is, tot er niets nieuws meer bijkomt.
+   * Geeft terug wat je uiteindelijk kunt bereiken.
+   */
+  function bereikbaar(zaak) {
+    var geopend = [];
+    var gevraagd = [];
+    var nieuw = true;
+    while (nieuw) {
+      nieuw = false;
+      zaak.bewijs.forEach(function (b) {
+        if (geopend.indexOf(b.id) === -1 && isVrij(b, geopend, gevraagd)) {
+          geopend.push(b.id);
+          nieuw = true;
+        }
+      });
+      zaak.verklaringen.forEach(function (v) {
+        v.doorvragen.forEach(function (d, i) {
+          var sleutel = v.verdachte + ':' + i;
+          if (gevraagd.indexOf(sleutel) === -1 && (d.nodig === null || geopend.indexOf(d.nodig) !== -1)) {
+            gevraagd.push(sleutel);
+            nieuw = true;
+          }
+        });
+      });
+    }
+    return { geopend: geopend, gevraagd: gevraagd };
+  }
+
+  /* =====================================================================
    * De regels
    * ===================================================================== */
 
@@ -326,6 +383,17 @@
     if (!zaak.oplossing.sleutelbewijs.every(function (id) { return bewijsIds.indexOf(id) !== -1; })) {
       fout('het sleutelbewijs verwijst naar een onbekend bewijsstuk');
     }
+
+    zaak.bewijs.forEach(function (b) {
+      (b.vrijDoor || []).forEach(function (bron) {
+        if (bron.indexOf(':') === -1) {
+          if (bewijsIds.indexOf(bron) === -1) fout('vrijDoor verwijst naar een onbekend bewijsstuk');
+          if (bron === b.id) fout('een bewijsstuk komt vrij door zichzelf');
+        } else if (!bestaatDoorvraag(zaak, bron)) {
+          fout('vrijDoor verwijst naar een doorvraag die niet bestaat');
+        }
+      });
+    });
   }
 
   function regelWaarheid(zaak, opties, fout) {
@@ -558,6 +626,16 @@
     });
   }
 
+  function regelBereikbaar(zaak, opties, fout) {
+    var b = bereikbaar(zaak);
+    if (!zaak.bewijs.some(function (bw) { return !bw.vrijDoor; })) fout('er ligt aan het begin geen enkel bewijsstuk klaar');
+    var missend = zaak.bewijs.filter(function (bw) { return b.geopend.indexOf(bw.id) === -1; }).length;
+    if (missend) fout(missend === 1 ? 'één bewijsstuk is nooit te bereiken' : missend + ' bewijsstukken zijn nooit te bereiken');
+    var totaalVragen = zaak.verklaringen.reduce(function (n, v) { return n + v.doorvragen.length; }, 0);
+    var dicht = totaalVragen - b.gevraagd.length;
+    if (dicht) fout(dicht === 1 ? 'één doorvraag gaat nooit open' : dicht + ' doorvragen gaan nooit open');
+  }
+
   var UITVOER = {
     'formaat': regelFormaat,
     'waarheid-klopt': regelWaarheid,
@@ -566,7 +644,8 @@
     'geen-valse-dader': regelGeenValseDader,
     'level-klopt': regelLevel,
     'realistisch': regelRealistisch,
-    'tekst-af': regelTekst
+    'tekst-af': regelTekst,
+    'bewijs-bereikbaar': regelBereikbaar
   };
 
   /* =====================================================================
@@ -688,6 +767,9 @@
     controleer: controleer,
     valideerSchema: valideerSchema,
     botst: botst,
+    isVrij: isVrij,
+    vrijBewijs: vrijBewijs,
+    bereikbaar: bereikbaar,
     minuten: minuten,
     controleerBestand: controleerBestand,
     nodeOpties: nodeOpties,

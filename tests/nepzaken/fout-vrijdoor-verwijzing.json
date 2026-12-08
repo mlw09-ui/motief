@@ -1,0 +1,250 @@
+{
+  "id": "nep-vrijdoor-verwijzing",
+  "titel": "Testzaak: de verdwenen nietmachine",
+  "inleiding": "Dit is een nep-zaak voor de tests. Op het testkantoor is de nietmachine uit het archief verdwenen.",
+  "soort": "verhaal",
+  "seed": null,
+  "level": "agent",
+  "misdaad": "diefstal",
+  "locatie": "Testkantoor",
+  "verdachten": [
+    {
+      "id": "v1",
+      "naam": "Testpersoon Aart",
+      "geslacht": "m",
+      "rol": "boekhouder",
+      "bigFive": {
+        "O": 40,
+        "C": 60,
+        "E": 30,
+        "A": 35,
+        "N": 50
+      },
+      "darkTriad": {
+        "narcisme": 20,
+        "machiavellisme": 60,
+        "psychopathie": 20
+      },
+      "motief": "schulden",
+      "geheim": null
+    },
+    {
+      "id": "v2",
+      "naam": "Testpersoon Bea",
+      "geslacht": "v",
+      "rol": "kok",
+      "bigFive": {
+        "O": 55,
+        "C": 50,
+        "E": 70,
+        "A": 60,
+        "N": 40
+      },
+      "darkTriad": {
+        "narcisme": 30,
+        "machiavellisme": 20,
+        "psychopathie": 10
+      },
+      "motief": "jaloezie",
+      "geheim": null
+    },
+    {
+      "id": "v3",
+      "naam": "Testpersoon Cas",
+      "geslacht": "m",
+      "rol": "receptionist",
+      "bigFive": {
+        "O": 45,
+        "C": 70,
+        "E": 50,
+        "A": 65,
+        "N": 30
+      },
+      "darkTriad": {
+        "narcisme": 15,
+        "machiavellisme": 25,
+        "psychopathie": 10
+      },
+      "motief": "wraak",
+      "geheim": null
+    }
+  ],
+  "waarheid": [
+    {
+      "van": "20:00",
+      "tot": "21:00",
+      "wie": "v1",
+      "waar": "kantoor",
+      "wat": "werkt aan de boekhouding"
+    },
+    {
+      "van": "21:00",
+      "tot": "21:20",
+      "wie": "v1",
+      "waar": "archief",
+      "wat": "pakt de nietmachine",
+      "daad": true
+    },
+    {
+      "van": "21:20",
+      "tot": "23:00",
+      "wie": "v1",
+      "waar": "kantoor",
+      "wat": "werkt verder"
+    },
+    {
+      "van": "20:00",
+      "tot": "23:00",
+      "wie": "v2",
+      "waar": "kantine",
+      "wat": "kookt"
+    },
+    {
+      "van": "20:00",
+      "tot": "23:00",
+      "wie": "v3",
+      "waar": "receptie",
+      "wat": "bemant de balie"
+    }
+  ],
+  "bewijs": [
+    {
+      "id": "b1",
+      "soort": "pasjeslog",
+      "tekst": "Het pasje van Aart is om 21:10 bij het archief gebruikt.",
+      "feit": {
+        "wie": "v1",
+        "waar": "archief",
+        "van": "21:10",
+        "tot": "21:10"
+      }
+    },
+    {
+      "id": "b2",
+      "soort": "camera",
+      "tekst": "De camera filmt Bea om 21:05 in de kantine.",
+      "feit": {
+        "wie": "v2",
+        "waar": "kantine",
+        "van": "21:05",
+        "tot": "21:05"
+      }
+    },
+    {
+      "id": "b3",
+      "soort": "getuige",
+      "tekst": "Een bezoeker zag Cas van 21:00 tot 21:30 bij de receptie.",
+      "feit": {
+        "wie": "v3",
+        "waar": "receptie",
+        "van": "21:00",
+        "tot": "21:30"
+      },
+      "vrijDoor": [
+        "b2"
+      ]
+    },
+    {
+      "id": "b4",
+      "soort": "financieel",
+      "tekst": "Aart heeft een betalingsachterstand.",
+      "feit": null,
+      "vrijDoor": [
+        "v9:0"
+      ]
+    }
+  ],
+  "verklaringen": [
+    {
+      "verdachte": "v1",
+      "beweringen": [
+        {
+          "id": "v1-1",
+          "tekst": "Ik zat van acht tot elf op het kantoor.",
+          "feit": {
+            "wie": "v1",
+            "waar": "kantoor",
+            "van": "20:00",
+            "tot": "23:00"
+          },
+          "klopt": false,
+          "liegtOver": "daad",
+          "weerlegdDoor": [
+            "b1"
+          ]
+        }
+      ],
+      "doorvragen": [
+        {
+          "vraag": "Wie kan dat bevestigen?",
+          "antwoord": "Niemand, ik was alleen.",
+          "nodig": null
+        },
+        {
+          "vraag": "Waarom is je pasje om 21:10 bij het archief gebruikt?",
+          "antwoord": "Ik ben mijn pasje een tijdje kwijt geweest.",
+          "nodig": "b1"
+        }
+      ]
+    },
+    {
+      "verdachte": "v2",
+      "beweringen": [
+        {
+          "id": "v2-1",
+          "tekst": "Ik stond de hele avond in de kantine te koken.",
+          "feit": {
+            "wie": "v2",
+            "waar": "kantine",
+            "van": "20:00",
+            "tot": "23:00"
+          },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        }
+      ],
+      "doorvragen": [
+        {
+          "vraag": "Heb je iemand naar het archief zien lopen?",
+          "antwoord": "Nee, ik kon de gang niet zien.",
+          "nodig": null
+        }
+      ]
+    },
+    {
+      "verdachte": "v3",
+      "beweringen": [
+        {
+          "id": "v3-1",
+          "tekst": "Ik zat de hele avond achter de balie.",
+          "feit": {
+            "wie": "v3",
+            "waar": "receptie",
+            "van": "20:00",
+            "tot": "23:00"
+          },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        }
+      ],
+      "doorvragen": [
+        {
+          "vraag": "Was het druk?",
+          "antwoord": "Er kwam één bezoeker langs.",
+          "nodig": null
+        }
+      ]
+    }
+  ],
+  "oplossing": {
+    "daders": [
+      "v1"
+    ],
+    "motief": "schulden",
+    "sleutelbewijs": [
+      "b1"
+    ]
+  }
+}

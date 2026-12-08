@@ -122,6 +122,12 @@
             { "type": "null" },
             { "$ref": "#/$defs/feit" }
           ]
+        },
+        "vrijDoor": {
+          "description": "Hoe je dit bewijs verdient. Ontbreekt: vrij vanaf het begin. Eén bron is genoeg: een bewijs-id (onderzoeken) of 'v1:0' (verdachte v1, doorvraag 0, stellen).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^(b[0-9]+|v[0-9]+:[0-9]+)$" }
         }
       }
     },

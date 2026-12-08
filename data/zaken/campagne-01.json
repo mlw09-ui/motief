@@ -13,8 +13,18 @@
       "naam": "Amina Salim",
       "geslacht": "v",
       "rol": "conservator",
-      "bigFive": { "O": 72, "C": 85, "E": 38, "A": 55, "N": 64 },
-      "darkTriad": { "narcisme": 22, "machiavellisme": 30, "psychopathie": 12 },
+      "bigFive": {
+        "O": 72,
+        "C": 85,
+        "E": 38,
+        "A": 55,
+        "N": 64
+      },
+      "darkTriad": {
+        "narcisme": 22,
+        "machiavellisme": 30,
+        "psychopathie": 12
+      },
       "motief": "wrok over een geschrapte tentoonstelling",
       "geheim": null
     },
@@ -23,8 +33,18 @@
       "naam": "Juma Mwinyi",
       "geslacht": "m",
       "rol": "nachtwaker",
-      "bigFive": { "O": 35, "C": 58, "E": 66, "A": 70, "N": 41 },
-      "darkTriad": { "narcisme": 18, "machiavellisme": 20, "psychopathie": 15 },
+      "bigFive": {
+        "O": 35,
+        "C": 58,
+        "E": 66,
+        "A": 70,
+        "N": 41
+      },
+      "darkTriad": {
+        "narcisme": 18,
+        "machiavellisme": 20,
+        "psychopathie": 15
+      },
       "motief": "geld voor de ziekenhuisrekening van zijn moeder",
       "geheim": null
     },
@@ -33,61 +53,161 @@
       "naam": "Pieter Haverkamp",
       "geslacht": "m",
       "rol": "restaurateur",
-      "bigFive": { "O": 68, "C": 52, "E": 57, "A": 28, "N": 33 },
-      "darkTriad": { "narcisme": 48, "machiavellisme": 74, "psychopathie": 36 },
+      "bigFive": {
+        "O": 68,
+        "C": 52,
+        "E": 57,
+        "A": 28,
+        "N": 33
+      },
+      "darkTriad": {
+        "narcisme": 48,
+        "machiavellisme": 74,
+        "psychopathie": 36
+      },
       "motief": "een gokschuld bij een handelaar in Mombasa",
       "geheim": null
     }
   ],
   "waarheid": [
-    { "van": "19:00", "tot": "21:40", "wie": "v1", "waar": "kantoor", "wat": "werkt de inventarislijst bij" },
-    { "van": "21:40", "tot": "21:55", "wie": "v1", "waar": "parelkamer", "wat": "doet haar laatste ronde langs de vitrines" },
-    { "van": "21:55", "tot": "23:30", "wie": "v1", "waar": "kantoor", "wat": "schrijft een brief aan het bestuur" },
-
-    { "van": "19:00", "tot": "22:50", "wie": "v2", "waar": "wachtpost", "wat": "kijkt naar de monitor en luistert naar de radio" },
-    { "van": "22:50", "tot": "23:10", "wie": "v2", "waar": "binnenplaats", "wat": "rookt een sigaret en praat met de visverkoper" },
-    { "van": "23:10", "tot": "23:30", "wie": "v2", "waar": "wachtpost", "wat": "zit weer achter de monitor" },
-
-    { "van": "19:00", "tot": "22:20", "wie": "v3", "waar": "zolderwerkplaats", "wat": "werkt aan een plafondpaneel" },
-    { "van": "22:20", "tot": "22:40", "wie": "v3", "waar": "parelkamer", "wat": "opent de vitrine met een nagemaakte sleutel en neemt de parel mee", "daad": true },
-    { "van": "22:40", "tot": "23:30", "wie": "v3", "waar": "zolderwerkplaats", "wat": "verstopt de parel in een blik met lijm" }
+    {
+      "van": "19:00",
+      "tot": "21:40",
+      "wie": "v1",
+      "waar": "kantoor",
+      "wat": "werkt de inventarislijst bij"
+    },
+    {
+      "van": "21:40",
+      "tot": "21:55",
+      "wie": "v1",
+      "waar": "parelkamer",
+      "wat": "doet haar laatste ronde langs de vitrines"
+    },
+    {
+      "van": "21:55",
+      "tot": "23:30",
+      "wie": "v1",
+      "waar": "kantoor",
+      "wat": "schrijft een brief aan het bestuur"
+    },
+    {
+      "van": "19:00",
+      "tot": "22:50",
+      "wie": "v2",
+      "waar": "wachtpost",
+      "wat": "kijkt naar de monitor en luistert naar de radio"
+    },
+    {
+      "van": "22:50",
+      "tot": "23:10",
+      "wie": "v2",
+      "waar": "binnenplaats",
+      "wat": "rookt een sigaret en praat met de visverkoper"
+    },
+    {
+      "van": "23:10",
+      "tot": "23:30",
+      "wie": "v2",
+      "waar": "wachtpost",
+      "wat": "zit weer achter de monitor"
+    },
+    {
+      "van": "19:00",
+      "tot": "22:20",
+      "wie": "v3",
+      "waar": "zolderwerkplaats",
+      "wat": "werkt aan een plafondpaneel"
+    },
+    {
+      "van": "22:20",
+      "tot": "22:40",
+      "wie": "v3",
+      "waar": "parelkamer",
+      "wat": "opent de vitrine met een nagemaakte sleutel en neemt de parel mee",
+      "daad": true
+    },
+    {
+      "van": "22:40",
+      "tot": "23:30",
+      "wie": "v3",
+      "waar": "zolderwerkplaats",
+      "wat": "verstopt de parel in een blik met lijm"
+    }
   ],
   "bewijs": [
     {
       "id": "b1",
       "soort": "pasjeslog",
       "tekst": "Het slot van de Parelkamer registreert om 22.31 uur de pas van P. Haverkamp.",
-      "feit": { "wie": "v3", "waar": "parelkamer", "van": "22:31", "tot": "22:31" }
+      "feit": {
+        "wie": "v3",
+        "waar": "parelkamer",
+        "van": "22:31",
+        "tot": "22:31"
+      },
+      "vrijDoor": [
+        "b2"
+      ]
     },
     {
       "id": "b2",
       "soort": "pasjeslog",
       "tekst": "Hetzelfde slot registreert om 21.42 uur de pas van A. Salim.",
-      "feit": { "wie": "v1", "waar": "parelkamer", "van": "21:42", "tot": "21:42" }
+      "feit": {
+        "wie": "v1",
+        "waar": "parelkamer",
+        "van": "21:42",
+        "tot": "21:42"
+      }
     },
     {
       "id": "b3",
       "soort": "camera",
       "tekst": "De camera bij de achteringang toont de wachtpost om 22.30 uur: Juma zit aan zijn bureau en draait aan de radio.",
-      "feit": { "wie": "v2", "waar": "wachtpost", "van": "22:30", "tot": "22:30" }
+      "feit": {
+        "wie": "v2",
+        "waar": "wachtpost",
+        "van": "22:30",
+        "tot": "22:30"
+      }
     },
     {
       "id": "b4",
       "soort": "telefoon",
       "tekst": "De vaste lijn van het kantoor van de conservator belt van 22.15 tot 22.45 uur met een nummer in Dar es Salaam.",
-      "feit": { "wie": "v1", "waar": "kantoor", "van": "22:15", "tot": "22:45" }
+      "feit": {
+        "wie": "v1",
+        "waar": "kantoor",
+        "van": "22:15",
+        "tot": "22:45"
+      },
+      "vrijDoor": [
+        "v1:0"
+      ]
     },
     {
       "id": "b5",
       "soort": "getuige",
       "tekst": "De visverkoper op de binnenplaats zegt dat de nachtwaker van ongeveer tien voor elf tot tien over elf bij hem stond te roken.",
-      "feit": { "wie": "v2", "waar": "binnenplaats", "van": "22:50", "tot": "23:10" }
+      "feit": {
+        "wie": "v2",
+        "waar": "binnenplaats",
+        "van": "22:50",
+        "tot": "23:10"
+      },
+      "vrijDoor": [
+        "v2:0"
+      ]
     },
     {
       "id": "b6",
       "soort": "document",
       "tekst": "In de jaszak van de restaurateur zit een opgevouwen briefje met een bedrag in Keniaanse shilling en de tekst: laatste termijn, uiterlijk oudjaar.",
-      "feit": null
+      "feit": null,
+      "vrijDoor": [
+        "b7"
+      ]
     },
     {
       "id": "b7",
@@ -103,7 +223,12 @@
         {
           "id": "v1-1",
           "tekst": "Ik heb tot ongeveer twintig voor tien in mijn kantoor aan de inventaris gewerkt.",
-          "feit": { "wie": "v1", "waar": "kantoor", "van": "19:00", "tot": "21:40" },
+          "feit": {
+            "wie": "v1",
+            "waar": "kantoor",
+            "van": "19:00",
+            "tot": "21:40"
+          },
           "klopt": true,
           "liegtOver": null,
           "weerlegdDoor": []
@@ -111,7 +236,12 @@
         {
           "id": "v1-2",
           "tekst": "Daarna ben ik zoals altijd even langs de vitrines in de Parelkamer gelopen. De parel lag er toen nog, dat weet ik zeker.",
-          "feit": { "wie": "v1", "waar": "parelkamer", "van": "21:40", "tot": "21:55" },
+          "feit": {
+            "wie": "v1",
+            "waar": "parelkamer",
+            "van": "21:40",
+            "tot": "21:55"
+          },
           "klopt": true,
           "liegtOver": null,
           "weerlegdDoor": []
@@ -119,7 +249,12 @@
         {
           "id": "v1-3",
           "tekst": "Vanaf vijf voor tien zat ik weer in mijn kantoor, tot jullie kwamen.",
-          "feit": { "wie": "v1", "waar": "kantoor", "van": "21:55", "tot": "23:30" },
+          "feit": {
+            "wie": "v1",
+            "waar": "kantoor",
+            "van": "21:55",
+            "tot": "23:30"
+          },
           "klopt": true,
           "liegtOver": null,
           "weerlegdDoor": []
@@ -149,7 +284,12 @@
         {
           "id": "v2-1",
           "tekst": "Ik zat de hele avond in de wachtpost bij de achteringang, met de radio aan.",
-          "feit": { "wie": "v2", "waar": "wachtpost", "van": "19:00", "tot": "22:50" },
+          "feit": {
+            "wie": "v2",
+            "waar": "wachtpost",
+            "van": "19:00",
+            "tot": "22:50"
+          },
           "klopt": true,
           "liegtOver": null,
           "weerlegdDoor": []
@@ -157,7 +297,12 @@
         {
           "id": "v2-2",
           "tekst": "Rond tien voor elf ben ik op de binnenplaats een sigaret gaan roken. De visverkoper stond daar ook, we hebben het over de voetbal gehad.",
-          "feit": { "wie": "v2", "waar": "binnenplaats", "van": "22:50", "tot": "23:10" },
+          "feit": {
+            "wie": "v2",
+            "waar": "binnenplaats",
+            "van": "22:50",
+            "tot": "23:10"
+          },
           "klopt": true,
           "liegtOver": null,
           "weerlegdDoor": []
@@ -165,7 +310,12 @@
         {
           "id": "v2-3",
           "tekst": "Om tien over elf zat ik weer achter mijn scherm.",
-          "feit": { "wie": "v2", "waar": "wachtpost", "van": "23:10", "tot": "23:30" },
+          "feit": {
+            "wie": "v2",
+            "waar": "wachtpost",
+            "van": "23:10",
+            "tot": "23:30"
+          },
           "klopt": true,
           "liegtOver": null,
           "weerlegdDoor": []
@@ -195,10 +345,17 @@
         {
           "id": "v3-1",
           "tekst": "Ik heb de hele avond op de zolder aan het plafondpaneel gewerkt. Ik ben niet één keer beneden geweest.",
-          "feit": { "wie": "v3", "waar": "zolderwerkplaats", "van": "19:00", "tot": "23:30" },
+          "feit": {
+            "wie": "v3",
+            "waar": "zolderwerkplaats",
+            "van": "19:00",
+            "tot": "23:30"
+          },
           "klopt": false,
           "liegtOver": "daad",
-          "weerlegdDoor": ["b1"]
+          "weerlegdDoor": [
+            "b1"
+          ]
         }
       ],
       "doorvragen": [
@@ -226,8 +383,13 @@
     }
   ],
   "oplossing": {
-    "daders": ["v3"],
+    "daders": [
+      "v3"
+    ],
     "motief": "een gokschuld bij een handelaar in Mombasa",
-    "sleutelbewijs": ["b1", "b6"]
+    "sleutelbewijs": [
+      "b1",
+      "b6"
+    ]
   }
 }

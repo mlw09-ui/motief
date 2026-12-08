@@ -8,7 +8,7 @@
 
   var SLEUTEL = 'motief.save';
   var SLEUTEL_KAPOT = 'motief.save.kapot';
-  var VERSIE = 2;
+  var VERSIE = 3;
   var RANGEN = ['agent', 'rechercheur', 'inspecteur', 'hoofdinspecteur'];
   var RANGNAMEN = {
     agent: 'Agent',
@@ -62,7 +62,7 @@
       punten: 0,
       // Per zaak-id of seed: { status: 'opgelost' | 'gefaald', punten, datum, keuze }
       zaken: {},
-      // Per zaak-id een zaak die nog loopt: { geopend, gevraagd, ontmaskerd, markeringen, notities }
+      // Per zaak-id een zaak die nog loopt: { geopend, gevraagd, ontmaskerd, markeringen, notities, misslagen }
       lopend: {},
       // Per hoofdstuk-id van de Academie: datum van voltooien
       academie: {},
@@ -87,6 +87,15 @@
       s.lopend = {};
       s.versie = 2;
     }
+    if (s.versie === 2) {
+      // Versie 3: geloofwaardigheid per lopende zaak (aantal verspilde confrontaties).
+      var lopend = {};
+      Object.keys(s.lopend || {}).forEach(function (id) {
+        lopend[id] = Object.assign({}, s.lopend[id], { misslagen: 0 });
+      });
+      s.lopend = lopend;
+      s.versie = 3;
+    }
     return s;
   }
 
@@ -95,7 +104,7 @@
   }
 
   function nieuwLopend() {
-    return { geopend: [], gevraagd: [], ontmaskerd: [], markeringen: [], notities: '' };
+    return { geopend: [], gevraagd: [], ontmaskerd: [], markeringen: [], notities: '', misslagen: 0 };
   }
 
   function schoonLopend(l) {
@@ -104,7 +113,8 @@
       gevraagd: tekstLijst(l.gevraagd),
       ontmaskerd: tekstLijst(l.ontmaskerd),
       markeringen: tekstLijst(l.markeringen),
-      notities: typeof l.notities === 'string' ? l.notities.slice(0, 50000) : ''
+      notities: typeof l.notities === 'string' ? l.notities.slice(0, 50000) : '',
+      misslagen: typeof l.misslagen === 'number' && isFinite(l.misslagen) ? Math.max(0, Math.min(3, Math.floor(l.misslagen))) : 0
     };
   }
 

@@ -54,7 +54,10 @@ const VERWACHT = {
   'fout-level': ['level-klopt'],
   'fout-motief': ['uniek-oplosbaar'],
   'fout-realistisch': ['realistisch'],
-  'fout-tekst': ['tekst-af']
+  'fout-tekst': ['tekst-af'],
+  'fout-bewijs-onbereikbaar': ['bewijs-bereikbaar'],
+  'fout-vrijdoor-verwijzing': ['formaat'],
+  'fout-geen-startbewijs': ['bewijs-bereikbaar']
 };
 
 test('er is voor elke nep-zaak een verwachting, en andersom', () => {
@@ -128,6 +131,16 @@ test('tijden na middernacht horen bij dezelfde zaakdag', () => {
   zaak.verklaringen.forEach((v) => v.doorvragen.forEach((d) => { d.vraag = d.vraag.replace(/\d\d:\d\d/g, schuif); }));
   const uitslag = checker.controleer(zaak, opties);
   assert.deepEqual(uitslag.fouten, []);
+});
+
+test('vrijDoor: bewijs komt vrij door onderzoek of door een doorvraag', () => {
+  const zaak = laadNep('goed');
+  const begin = checker.vrijBewijs(zaak, [], []);
+  assert.ok(!begin.includes('b3') && !begin.includes('b4'), 'verdiend bewijs ligt al klaar');
+  assert.ok(checker.vrijBewijs(zaak, ['b2'], []).includes('b3'), 'onderzoek maakt geen bewijs vrij');
+  assert.ok(checker.vrijBewijs(zaak, [], ['v1:0']).includes('b4'), 'een doorvraag maakt geen bewijs vrij');
+  const alles = checker.bereikbaar(zaak);
+  assert.equal(alles.geopend.length, zaak.bewijs.length);
 });
 
 test('meldingen bevatten geen inhoud van de zaak', () => {

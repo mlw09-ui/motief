@@ -991,3 +991,99 @@
   from { opacity: 0; transform: rotate(-6deg) scale(1.8); }
   to   { opacity: .9; transform: rotate(-6deg) scale(1); }
 }
+
+/* Geloofwaardigheid: drie kleine stempeltjes */
+
+.geloof {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-top: .6rem;
+}
+
+.geloof__label {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gedempt);
+}
+
+.geloof__stempels {
+  display: flex;
+  gap: .4rem;
+}
+
+.geloof__stempel {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--antraciet), inset 0 0 0 3px var(--accent);
+  font-family: var(--letter-getypt);
+  font-weight: 700;
+  font-size: .7rem;
+  color: var(--accent);
+  transform: rotate(-8deg);
+  transition: opacity var(--snel), transform var(--snel);
+}
+
+.geloof__stempel:nth-child(2) { transform: rotate(5deg); }
+.geloof__stempel:nth-child(3) { transform: rotate(-3deg); }
+
+.geloof__stempel--weg {
+  border-color: var(--antraciet-rand);
+  box-shadow: inset 0 0 0 2px var(--antraciet), inset 0 0 0 3px var(--antraciet-rand);
+  color: var(--antraciet-rand);
+  position: relative;
+}
+
+.geloof__stempel--weg::after {
+  content: "";
+  position: absolute;
+  width: 130%;
+  height: 2px;
+  background: var(--gedempt);
+  transform: rotate(-45deg);
+}
+
+/* Meldingen boven de inhoud van een zaak */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  margin-bottom: 1.25rem;
+  padding: .75rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--antraciet-licht);
+  color: var(--papier);
+  font-size: .9rem;
+  animation: schuif-in 220ms ease-out both;
+}
+
+.banner--op {
+  border-left-color: var(--gedempt);
+}
+
+.tekstknop--licht {
+  color: var(--licht-op-donker);
+}
+
+.tekstknop--licht:hover {
+  color: var(--papier);
+  border-color: var(--antraciet-rand);
+}
+
+.vraagknop:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.nog-verborgen {
+  margin-top: 1.25rem;
+}

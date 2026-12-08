@@ -42,6 +42,9 @@
     ['beschuldigen', 'Beschuldigen']
   ];
 
+  // Geloofwaardigheid: zoveel misslagen mag je maken met confronteren.
+  var GELOOFWAARDIGHEID = 3;
+
   var staat = {
     zaak: null,
     tab: 'briefing',
@@ -50,7 +53,8 @@
     laatsteConfrontatie: null,  // { bewering, tegenstrijdig, reactie }
     keuze: { daders: [], motief: null, bewijs: [] },
     oefenen: false,             // opnieuw spelen zonder punten
-    uitslag: null
+    uitslag: null,
+    nieuwBewijs: []             // ids van bewijs dat net is vrijgekomen
   };
 
   /* ---------- Laden ---------- */
@@ -126,6 +130,7 @@
     staat.keuze = { daders: [], motief: null, bewijs: [] };
     staat.oefenen = false;
     staat.uitslag = null;
+    staat.nieuwBewijs = [];
     staat.tab = opslag.laad().zaken[zaak.id] ? 'onthulling' : 'briefing';
     document.title = 'Motief – ' + zaak.titel;
     render();
@@ -155,6 +160,28 @@
     return opslag.lopendeZaak(staat.zaak.id);
   }
 
+  // Ids van bewijs dat nu vrij ligt (zie vrijDoor in het zaak-formaat).
+  function vrij(l) {
+    return M.checker.vrijBewijs(staat.zaak, l.geopend, l.gevraagd);
+  }
+
+  function resterend(l) {
+    return Math.max(0, GELOOFWAARDIGHEID - l.misslagen);
+  }
+
+  // Alleen nog beschuldigen: geloofwaardigheid op.
+  function opgebrand(l) {
+    return resterend(l) === 0;
+  }
+
+  // Voert een aanpassing aan de voortgang uit en onthoudt welk bewijs daardoor vrijkwam.
+  function wijzigMetBewijs(aanpassing) {
+    var voor = vrij(lopend());
+    opslag.wijzigLopend(staat.zaak.id, aanpassing);
+    var na = vrij(lopend());
+    staat.nieuwBewijs = na.filter(function (id) { return voor.indexOf(id) === -1; });
+  }
+
   function voegToe(lijst, waarde) {
     if (lijst.indexOf(waarde) === -1) lijst.push(waarde);
   }
@@ -173,6 +200,7 @@
     staat.tab = tab;
     staat.confronteer = null;
     staat.laatsteConfrontatie = null;
+    staat.nieuwBewijs = [];
     render();
     window.scrollTo(0, 0);
   }
@@ -215,10 +243,21 @@
       el('a', { class: 'terug', href: '#campagne' }, [el('span', { 'aria-hidden': 'true' }, '← '), 'Terug naar de Campagne']),
       el('p', { class: 'zaak__meta', tekst: MISDADEN[z.misdaad] + ' · ' + z.locatie + ' · Level ' + opslag.rangNaam(z.level) }),
       el('h2', { tekst: z.titel }),
-      staat.oefenen ? el('p', { class: 'getypt gedempt', tekst: 'Oefenronde: deze keer tellen er geen punten.' }) : null
+      staat.oefenen ? el('p', { class: 'getypt gedempt', tekst: 'Oefenronde: deze keer tellen er geen punten.' }) : null,
+      staat.tab !== 'onthulling' ? geloofwaardigheid(lopend()) : null
     ]));
 
     if (staat.tab !== 'onthulling') w.appendChild(tabbalk());
+    if (staat.tab !== 'onthulling') {
+      var l0 = lopend();
+      if (staat.nieuwBewijs.length) w.appendChild(meldNieuwBewijs());
+      if (opgebrand(l0) && staat.tab !== 'beschuldigen') {
+        w.appendChild(el('div', { class: 'banner banner--op', role: 'status' }, [
+          el('p', { tekst: 'Je geloofwaardigheid is op. Je kunt niet meer confronteren of verder rechercheren; je kunt alleen nog beschuldigen.' }),
+          el('button', { type: 'button', class: 'knop knop--hoofd', onclick: function () { gaNaar('beschuldigen'); } }, 'Naar beschuldigen')
+        ]));
+      }
+    }
 
     var tabs = {
       briefing: toonBriefing,
@@ -231,10 +270,29 @@
     w.appendChild(el('div', { class: 'zaak__inhoud' }, tabs[staat.tab]()));
   }
 
+  // Drie kleine stempeltjes; een verspilde confrontatie maakt er één ongeldig.
+  function geloofwaardigheid(l) {
+    var over = resterend(l);
+    return el('div', { class: 'geloof', role: 'img', 'aria-label': 'Geloofwaardigheid: ' + over + ' van ' + GELOOFWAARDIGHEID }, [
+      el('span', { class: 'geloof__label', 'aria-hidden': 'true', tekst: 'Geloofwaardigheid' }),
+      el('span', { class: 'geloof__stempels', 'aria-hidden': 'true' }, Array.apply(null, Array(GELOOFWAARDIGHEID)).map(function (_, i) {
+        return el('span', { class: 'geloof__stempel' + (i < over ? '' : ' geloof__stempel--weg'), tekst: 'M' });
+      }))
+    ]);
+  }
+
+  function meldNieuwBewijs() {
+    var namen = staat.nieuwBewijs.map(function (id) { return bewijsNummer(id) + ' (' + SOORTEN[bewijsstuk(id).soort].toLowerCase() + ')'; });
+    return el('div', { class: 'banner', role: 'status' }, [
+      el('p', { tekst: 'Nieuw bewijs gevonden: ' + namen.join(', ') + '.' }),
+      staat.tab !== 'bewijs' ? el('button', { type: 'button', class: 'tekstknop tekstknop--licht', onclick: function () { gaNaar('bewijs'); } }, 'Bekijk bij Bewijs') : null
+    ]);
+  }
+
   function tabbalk() {
     var l = lopend();
     var tellers = {
-      bewijs: l.geopend.length + '/' + staat.zaak.bewijs.length,
+      bewijs: l.geopend.length + '/' + vrij(l).length,
       notitieboek: l.markeringen.length ? String(l.markeringen.length) : ''
     };
     return el('nav', { class: 'tabs', 'aria-label': 'Onderdelen van de zaak' }, TABS.map(function (t) {
@@ -341,7 +399,7 @@
       ontmaskerd ? el('span', { class: 'stempel stempel--klein', tekst: 'Tegenstrijdig' }) : null,
       el('div', { class: 'acties' }, [
         notitieboek.markeerKnop(z.id, 'bewering:' + b.id, render),
-        el('button', {
+        opgebrand(l) ? null : el('button', {
           type: 'button',
           class: 'tekstknop',
           'aria-expanded': kiest ? 'true' : 'false',
@@ -352,7 +410,7 @@
           }
         }, kiest ? 'Annuleer' : 'Confronteer met bewijs')
       ]),
-      kiest ? kiesBewijs(v, b, l) : null,
+      kiest && !opgebrand(l) ? kiesBewijs(v, b, l) : null,
       laatste ? toonReactie(v, laatste) : null
     ]);
   }
@@ -366,6 +424,7 @@
     }
     return el('div', { class: 'kiezer' }, [
       el('p', { class: 'kiezer__titel', tekst: 'Welk bewijs houd je tegen deze bewering?' }),
+      el('p', { class: 'gedempt klein', tekst: 'Zit er geen echte tegenstrijdigheid in, dan kost dat geloofwaardigheid (nog ' + resterend(l) + ' van ' + GELOOFWAARDIGHEID + ').' }),
       el('ul', {}, geopend.map(function (bw) {
         return el('li', {}, [
           el('button', { type: 'button', class: 'kiezer__optie', onclick: function () { doeConfrontatie(v, b, bw); } }, [
@@ -378,19 +437,23 @@
   }
 
   function doeConfrontatie(v, b, bw) {
+    if (opgebrand(lopend())) return;
     var u = confronteren.confronteer(staat.zaak, v.id, b, bw);
-    opslag.wijzigLopend(staat.zaak.id, function (l) {
+    wijzigMetBewijs(function (l) {
       if (u.tegenstrijdig) voegToe(l.ontmaskerd, b.id);
+      else l.misslagen = Math.min(GELOOFWAARDIGHEID, l.misslagen + 1);
       if (u.doorvraag !== -1) voegToe(l.gevraagd, v.id + ':' + u.doorvraag);
     });
     staat.confronteer = null;
-    staat.laatsteConfrontatie = { bewering: b.id, tegenstrijdig: u.tegenstrijdig, reactie: u.reactie };
+    staat.laatsteConfrontatie = { bewering: b.id, tegenstrijdig: u.tegenstrijdig, reactie: u.reactie, over: resterend(lopend()) };
     render();
   }
 
   function toonReactie(v, c) {
     return el('div', { class: 'reactie' + (c.tegenstrijdig ? ' reactie--raak' : ''), role: 'status' }, [
-      el('p', { class: 'reactie__uitkomst', tekst: c.tegenstrijdig ? 'Tegenstrijdigheid gevonden.' : 'Geen tegenstrijdigheid.' }),
+      el('p', { class: 'reactie__uitkomst', tekst: c.tegenstrijdig
+        ? 'Tegenstrijdigheid gevonden.'
+        : 'Geen tegenstrijdigheid. Dat kost geloofwaardigheid (nog ' + c.over + ' van ' + GELOOFWAARDIGHEID + ').' }),
       el('blockquote', { class: 'reactie__tekst' }, [
         el('p', { class: 'getypt', tekst: '“' + c.reactie + '”' }),
         el('footer', { tekst: '— ' + v.naam })
@@ -421,8 +484,10 @@
       el('button', {
         type: 'button',
         class: 'vraagknop',
+        disabled: opgebrand(l),
         onclick: function () {
-          opslag.wijzigLopend(z.id, function (lp) { voegToe(lp.gevraagd, sleutel); });
+          if (opgebrand(lopend())) return;
+          wijzigMetBewijs(function (lp) { voegToe(lp.gevraagd, sleutel); });
           render();
         }
       }, [el('span', { class: 'vraagknop__label', tekst: 'Vraag' }), el('span', { tekst: d.vraag })])
@@ -434,9 +499,12 @@
   function toonBewijs() {
     var z = staat.zaak;
     var l = lopend();
+    var vrijNu = vrij(l);
+    var verborgen = z.bewijs.length - vrijNu.length;
     return [
-      el('p', { class: 'getypt gedempt uitleg', tekst: 'Onderzoek een bewijsstuk om het in je dossier te krijgen. Sommige doorvragen gaan pas open als je het juiste bewijs hebt.' }),
+      el('p', { class: 'getypt gedempt uitleg', tekst: 'Onderzoek een bewijsstuk om het in je dossier te krijgen. Sommige doorvragen gaan pas open als je het juiste bewijs hebt, en sommig bewijs vind je pas door door te vragen of ander bewijs te onderzoeken.' }),
       el('ol', { class: 'bewijsrooster' }, z.bewijs.map(function (bw, i) {
+        if (vrijNu.indexOf(bw.id) === -1) return null;
         var open = l.geopend.indexOf(bw.id) !== -1;
         if (!open) {
           return el('li', {}, [
@@ -446,8 +514,10 @@
               el('button', {
                 type: 'button',
                 class: 'knop',
+                disabled: opgebrand(l),
                 onclick: function () {
-                  opslag.wijzigLopend(z.id, function (lp) { voegToe(lp.geopend, bw.id); });
+                  if (opgebrand(lopend())) return;
+                  wijzigMetBewijs(function (lp) { voegToe(lp.geopend, bw.id); });
                   render();
                 }
               }, 'Onderzoek')
@@ -462,7 +532,10 @@
             el('div', { class: 'acties' }, [notitieboek.markeerKnop(z.id, 'bewijs:' + bw.id, render)])
           ])
         ]);
-      }))
+      })),
+      verborgen > 0 ? el('p', { class: 'getypt gedempt nog-verborgen', tekst: verborgen === 1
+        ? 'Er is nog één bewijsstuk dat je niet hebt gevonden.'
+        : 'Er zijn nog ' + verborgen + ' bewijsstukken die je niet hebt gevonden.' }) : null
     ];
   }
 
@@ -723,6 +796,7 @@
             l.geopend = [];
             l.gevraagd = [];
             l.ontmaskerd = [];
+            l.misslagen = 0;
           });
           staat.oefenen = true;
           staat.uitslag = null;

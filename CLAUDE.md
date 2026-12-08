@@ -30,6 +30,8 @@ Elke zaak, met de hand geschreven of gegenereerd, gebruikt exact het JSON-formaa
 - Tijden zijn `"UU:MM"` op één zaakdag van 06:00 tot 06:00 (01:30 komt na 23:00).
 - Een verklaring is een rij losse **beweringen**, elk met een gestructureerd `feit` (`wie`, `waar`, `van`, `tot`), plus `klopt`, `liegtOver` (`"daad"`, `"geheim"` of `null`) en `weerlegdDoor`.
 - `doorvragen` met `nodig` opent pas als de speler dat bewijsstuk heeft (confronteren).
+- `bewijs[].vrijDoor` (optioneel): lijst met bronnen waardoor een bewijsstuk vrijkomt, een bewijs-id (`"b2"`, onderzoeken) of een doorvraag (`"v1:0"`, stellen). Zonder dit veld ligt het bewijs vanaf het begin klaar. De checker-regel `bewijs-bereikbaar` test dat alles te bereiken is.
+- In de speler heeft de speler per zaak 3 geloofwaardigheid; een confrontatie zonder echte tegenstrijdigheid kost 1. Bij 0 kan hij alleen nog beschuldigen.
 - Persoonlijkheid is altijd een score van 0 tot 100 (Big Five: `O C E A N`; dark triad: `narcisme`, `machiavellisme`, `psychopathie`), nooit een label.
 - Zet geen zaken los in de code. Moet het formaat anders, pas dan eerst `PLAN.md` en deze regels aan.
 - Elke zaak moet door de checker (zie "De checker" in `PLAN.md`) voordat de speler hem ziet.

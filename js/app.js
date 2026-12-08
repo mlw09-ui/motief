@@ -14,7 +14,7 @@
     return Array.prototype.slice.call(document.querySelectorAll('[data-scherm]'));
   }
 
-  // Adressen: #bureau, #dossierkast, #campagne, #zaak/<zaak-id>
+  // Adressen: #bureau, #dossierkast, #campagne, #dienst, #zaak/<zaak-id>
   function toonScherm(eersteKeer) {
     var adres = (window.location.hash || '').replace(/^#/, '') || STANDAARD;
     var delen = adres.split('/');
@@ -34,6 +34,7 @@
       window.Motief.speler.open(param);
     } else {
       if (naam === 'campagne') window.Motief.campagne.toon();
+      if (naam === 'dienst') window.Motief.dienst.toon();
       var kop = document.querySelector('[data-scherm="' + naam + '"] h2');
       document.title = 'Motief – ' + (kop ? kop.textContent : 'Het Bureau');
     }

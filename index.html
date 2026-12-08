@@ -53,12 +53,12 @@
           </a>
         </li>
         <li>
-          <article class="deur deur--dicht" aria-disabled="true">
+          <a class="deur deur--open" href="#dienst">
             <span class="deur__tab">03</span>
             <h3 class="deur__titel">Dienst draaien</h3>
             <p class="deur__tekst getypt">Eindeloze losse zaken, ergens ter wereld.</p>
-            <span class="stempel stempel--binnenkort" aria-label="Binnenkort beschikbaar">Binnenkort</span>
-          </article>
+            <span class="deur__actie">Begin je dienst <span aria-hidden="true">→</span></span>
+          </a>
         </li>
         <li>
           <a class="deur deur--open" href="#dossierkast">
@@ -88,6 +88,31 @@
         <p class="getypt gedempt">Verhaalzaken, overal ter wereld. Ze liggen klaar op je bureau.</p>
       </div>
       <div id="campagne-lijst"></div>
+    </section>
+
+    <!-- Dienst draaien: gegenereerde zaken -->
+    <section class="scherm" data-scherm="dienst" aria-labelledby="dienst-titel" hidden>
+      <div class="scherm__kop">
+        <a class="terug" href="#bureau"><span aria-hidden="true">←</span> Terug naar het Bureau</a>
+        <h2 id="dienst-titel">Dienst draaien</h2>
+        <p class="getypt gedempt">Losse zaken van overal ter wereld. Elke zaak heeft een nummer: met hetzelfde nummer krijg je precies dezelfde zaak.</p>
+      </div>
+      <div class="papier dienst-blad">
+        <p class="papier__label">Meldkamer</p>
+        <div class="knoppen">
+          <button type="button" class="knop knop--hoofd" id="knop-nieuwe-zaak">Nieuwe zaak</button>
+        </div>
+        <form class="dienst-nummer" id="dienst-nummer" novalidate>
+          <label for="dienst-seed" class="getypt">Of open een zaak op nummer</label>
+          <div class="dienst-nummer__rij">
+            <input id="dienst-seed" name="seed" class="invoer getypt" type="text" inputmode="numeric" autocomplete="off" placeholder="bijv. 48213">
+            <button type="submit" class="knop knop--licht">Open</button>
+          </div>
+        </form>
+        <p class="getypt" id="dienst-melding" role="status"></p>
+      </div>
+      <h3 class="dienst-kop">Eerdere diensten</h3>
+      <div id="dienst-lijst"></div>
     </section>
 
     <!-- Een zaak spelen -->
@@ -142,8 +167,12 @@
   <script src="js/checker/checker.js"></script>
   <script src="js/zaak/notitieboek.js"></script>
   <script src="js/zaak/confronteren.js"></script>
+  <script src="js/generator/persoonlijkheid.js"></script>
+  <script src="js/generator/sjablonen.js"></script>
+  <script src="js/generator/generator.js"></script>
   <script src="js/zaak/speler.js"></script>
   <script src="js/campagne.js"></script>
+  <script src="js/dienst.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

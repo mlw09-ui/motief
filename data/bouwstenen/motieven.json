@@ -1,0 +1,44 @@
+[
+  {
+    "motief": "gokschulden",
+    "onderwerp": "die aanmaning van het gokhuis",
+    "bewijs": { "soort": "financieel", "tekst": "In de jaszak van {naam} zit een aanmaning van een gokhuis: een schuld van {schuld}, te betalen binnen twee weken." },
+    "toegeven": "Ik gok wel eens, ja. En niet altijd met geluk."
+  },
+  {
+    "motief": "achterstallige huur",
+    "onderwerp": "die brief van de verhuurder",
+    "bewijs": { "soort": "document", "tekst": "In het kluisje van {naam} ligt een brief van de verhuurder: {schuld} achterstallige huur en een laatste waarschuwing." },
+    "toegeven": "Mijn huur is de laatste tijd lastig, dat geef ik toe."
+  },
+  {
+    "motief": "geld voor de behandeling van een zieke ouder",
+    "onderwerp": "die rekening van het ziekenhuis",
+    "bewijs": { "soort": "financieel", "tekst": "In de tas van {naam} zit een onbetaalde rekening van een ziekenhuis, voor de behandeling van een ouder: {schuld}." },
+    "toegeven": "Mijn moeder is ziek, en de behandeling is duur. Dat weet iedereen hier."
+  },
+  {
+    "motief": "wrok over een aangekondigd ontslag",
+    "onderwerp": "die ontslagbrief",
+    "bewijs": { "soort": "document", "tekst": "Op het bureau van de eigenaar ligt een kopie van een brief aan {naam}: het contract wordt na deze maand niet verlengd." },
+    "toegeven": "Ik ben niet blij met hoe de eigenaar met personeel omgaat. Wie wel?"
+  },
+  {
+    "motief": "geld om een eigen zaak te beginnen",
+    "onderwerp": "die offerte voor een bedrijfsruimte",
+    "bewijs": { "soort": "document", "tekst": "In de tas van {naam} zit een offerte voor de huur van een eigen bedrijfsruimte, met een aanbetaling van {schuld}." },
+    "toegeven": "Ik droom al jaren van iets voor mezelf. Maar dromen is geen misdaad."
+  },
+  {
+    "motief": "schulden van een broer",
+    "onderwerp": "dat bericht van uw broer",
+    "bewijs": { "soort": "telefoon", "tekst": "Op de telefoon van {naam} staat een bericht van een broer: hij heeft dringend {schuld} nodig, anders komen ze hem halen." },
+    "toegeven": "Mijn broer zit altijd in de problemen. Ik help hem wel eens, ja."
+  },
+  {
+    "motief": "afpersing door een oude bekende",
+    "onderwerp": "dat anonieme briefje",
+    "bewijs": { "soort": "document", "tekst": "In de jaszak van {naam} zit een anoniem briefje: betaal {schuld}, of iedereen hoort wat er vroeger is gebeurd." },
+    "toegeven": "Er zijn dingen uit mijn verleden waar ik niet trots op ben. Dat is alles."
+  }
+]

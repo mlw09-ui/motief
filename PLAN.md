@@ -64,6 +64,30 @@ Alles begint op **Het Bureau**, de hub met vijf deuren.
 
 Een beschuldiging bestaat uit drie delen: wie, welk motief en welk bewijs. Je krijgt punten per goed onderdeel, en een verkeerde beschuldiging kost punten. Zo stijg je in rang.
 
+### Een zaak spelen
+
+Zo werkt de speler (gebouwd in fase 2):
+
+- **Briefing**: titel, inleiding, misdaad, locatie, level en de verdachten als polaroids.
+- **Verhoren**: per verdachte de verklaring (losse beweringen) en daaronder de doorvragen. Een doorvraag met `nodig` toont een slotje tot je dat bewijs hebt onderzocht; welk bewijs dat is, wordt niet verraden.
+- **Bewijs**: bewijs dat vrij ligt, zit eerst in een envelop; met *Onderzoek* krijg je het in je dossier. Ander bewijs moet je **verdienen**: het komt pas vrij via een doorvraag of door een ander bewijsstuk te onderzoeken (`vrijDoor` in het zaak-formaat). De speler meldt *Nieuw bewijs gevonden* en telt hoeveel stukken nog niet gevonden zijn.
+- **Confronteren**: houd een onderzocht bewijsstuk tegen een bewering. Is de tegenstrijdigheid echt, dan krijgt de bewering de stempel TEGENSTRIJDIG en reageert de verdachte (met de doorvraag die bij dat bewijs hoort, of een reactie die past bij zijn persoonlijkheid).
+- **Geloofwaardigheid**: je begint elke zaak met 3, getoond als drie kleine stempeltjes. Een confrontatie zonder echte tegenstrijdigheid kost er één. Bij 0 kun je niet meer confronteren, geen vragen meer stellen en geen bewijs meer onderzoeken: je kunt alleen nog beschuldigen.
+- **Notitieboek**: zinnen markeren en eigen notities, per zaak bewaard.
+- **Beschuldigen**: kies wie (twee bij Hoofdinspecteur), het motief uit de motieven van alle verdachten, en een of meer onderzochte bewijsstukken. Daarna volgt de **onthulling** met de stempel OPGELOST of NIET OPGELOST, je score per onderdeel, de oplossing, de leugens en wat er echt gebeurde.
+- **Punten**: juiste dader(s) +50, juist motief +25, minstens één sleutelbewijs gekozen +25 (motief en bewijs tellen alleen als de dader goed is). Verkeerde dader −25. Je totaal zakt nooit onder 0. Alleen je eerste beschuldiging telt; daarna kun je een zaak opnieuw spelen als oefenronde zonder punten.
+- Elke zaak gaat eerst door de checker; een afgekeurde zaak is niet speelbaar.
+
+### De save
+
+De save staat in `localStorage` en is te exporteren en importeren. Wordt de vorm anders, dan krijgt de save een nieuwe versie met een migratie, zodat oude exports blijven werken.
+
+| Versie | Wat erbij kwam |
+| --- | --- |
+| 1 | Rang, punten, opgeloste zaken, Academie, Naslag |
+| 2 | Lopende zaken: onderzocht bewijs, gestelde vragen, ontmaskerde beweringen, markeringen, notities |
+| 3 | Geloofwaardigheid per lopende zaak |
+
 ## Het zaak-formaat
 
 Elke zaak, of hij nu met de hand geschreven is of gegenereerd, gebruikt exact hetzelfde JSON-formaat. Dit is de belangrijkste beslissing van het project: speler, generator en checker bouwen er allemaal op.
@@ -148,6 +172,11 @@ De generator bouwt eerst de waarheid en laat daarna pas iedereen praten. Zo klop
 
 Elke zaak krijgt een **seed**: een nummer waarmee je precies dezelfde zaak opnieuw maakt. Is er iets mis met zaak #48213, dan geef je Claude Code alleen dat nummer, zonder dat jij de inhoud hoeft te zien.
 
+- Een gegenereerde zaak heeft `"soort": "gegenereerd"`, de seed als getal en het id `dienst-<seed>`.
+- Dezelfde seed geeft met dezelfde bouwstenen altijd precies dezelfde zaak. Veranderen de bouwstenen, dan kan een oud nummer een andere zaak worden.
+- Keurt de checker een seed af, dan probeert *Dienst draaien* het volgende nummer.
+- De bouwstenen staan in `data/bouwstenen/`: `plekken.json` (per locatie: land, gebouw, ruimtes, beroepen, namen, buit, bedragen, mogelijke bewijssoorten en misdaden) en `motieven.json` (motieven met het bewijs dat ze verraadt).
+
 ### Persoonlijkheid stuurt gedrag
 
 | Hoge score op | Hoe iemand praat en liegt |
@@ -191,6 +220,9 @@ motief/
 ├── js/
 │   ├── app.js               ← navigatie tussen schermen
 │   ├── opslag.js            ← save, export en import
+│   ├── dom.js               ← hulpje om veilig HTML te bouwen
+│   ├── campagne.js          ← lijst met verhaalzaken
+│   ├── dienst.js            ← Dienst draaien: gegenereerde zaken
 │   ├── zaak/
 │   │   ├── speler.js        ← een zaak spelen en beschuldigen
 │   │   ├── notitieboek.js
@@ -208,11 +240,14 @@ motief/
 │       ├── mensen.js
 │       └── leugens.js
 ├── data/
-│   ├── zaken/               ← SPOILERS: nooit openen
+│   ├── campagne.json        ← volgorde van de verhaalzaken
+│   ├── zaken/               ← SPOILERS: nooit openen (behalve schema.json)
 │   ├── bouwstenen/          ← namen, locaties, misdaden, bewijssoorten
 │   └── academie/            ← biases, persoonlijkheden, bronnen
 └── tests/
-    └── checker.test.js
+    ├── checker.test.js
+    ├── generator.test.js
+    └── nepzaken/            ← verzonnen testzaken, ook expres foute
 ```
 
 `CLAUDE.md` is het bestand dat Claude Code bij elke sessie leest. Zet daar de regels in die altijd gelden: Nederlands, het zaak-formaat, de stijl, en nooit oplossingen laten zien.
@@ -221,11 +256,11 @@ motief/
 
 Bouw de zaken eerst en de training daarna: een spelbare zaak houdt je gemotiveerd, en de training wordt beter als je weet wat het spel nodig heeft. Ga pas door naar de volgende fase als de huidige aan zijn "klaar als" voldoet.
 
-1. **Fundament**: `CLAUDE.md`, mappen, stijl, het zaak-formaat en opslag met export/import.
+1. ✅ **Fundament**: `CLAUDE.md`, mappen, stijl, het zaak-formaat en opslag met export/import.
    - Klaar als: een lege Bureau-hub in dossierstijl staat online.
-2. **Eerste zaak speelbaar**: één verhaalzaak, verklaringen, doorvragen, notitieboek, confronteren, beschuldigen, plus de checker.
+2. ✅ **Eerste zaak speelbaar**: één verhaalzaak, verklaringen, doorvragen, notitieboek, confronteren, beschuldigen, plus de checker. Later toegevoegd: geloofwaardigheid en bewijs verdienen (`vrijDoor`).
    - Klaar als: je speelt zaak 1 zonder te spieken en de checker keurt hem goed.
-3. **Generator v1**: alleen Agent-level, 3 verdachten, één soort leugen, met seeds.
+3. ✅ **Generator v1**: alleen Agent-level, 3 verdachten, één soort leugen, met seeds.
    - Klaar als: 20 gegenereerde zaken op rij komen door de checker en voelen speelbaar.
 4. **Tijdlijn, rangen en dossierkast**: punten, rangen, statistieken.
    - Klaar als: je rang blijft bewaard na herladen en na export/import.

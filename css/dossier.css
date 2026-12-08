@@ -1087,3 +1087,45 @@
 .nog-verborgen {
   margin-top: 1.25rem;
 }
+
+/* ---------- Dienst draaien ---------- */
+
+.dienst-blad {
+  max-width: 34rem;
+  margin-bottom: 2rem;
+}
+
+.dienst-nummer {
+  margin-top: 1.25rem;
+}
+
+.dienst-nummer label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--gedempt);
+}
+
+.dienst-nummer__rij {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.invoer {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--lijn-papier);
+  border-radius: 2px;
+  background: var(--papier);
+  color: var(--inkt);
+  font-size: 1rem;
+}
+
+.invoer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.dienst-kop {
+  margin: 0 0 1rem;
+}

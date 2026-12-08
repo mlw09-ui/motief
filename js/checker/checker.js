@@ -575,7 +575,8 @@
     if (plek.misdaden && plek.misdaden.indexOf(zaak.misdaad) === -1) fout('deze misdaad past niet bij de locatie');
     if (plek.rollen) {
       zaak.verdachten.forEach(function (v) {
-        if (plek.rollen.indexOf(v.rol) === -1) fout('een beroep past niet bij de locatie');
+        var namen = plek.rollen.map(function (r) { return typeof r === 'string' ? r : r.rol; });
+        if (namen.indexOf(v.rol) === -1) fout('een beroep past niet bij de locatie');
       });
     }
   }

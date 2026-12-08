@@ -42,6 +42,8 @@ Elke zaak, met de hand geschreven of gegenereerd, gebruikt exact het JSON-formaa
 - `node --test tests/` draait de tests: nep-zaken in `tests/nepzaken/` (verzonnen, geen spoilers) en alle verhaalzaken op geslaagd/gefaald.
 - Draai beide na elke wijziging aan een zaak, de checker of het schema.
 - De speler test je in de browser met `tests/nepzaken/goed.json` (via `Motief.speler.speel(zaak, { schema })`). Echte zaken test je alleen met tellingen en ja/nee-uitkomsten: geen screenshots, `read_page`, `get_page_text` of `navigate` naar `#zaak/<echte-id>`, want die tonen inhoud of de titel.
+- `tests/generator.test.js` laat honderden seeds door de checker gaan en test herhaalbaarheid, taal en persoonlijkheid. Meldingen noemen alleen de seed en de soort fout. Draai de tests na elke wijziging aan de generator, sjablonen of bouwstenen.
+- Gegenereerde zaken (`#zaak/dienst-<seed>`) zijn echte zaken: test ze alleen met tellingen en ja/nee-uitkomsten, net als verhaalzaken.
 - Nieuwe fout-nep-zaak? Zet hem in `tests/nepzaken/fout-*.json` en voeg de verwachte regel toe aan `VERWACHT` in `tests/checker.test.js`.
 
 ## 4. Stijl: strak dossier

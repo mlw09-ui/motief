@@ -81,16 +81,26 @@
     return schemaBelofte;
   }
 
+  // Waar "terug" heen gaat: gegenereerde zaken horen bij de dienst.
+  function terug(id) {
+    return /^dienst-/.test(id || '')
+      ? { href: '#dienst', tekst: 'Terug naar de dienst' }
+      : { href: '#campagne', tekst: 'Terug naar de Campagne' };
+  }
+
+  function terugLink(id) {
+    var t = terug(id);
+    return el('a', { class: 'terug', href: t.href }, [el('span', { 'aria-hidden': 'true' }, '← '), t.tekst]);
+  }
+
   function geldigId(id) {
     return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id);
   }
 
-  function toonMelding(tekst, fout) {
+  function toonMelding(tekst, fout, id) {
     var w = wortel();
     dom.leeg(w);
-    w.appendChild(el('div', { class: 'scherm__kop' }, [
-      el('a', { class: 'terug', href: '#campagne' }, [el('span', { 'aria-hidden': 'true' }, '← '), 'Terug naar de Campagne'])
-    ]));
+    w.appendChild(el('div', { class: 'scherm__kop' }, [terugLink(id)]));
     w.appendChild(el('div', { class: 'papier melding-blad' }, [
       el('p', { class: 'getypt' + (fout ? ' melding--fout' : ''), role: fout ? 'alert' : 'status', tekst: tekst })
     ]));
@@ -105,22 +115,30 @@
       toonMelding('Deze zaak bestaat niet.', true);
       return;
     }
-    toonMelding('Dossier ' + id + ' wordt opgehaald…');
-    Promise.all([haalJson('data/zaken/' + id + '.json'), laadSchema()]).then(function (r) {
+    var dienst = /^dienst-([0-9]+)$/.exec(id);
+    toonMelding(dienst ? 'Dossier ' + id + ' wordt samengesteld…' : 'Dossier ' + id + ' wordt opgehaald…', false, id);
+    var laden = dienst
+      ? Promise.all([M.dienst.maak(Number(dienst[1])), laadSchema(), M.dienst.bouwstenen()]).then(function (r) {
+        return { zaak: r[0], opties: { schema: r[1], bouwstenen: r[2] } };
+      })
+      : Promise.all([haalJson('data/zaken/' + id + '.json'), laadSchema()]).then(function (r) {
+        return { zaak: r[0], opties: { schema: r[1] } };
+      });
+    laden.then(function (r) {
       if (mijn !== laadTeller) return;
-      speel(r[0], { schema: r[1] });
+      speel(r.zaak, r.opties);
     }, function () {
       if (mijn !== laadTeller) return;
-      toonMelding('Zaak ' + id + ' kon niet worden geladen. Open Motief via GitHub Pages of een lokale webserver; een los geopend bestand kan geen zaken ophalen.', true);
+      toonMelding('Zaak ' + id + ' kon niet worden geladen. Open Motief via GitHub Pages of een lokale webserver; een los geopend bestand kan geen zaken ophalen.', true, id);
     });
   }
 
   // Speelt een zaak (object). Met opties.schema gaat hij eerst door de checker.
   function speel(zaak, opties) {
     opties = opties || {};
-    var uitslag = M.checker.controleer(zaak, { schema: opties.schema });
+    var uitslag = M.checker.controleer(zaak, { schema: opties.schema, bouwstenen: opties.bouwstenen });
     if (!uitslag.geslaagd) {
-      toonMelding('Zaak ' + uitslag.naam + ' is afgekeurd door de checker en kan niet worden gespeeld.', true);
+      toonMelding('Zaak ' + uitslag.naam + ' is afgekeurd door de checker en kan niet worden gespeeld.', true, zaak && zaak.id);
       return false;
     }
     staat.zaak = zaak;
@@ -240,7 +258,7 @@
     dom.leeg(w);
 
     w.appendChild(el('div', { class: 'scherm__kop zaak__kop' }, [
-      el('a', { class: 'terug', href: '#campagne' }, [el('span', { 'aria-hidden': 'true' }, '← '), 'Terug naar de Campagne']),
+      terugLink(z.id),
       el('p', { class: 'zaak__meta', tekst: MISDADEN[z.misdaad] + ' · ' + z.locatie + ' · Level ' + opslag.rangNaam(z.level) }),
       el('h2', { tekst: z.titel }),
       staat.oefenen ? el('p', { class: 'getypt gedempt', tekst: 'Oefenronde: deze keer tellen er geen punten.' }) : null,
@@ -787,7 +805,7 @@
     ]);
 
     var knoppen = el('div', { class: 'knoppen' }, [
-      el('a', { class: 'knop knop--licht', href: '#campagne' }, 'Terug naar de Campagne'),
+      el('a', { class: 'knop knop--licht', href: terug(z.id).href }, terug(z.id).tekst),
       el('button', {
         type: 'button',
         class: 'knop knop--licht',

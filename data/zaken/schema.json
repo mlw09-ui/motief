@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mlw09-ui.github.io/motief/data/zaken/schema.json",
+  "title": "Motief-zaak",
+  "description": "Het zaak-formaat uit PLAN.md. Elke zaak, verhaal of gegenereerd, volgt dit schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "titel", "inleiding", "soort", "seed", "level", "misdaad", "locatie", "verdachten", "waarheid", "bewijs", "verklaringen", "oplossing"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "titel": { "$ref": "#/$defs/tekst" },
+    "inleiding": { "$ref": "#/$defs/tekst" },
+    "soort": { "enum": ["verhaal", "gegenereerd"] },
+    "seed": { "type": ["integer", "null"], "minimum": 0 },
+    "level": { "enum": ["agent", "rechercheur", "inspecteur", "hoofdinspecteur"] },
+    "misdaad": { "enum": ["moord", "diefstal", "fraude", "vermissing", "chantage"] },
+    "locatie": { "$ref": "#/$defs/tekst" },
+    "verdachten": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/verdachte" }
+    },
+    "waarheid": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/gebeurtenis" }
+    },
+    "bewijs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/bewijsstuk" }
+    },
+    "verklaringen": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/verklaring" }
+    },
+    "oplossing": { "$ref": "#/$defs/oplossing" }
+  },
+  "$defs": {
+    "tekst": { "type": "string", "minLength": 1 },
+    "tijd": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+    "plek": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "verdachteId": { "type": "string", "pattern": "^v[0-9]+$" },
+    "bewijsId": { "type": "string", "pattern": "^b[0-9]+$" },
+    "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+
+    "verdachte": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "naam", "geslacht", "rol", "bigFive", "darkTriad", "motief", "geheim"],
+      "properties": {
+        "id": { "$ref": "#/$defs/verdachteId" },
+        "naam": { "$ref": "#/$defs/tekst" },
+        "geslacht": { "enum": ["m", "v", "x"] },
+        "rol": { "$ref": "#/$defs/tekst" },
+        "bigFive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["O", "C", "E", "A", "N"],
+          "properties": {
+            "O": { "$ref": "#/$defs/score" },
+            "C": { "$ref": "#/$defs/score" },
+            "E": { "$ref": "#/$defs/score" },
+            "A": { "$ref": "#/$defs/score" },
+            "N": { "$ref": "#/$defs/score" }
+          }
+        },
+        "darkTriad": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["narcisme", "machiavellisme", "psychopathie"],
+          "properties": {
+            "narcisme": { "$ref": "#/$defs/score" },
+            "machiavellisme": { "$ref": "#/$defs/score" },
+            "psychopathie": { "$ref": "#/$defs/score" }
+          }
+        },
+        "motief": { "$ref": "#/$defs/tekst" },
+        "geheim": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+
+    "feit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wie", "waar", "van", "tot"],
+      "properties": {
+        "wie": { "$ref": "#/$defs/verdachteId" },
+        "waar": { "$ref": "#/$defs/plek" },
+        "van": { "$ref": "#/$defs/tijd" },
+        "tot": { "$ref": "#/$defs/tijd" }
+      }
+    },
+
+    "gebeurtenis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["van", "tot", "wie", "waar", "wat"],
+      "properties": {
+        "van": { "$ref": "#/$defs/tijd" },
+        "tot": { "$ref": "#/$defs/tijd" },
+        "wie": { "$ref": "#/$defs/verdachteId" },
+        "waar": { "$ref": "#/$defs/plek" },
+        "wat": { "$ref": "#/$defs/tekst" },
+        "daad": { "type": "boolean" }
+      }
+    },
+
+    "bewijsstuk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "soort", "tekst", "feit"],
+      "properties": {
+        "id": { "$ref": "#/$defs/bewijsId" },
+        "soort": { "enum": ["camera", "pasjeslog", "telefoon", "getuige", "sporen", "document", "financieel"] },
+        "tekst": { "$ref": "#/$defs/tekst" },
+        "feit": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/feit" }
+          ]
+        }
+      }
+    },
+
+    "bewering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tekst", "feit", "klopt", "liegtOver", "weerlegdDoor"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^v[0-9]+-[0-9]+$" },
+        "tekst": { "$ref": "#/$defs/tekst" },
+        "feit": { "$ref": "#/$defs/feit" },
+        "klopt": { "type": "boolean" },
+        "liegtOver": { "enum": ["daad", "geheim", null] },
+        "weerlegdDoor": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(b[0-9]+|v[0-9]+-[0-9]+)$" }
+        }
+      }
+    },
+
+    "doorvraag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vraag", "antwoord", "nodig"],
+      "properties": {
+        "vraag": { "$ref": "#/$defs/tekst" },
+        "antwoord": { "$ref": "#/$defs/tekst" },
+        "nodig": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/bewijsId" }
+          ]
+        }
+      }
+    },
+
+    "verklaring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdachte", "beweringen", "doorvragen"],
+      "properties": {
+        "verdachte": { "$ref": "#/$defs/verdachteId" },
+        "beweringen": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/bewering" }
+        },
+        "doorvragen": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/doorvraag" }
+        }
+      }
+    },
+
+    "oplossing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["daders", "motief", "sleutelbewijs"],
+      "properties": {
+        "daders": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/verdachteId" }
+        },
+        "motief": { "$ref": "#/$defs/tekst" },
+        "sleutelbewijs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/bewijsId" }
+        }
+      }
+    }
+  }
+}

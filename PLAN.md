@@ -73,6 +73,8 @@ De kern: een verklaring is geen lap tekst, maar een rij losse **beweringen**. El
 ```json
 {
   "id": "campagne-01",
+  "titel": "Het lege lijstwerk",
+  "inleiding": "Grauwhaven, kwart over elf. De telefoon gaat...",
   "soort": "verhaal",
   "seed": null,
   "level": "agent",
@@ -91,7 +93,7 @@ De kern: een verklaring is geen lap tekst, maar een rij losse **beweringen**. El
     }
   ],
   "waarheid": [
-    { "van": "22:00", "tot": "22:40", "wie": "v1", "waar": "zaal-3", "wat": "neemt het schilderij mee" }
+    { "van": "22:00", "tot": "22:40", "wie": "v1", "waar": "zaal-3", "wat": "neemt het schilderij mee", "daad": true }
   ],
   "bewijs": [
     { "id": "b1", "soort": "pasjeslog", "tekst": "Pasje van Mark gebruikt bij zaal 3 om 22:05", "feit": { "wie": "v1", "waar": "zaal-3", "van": "22:05", "tot": "22:05" } }
@@ -119,6 +121,11 @@ De kern: een verklaring is geen lap tekst, maar een rij losse **beweringen**. El
 }
 ```
 
+- `titel` en `inleiding` zijn de naam van de zaak en de briefing die de speler als eerste leest.
+- `daad: true` markeert de regels in `waarheid` die de misdaad zelf zijn; daaruit weet de checker waar en wanneer het gebeurde. Andere regels laten `daad` weg.
+- `bewijs[].feit` mag `null` zijn voor bewijs zonder plek en tijd, zoals een bankafschrift dat een motief laat zien.
+- Tijden zijn `"UU:MM"`. Een zaak speelt op één zaakdag die loopt van 06:00 tot 06:00: tijden vóór 06:00 horen bij de nacht ná de avond (01:30 komt dus na 23:00).
+- Het precieze formaat staat als JSON-schema in `data/zaken/schema.json`.
 - `liegtOver` is `"daad"` (de dader verbergt de misdaad), `"geheim"` (een onschuldige verbergt iets anders) of `null`.
 - `doorvragen` met `nodig` gaat pas open als je dat bewijs hebt; zo werkt confronteren.
 - `seed` is het nummer van een gegenereerde zaak; voor verhaalzaken blijft het `null`.

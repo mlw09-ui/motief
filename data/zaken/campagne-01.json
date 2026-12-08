@@ -1,0 +1,233 @@
+{
+  "id": "campagne-01",
+  "titel": "De zoutparel van Stone Town",
+  "inleiding": "Zanzibar, eind december. De moesson is nog niet gekomen, maar de lucht boven Stone Town hangt al zwaar en zout. Je bent net uit het vliegtuig gestapt voor wat een rustige overdracht had moeten worden, toen het bureau in Grauwhaven belde: in het Huis van de Kapitein, een oud koopmanshuis aan de haven dat nu een klein museum is, is vannacht de Zoutparel verdwenen. Het is een parel zo groot als een duivenei, ooit opgedoken bij Pemba en al honderd jaar het trotse bezit van de familie die het huis bouwde.\n\nDe vitrine in de Parelkamer op de eerste verdieping is niet stukgeslagen, maar geopend met een sleutel. Er waren die avond drie mensen in het gebouw: de conservator, de nachtwaker en een restaurateur die hier al weken aan de houten plafonds werkt. Alle drie zeggen ze dat ze niets hebben gezien. De oude deuren van het huis hebben elektronische sloten, en de nachtwaker heeft een cameraatje bij de achteringang. Het ventilatorgeluid in de gangen is het enige dat je hoort als je binnenkomt.\n\nZoek uit wie de parel heeft gestolen, waarom, en met welk bewijs je dat hard maakt.",
+  "soort": "verhaal",
+  "seed": null,
+  "level": "agent",
+  "misdaad": "diefstal",
+  "locatie": "Huis van de Kapitein, Stone Town, Zanzibar",
+  "verdachten": [
+    {
+      "id": "v1",
+      "naam": "Amina Salim",
+      "geslacht": "v",
+      "rol": "conservator",
+      "bigFive": { "O": 72, "C": 85, "E": 38, "A": 55, "N": 64 },
+      "darkTriad": { "narcisme": 22, "machiavellisme": 30, "psychopathie": 12 },
+      "motief": "wrok over een geschrapte tentoonstelling",
+      "geheim": null
+    },
+    {
+      "id": "v2",
+      "naam": "Juma Mwinyi",
+      "geslacht": "m",
+      "rol": "nachtwaker",
+      "bigFive": { "O": 35, "C": 58, "E": 66, "A": 70, "N": 41 },
+      "darkTriad": { "narcisme": 18, "machiavellisme": 20, "psychopathie": 15 },
+      "motief": "geld voor de ziekenhuisrekening van zijn moeder",
+      "geheim": null
+    },
+    {
+      "id": "v3",
+      "naam": "Pieter Haverkamp",
+      "geslacht": "m",
+      "rol": "restaurateur",
+      "bigFive": { "O": 68, "C": 52, "E": 57, "A": 28, "N": 33 },
+      "darkTriad": { "narcisme": 48, "machiavellisme": 74, "psychopathie": 36 },
+      "motief": "een gokschuld bij een handelaar in Mombasa",
+      "geheim": null
+    }
+  ],
+  "waarheid": [
+    { "van": "19:00", "tot": "21:40", "wie": "v1", "waar": "kantoor", "wat": "werkt de inventarislijst bij" },
+    { "van": "21:40", "tot": "21:55", "wie": "v1", "waar": "parelkamer", "wat": "doet haar laatste ronde langs de vitrines" },
+    { "van": "21:55", "tot": "23:30", "wie": "v1", "waar": "kantoor", "wat": "schrijft een brief aan het bestuur" },
+
+    { "van": "19:00", "tot": "22:50", "wie": "v2", "waar": "wachtpost", "wat": "kijkt naar de monitor en luistert naar de radio" },
+    { "van": "22:50", "tot": "23:10", "wie": "v2", "waar": "binnenplaats", "wat": "rookt een sigaret en praat met de visverkoper" },
+    { "van": "23:10", "tot": "23:30", "wie": "v2", "waar": "wachtpost", "wat": "zit weer achter de monitor" },
+
+    { "van": "19:00", "tot": "22:20", "wie": "v3", "waar": "zolderwerkplaats", "wat": "werkt aan een plafondpaneel" },
+    { "van": "22:20", "tot": "22:40", "wie": "v3", "waar": "parelkamer", "wat": "opent de vitrine met een nagemaakte sleutel en neemt de parel mee", "daad": true },
+    { "van": "22:40", "tot": "23:30", "wie": "v3", "waar": "zolderwerkplaats", "wat": "verstopt de parel in een blik met lijm" }
+  ],
+  "bewijs": [
+    {
+      "id": "b1",
+      "soort": "pasjeslog",
+      "tekst": "Het slot van de Parelkamer registreert om 22.31 uur de pas van P. Haverkamp.",
+      "feit": { "wie": "v3", "waar": "parelkamer", "van": "22:31", "tot": "22:31" }
+    },
+    {
+      "id": "b2",
+      "soort": "pasjeslog",
+      "tekst": "Hetzelfde slot registreert om 21.42 uur de pas van A. Salim.",
+      "feit": { "wie": "v1", "waar": "parelkamer", "van": "21:42", "tot": "21:42" }
+    },
+    {
+      "id": "b3",
+      "soort": "camera",
+      "tekst": "De camera bij de achteringang toont de wachtpost om 22.30 uur: Juma zit aan zijn bureau en draait aan de radio.",
+      "feit": { "wie": "v2", "waar": "wachtpost", "van": "22:30", "tot": "22:30" }
+    },
+    {
+      "id": "b4",
+      "soort": "telefoon",
+      "tekst": "De vaste lijn van het kantoor van de conservator belt van 22.15 tot 22.45 uur met een nummer in Dar es Salaam.",
+      "feit": { "wie": "v1", "waar": "kantoor", "van": "22:15", "tot": "22:45" }
+    },
+    {
+      "id": "b5",
+      "soort": "getuige",
+      "tekst": "De visverkoper op de binnenplaats zegt dat de nachtwaker van ongeveer tien voor elf tot tien over elf bij hem stond te roken.",
+      "feit": { "wie": "v2", "waar": "binnenplaats", "van": "22:50", "tot": "23:10" }
+    },
+    {
+      "id": "b6",
+      "soort": "document",
+      "tekst": "In de jaszak van de restaurateur zit een opgevouwen briefje met een bedrag in Keniaanse shilling en de tekst: laatste termijn, uiterlijk oudjaar.",
+      "feit": null
+    },
+    {
+      "id": "b7",
+      "soort": "sporen",
+      "tekst": "Op het slot van de vitrine zitten resten van een grijze, snel uithardende kit, het soort waarmee je een afdruk van een sleutel maakt.",
+      "feit": null
+    }
+  ],
+  "verklaringen": [
+    {
+      "verdachte": "v1",
+      "beweringen": [
+        {
+          "id": "v1-1",
+          "tekst": "Ik heb tot ongeveer twintig voor tien in mijn kantoor aan de inventaris gewerkt.",
+          "feit": { "wie": "v1", "waar": "kantoor", "van": "19:00", "tot": "21:40" },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        },
+        {
+          "id": "v1-2",
+          "tekst": "Daarna ben ik zoals altijd even langs de vitrines in de Parelkamer gelopen. De parel lag er toen nog, dat weet ik zeker.",
+          "feit": { "wie": "v1", "waar": "parelkamer", "van": "21:40", "tot": "21:55" },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        },
+        {
+          "id": "v1-3",
+          "tekst": "Vanaf vijf voor tien zat ik weer in mijn kantoor, tot jullie kwamen.",
+          "feit": { "wie": "v1", "waar": "kantoor", "van": "21:55", "tot": "23:30" },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        }
+      ],
+      "doorvragen": [
+        {
+          "vraag": "Wat deed u na uw ronde in het kantoor?",
+          "antwoord": "Ik schreef een brief aan het bestuur. Ze hebben mijn tentoonstelling over de parelduikers geschrapt, en dat wilde ik niet zomaar laten passeren.",
+          "nodig": null
+        },
+        {
+          "vraag": "Uw pas is om 21.42 uur bij de Parelkamer gebruikt. Klopt dat?",
+          "antwoord": "Ja, dat was mijn ronde. Ik ga elke avond langs de vitrines voordat ik afsluit.",
+          "nodig": "b2"
+        },
+        {
+          "vraag": "Met wie belde u tussen kwart over tien en kwart voor elf?",
+          "antwoord": "Met mijn zus in Dar es Salaam. We hadden ruzie over de verkoop van het huis van onze ouders. Het duurde langer dan ik wilde.",
+          "nodig": "b4"
+        }
+      ]
+    },
+    {
+      "verdachte": "v2",
+      "beweringen": [
+        {
+          "id": "v2-1",
+          "tekst": "Ik zat de hele avond in de wachtpost bij de achteringang, met de radio aan.",
+          "feit": { "wie": "v2", "waar": "wachtpost", "van": "19:00", "tot": "22:50" },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        },
+        {
+          "id": "v2-2",
+          "tekst": "Rond tien voor elf ben ik op de binnenplaats een sigaret gaan roken. De visverkoper stond daar ook, we hebben het over de voetbal gehad.",
+          "feit": { "wie": "v2", "waar": "binnenplaats", "van": "22:50", "tot": "23:10" },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        },
+        {
+          "id": "v2-3",
+          "tekst": "Om tien over elf zat ik weer achter mijn scherm.",
+          "feit": { "wie": "v2", "waar": "wachtpost", "van": "23:10", "tot": "23:30" },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        }
+      ],
+      "doorvragen": [
+        {
+          "vraag": "Heeft u iemand de trap op zien gaan?",
+          "antwoord": "Vanuit de wachtpost zie je de trap niet. Ik hoorde wel iemand op de zolder schuren, maar dat hoor je hier elke avond.",
+          "nodig": null
+        },
+        {
+          "vraag": "U had geld nodig voor het ziekenhuis van uw moeder. Klopt dat?",
+          "antwoord": "Dat klopt. Maar ik heb hier twaalf jaar gewerkt zonder dat er ooit een munt weg was. Daar begin ik nu niet mee.",
+          "nodig": null
+        },
+        {
+          "vraag": "De camera laat zien dat u om half elf aan uw bureau zat. Wat deed u toen?",
+          "antwoord": "Een andere zender zoeken. Om half elf begint het nieuws uit Nairobi en daar luister ik altijd naar.",
+          "nodig": "b3"
+        }
+      ]
+    },
+    {
+      "verdachte": "v3",
+      "beweringen": [
+        {
+          "id": "v3-1",
+          "tekst": "Ik heb de hele avond op de zolder aan het plafondpaneel gewerkt. Ik ben niet één keer beneden geweest.",
+          "feit": { "wie": "v3", "waar": "zolderwerkplaats", "van": "19:00", "tot": "23:30" },
+          "klopt": false,
+          "liegtOver": "daad",
+          "weerlegdDoor": ["b1"]
+        }
+      ],
+      "doorvragen": [
+        {
+          "vraag": "Kan iemand bevestigen dat u op de zolder was?",
+          "antwoord": "Iedereen in dit huis hoort mij schuren. Vraag het de nachtwaker maar.",
+          "nodig": null
+        },
+        {
+          "vraag": "Uw pas is om 22.31 uur gebruikt bij de Parelkamer. Hoe verklaart u dat?",
+          "antwoord": "Die pas hangt overdag aan een spijker bij de trap. Iedereen kan hem hebben gepakt.",
+          "nodig": "b1"
+        },
+        {
+          "vraag": "Wat is dit briefje met een bedrag in Keniaanse shilling?",
+          "antwoord": "Een oude rekening. Dat heeft niets met deze zaak te maken.",
+          "nodig": "b6"
+        },
+        {
+          "vraag": "U werkt met kit en mallen. Heeft u een afdruk van een sleutel gemaakt?",
+          "antwoord": "Ik maak mallen van plafondrozetten, niet van sleutels. Die kit ligt hier overal.",
+          "nodig": "b7"
+        }
+      ]
+    }
+  ],
+  "oplossing": {
+    "daders": ["v3"],
+    "motief": "een gokschuld bij een handelaar in Mombasa",
+    "sleutelbewijs": ["b1", "b6"]
+  }
+}

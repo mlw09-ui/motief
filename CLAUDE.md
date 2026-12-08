@@ -24,12 +24,22 @@ De gebruiker speelt de zaken zelf. Laat de gebruiker **nooit** de inhoud of de o
 
 Elke zaak, met de hand geschreven of gegenereerd, gebruikt exact het JSON-formaat uit `PLAN.md` ("Het zaak-formaat"). Speler, generator en checker bouwen er allemaal op.
 
-- Velden: `id`, `soort` (`verhaal` of gegenereerd), `seed` (`null` bij verhaalzaken), `level` (`agent`, `rechercheur`, `inspecteur`, `hoofdinspecteur`), `misdaad`, `locatie`, `verdachten`, `waarheid`, `bewijs`, `verklaringen`, `oplossing`.
+- Het precieze formaat staat als JSON-schema in `data/zaken/schema.json`; dat schema en `PLAN.md` blijven altijd gelijk.
+- Velden: `id`, `titel`, `inleiding`, `soort` (`verhaal` of `gegenereerd`), `seed` (`null` bij verhaalzaken), `level` (`agent`, `rechercheur`, `inspecteur`, `hoofdinspecteur`), `misdaad`, `locatie`, `verdachten`, `waarheid`, `bewijs`, `verklaringen`, `oplossing`.
+- In `waarheid` hebben de regels van de misdaad zelf `"daad": true`.
+- Tijden zijn `"UU:MM"` op één zaakdag van 06:00 tot 06:00 (01:30 komt na 23:00).
 - Een verklaring is een rij losse **beweringen**, elk met een gestructureerd `feit` (`wie`, `waar`, `van`, `tot`), plus `klopt`, `liegtOver` (`"daad"`, `"geheim"` of `null`) en `weerlegdDoor`.
 - `doorvragen` met `nodig` opent pas als de speler dat bewijsstuk heeft (confronteren).
 - Persoonlijkheid is altijd een score van 0 tot 100 (Big Five: `O C E A N`; dark triad: `narcisme`, `machiavellisme`, `psychopathie`), nooit een label.
 - Zet geen zaken los in de code. Moet het formaat anders, pas dan eerst `PLAN.md` en deze regels aan.
 - Elke zaak moet door de checker (zie "De checker" in `PLAN.md`) voordat de speler hem ziet.
+
+## Checker en tests
+
+- `node js/checker/checker.js` controleert alle verhaalzaken in `data/zaken/` en meldt per zaak alleen `geslaagd` of `gefaald (regels)`. Met `--uitleg` komen de meldingen erbij; die noemen alleen de soort fout, nooit inhoud.
+- `node --test tests/` draait de tests: nep-zaken in `tests/nepzaken/` (verzonnen, geen spoilers) en alle verhaalzaken op geslaagd/gefaald.
+- Draai beide na elke wijziging aan een zaak, de checker of het schema.
+- Nieuwe fout-nep-zaak? Zet hem in `tests/nepzaken/fout-*.json` en voeg de verwachte regel toe aan `VERWACHT` in `tests/checker.test.js`.
 
 ## 4. Stijl: strak dossier
 

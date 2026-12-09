@@ -29,6 +29,8 @@ function gefaaldeRegels(uitslag) {
 // Alleen de teksten die de speler te zien krijgt.
 function zichtbareTeksten(zaak) {
   const t = [zaak.titel, zaak.inleiding];
+  if (zaak.slachtoffer) t.push(zaak.slachtoffer.beschrijving);
+  zaak.verdachten.forEach((v) => { t.push(v.achtergrond); (v.relaties || []).forEach((r) => t.push(r.tekst)); });
   zaak.bewijs.forEach((b) => t.push(b.tekst));
   zaak.verklaringen.forEach((v) => {
     v.beweringen.forEach((b) => t.push(b.tekst));
@@ -85,6 +87,111 @@ test('de dader zit niet altijd op dezelfde plek', () => {
   Object.keys(tel).forEach((k) => assert.ok(tel[k] > 50, 'verdeling te scheef'));
 });
 
+test('iedereen vertelt een verhaal van dezelfde vorm', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const zaak = generator.genereer(seed, bouwstenen);
+    const n = zaak.verklaringen.map((v) => v.beweringen.length);
+    const q = zaak.verklaringen.map((v) => v.doorvragen.length);
+    const slot = zaak.verklaringen.map((v) => v.doorvragen.filter((d) => d.nodig !== null).length);
+    assert.equal(new Set(n).size, 1, '#' + seed + ' gefaald: aantal beweringen verschilt');
+    assert.equal(new Set(q).size, 1, '#' + seed + ' gefaald: aantal doorvragen verschilt');
+    assert.equal(new Set(slot).size, 1, '#' + seed + ' gefaald: aantal vragen op slot verschilt');
+  }
+});
+
+test('elke leugen vraagt minstens twee bewijsstukken', () => {
+  for (let seed = 1; seed <= 150; seed++) {
+    const zaak = generator.genereer(seed, bouwstenen);
+    zaak.verklaringen.forEach((v) => v.beweringen.forEach((b) => {
+      if (b.klopt) return;
+      assert.ok(checker.kleinsteWeerlegging(zaak, b.feit, 1) > 1, '#' + seed + ' gefaald: leugen in één stap');
+    }));
+  }
+});
+
+test('misdaden, leugens en wendingen komen allemaal voor', () => {
+  const gezien = { misdaad: new Set(), leugen: new Set(), tweede: new Set(), wending: new Set() };
+  for (let seed = 1; seed <= 500; seed++) {
+    const meta = {};
+    generator.genereer(seed, bouwstenen, { meta });
+    Object.keys(gezien).forEach((k) => gezien[k].add(String(meta[k])));
+  }
+  ['diefstal', 'fraude', 'chantage', 'moord', 'vermissing'].forEach((m) => assert.ok(gezien.misdaad.has(m), 'misdaad ontbreekt: ' + m));
+  ['waar', 'wanneer', 'met'].forEach((m) => assert.ok(gezien.leugen.has(m), 'leugensoort ontbreekt: ' + m));
+  ['kent', 'bezit', 'null'].forEach((m) => assert.ok(gezien.tweede.has(m), 'tweede leugen ontbreekt: ' + m));
+  ['null', 'beschermt', 'al-weg', 'zelf'].forEach((m) => assert.ok(gezien.wending.has(m), 'wending ontbreekt: ' + m));
+});
+
+test('wendingen zitten niet in elke zaak', () => {
+  let met = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const meta = {};
+    generator.genereer(seed, bouwstenen, { meta });
+    if (meta.wending) met++;
+  }
+  assert.ok(met > 15 && met < 150, 'wendingen: ' + met + ' van 300');
+});
+
+test('variatie over 500 seeds: genoeg sjablonen en motieven, geen enkele te vaak', () => {
+  const teller = {};
+  const motieven = {};
+  for (let seed = 1; seed <= 500; seed++) {
+    const meta = {};
+    generator.genereer(seed, bouwstenen, { teller, meta });
+    meta.motieven.forEach((m) => { motieven[m] = (motieven[m] || 0) + 1; });
+  }
+  sjablonen.BEWERINGSOORTEN.forEach((soort) => {
+    assert.ok(sjablonen.ZINNEN[soort].length >= 8, 'te weinig sjablonen voor ' + soort);
+    assert.ok(teller[soort], 'sjablonen voor ' + soort + ' nooit gebruikt');
+  });
+  Object.keys(teller).forEach((familie) => {
+    const lijst = teller[familie];
+    const totaal = lijst.reduce((a, b) => a + b, 0);
+    if (totaal < 40) return;
+    const verwacht = totaal / lijst.length;
+    assert.ok(Math.max(...lijst) <= verwacht * 2.5, 'sjabloon te vaak gebruikt in ' + familie);
+  });
+  assert.ok(bouwstenen.motieven.length >= 15, 'minder dan 15 motieven');
+  const totaal = Object.values(motieven).reduce((a, b) => a + b, 0);
+  const verwacht = totaal / bouwstenen.motieven.length;
+  assert.ok(Object.keys(motieven).length >= 15, 'minder dan 15 motieven gebruikt');
+  Object.values(motieven).forEach((n) => assert.ok(n <= verwacht * 2, 'een motief komt te vaak voor'));
+});
+
+test('het motief staat niet in de briefing', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const uitslag = checker.controleer(generator.genereer(seed, bouwstenen), opties);
+    assert.ok(!uitslag.fouten.some((f) => /motief staat al/.test(f.melding)), '#' + seed + ' gefaald: motief in briefing');
+  }
+});
+
+test('elke zaak heeft een scène, een slachtoffer en mensen met een achtergrond', () => {
+  for (let seed = 1; seed <= 100; seed++) {
+    const zaak = generator.genereer(seed, bouwstenen);
+    assert.ok(zaak.inleiding.split('\n\n').length >= 3, '#' + seed + ' gefaald: inleiding te kort');
+    assert.ok(zaak.slachtoffer, '#' + seed + ' gefaald: geen slachtoffer');
+    zaak.verdachten.forEach((v) => {
+      assert.ok(v.achtergrond, '#' + seed + ' gefaald: geen achtergrond');
+      assert.ok(v.relaties && v.relaties.length >= 1, '#' + seed + ' gefaald: geen relaties');
+    });
+  }
+});
+
+test('persoonlijkheid is te horen: een prater praat langer dan een kortaf iemand', () => {
+  const lengte = { prater: [], kortaf: [] };
+  for (let seed = 1; seed <= 300; seed++) {
+    const zaak = generator.genereer(seed, bouwstenen);
+    zaak.verdachten.forEach((v) => {
+      const stijl = persoonlijkheid.stijlVan(v);
+      if (!lengte[stijl]) return;
+      const vk = zaak.verklaringen.find((x) => x.verdachte === v.id);
+      vk.doorvragen.forEach((d) => lengte[stijl].push(d.antwoord.length));
+    });
+  }
+  const gem = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+  assert.ok(gem(lengte.prater) > gem(lengte.kortaf) * 1.3, 'stijl niet te horen');
+});
+
 test('teksten zijn af: geen gaten, hoofdletter aan het begin, leesteken aan het eind', () => {
   for (let seed = 1; seed <= 300; seed++) {
     const zaak = generator.genereer(seed, bouwstenen);
@@ -94,6 +201,22 @@ test('teksten zijn af: geen gaten, hoofdletter aan het begin, leesteken aan het 
       if (i > 0) assert.ok(/[.?!…’”"]$/.test(tekst), '#' + seed + ' gefaald: tekst ' + i + ' eindigt zonder leesteken');
       assert.ok(!/\b(\w+) \1\b/i.test(tekst), '#' + seed + ' gefaald: tekst ' + i + ' heeft een dubbel woord');
     });
+  }
+});
+
+test('confronteren werkt pas met de hele keten', () => {
+  for (let seed = 1; seed <= 100; seed++) {
+    const zaak = generator.genereer(seed, bouwstenen);
+    zaak.verklaringen.forEach((v) => v.beweringen.forEach((b) => {
+      if (b.klopt) return;
+      const [eerste, tweede] = b.weerlegdDoor;
+      assert.ok(!checker.tegenstrijdig(zaak, b, eerste, [eerste]), '#' + seed + ' gefaald: één stuk is al genoeg');
+      assert.ok(checker.tegenstrijdig(zaak, b, eerste, [eerste, tweede]), '#' + seed + ' gefaald: de keten werkt niet');
+    }));
+    zaak.verklaringen.forEach((v) => v.beweringen.forEach((b) => {
+      if (!b.klopt) return;
+      zaak.bewijs.forEach((bw) => assert.ok(!checker.tegenstrijdig(zaak, b, bw.id, zaak.bewijs.map((x) => x.id)), '#' + seed + ' gefaald: ware bewering lijkt tegenstrijdig'));
+    }));
   }
 });
 

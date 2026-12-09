@@ -1,317 +1,1153 @@
 {
-  "Juwelier Al Noor, Gold Souk, Dubai": {
-    "land": "Verenigde Arabische Emiraten",
-    "stad": "Dubai",
-    "gebouw": "juwelier Al Noor in de Gold Souk",
-    "momenten": ["een benauwde avond in augustus", "een avond vlak na het vrijdaggebed", "een warme avond in oktober"],
-    "sfeer": [
-      "De etalages van de souk zijn al half gedoofd, maar de lucht ruikt nog naar kardemom en uitlaatgassen.",
-      "Achter de luiken van de goudwinkels zoemen de airco's, en over de kreek toeteren de abra's naar elkaar.",
-      "Het goud in de vitrines glanst geel onder de tl-buizen, en buiten slenteren de laatste toeristen naar de metro."
-    ],
-    "ontdekt": [
-      "De eigenaar ontdekte het toen hij om middernacht de kluis controleerde.",
-      "De nachtploeg van de souk sloeg alarm toen de kluisdeur op een kier bleek te staan."
-    ],
-    "misdaden": ["diefstal"],
-    "schulden": ["9.500 dirham", "23.000 dirham", "60.000 dirham"],
-    "ruimtes": {
-      "kluiskamer": { "de": "de kluiskamer", "in": "in de kluiskamer" },
-      "winkel": { "de": "de winkel", "in": "in de winkel" },
-      "werkplaats": { "de": "de werkplaats", "in": "in de werkplaats" },
-      "kantoor": { "de": "het kantoor", "in": "in het kantoor" },
-      "beveiligingspost": { "de": "de beveiligingspost", "in": "in de beveiligingspost" },
-      "personeelsruimte": { "de": "de personeelsruimte", "in": "in de personeelsruimte" },
-      "dakterras": { "de": "het dakterras", "in": "op het dakterras" }
-    },
-    "plaatsDelict": ["kluiskamer"],
-    "pauze": ["personeelsruimte", "dakterras"],
-    "rollen": [
-      { "rol": "goudsmid", "ruimte": "werkplaats" },
-      { "rol": "verkoper", "ruimte": "winkel" },
-      { "rol": "boekhouder", "ruimte": "kantoor" },
-      { "rol": "bewaker", "ruimte": "beveiligingspost" }
-    ],
-    "buit": [
-      { "de": "de saffieren halsketting", "kort": "saffieren halsketting", "lidwoord": "de", "waarde": "1,2 miljoen dirham" },
-      { "de": "het antieke gouden horloge", "kort": "antieke gouden horloge", "lidwoord": "het", "waarde": "380.000 dirham" },
-      { "de": "de doos met ongeslepen diamanten", "kort": "doos met ongeslepen diamanten", "lidwoord": "de", "waarde": "2,5 miljoen dirham" }
-    ],
-    "bewijs": {
-      "sleutel": ["pasjeslog", "camera"],
-      "alibi": ["camera", "telefoon"],
-      "vroeg": ["pasjeslog", "camera"]
-    },
-    "getuigen": ["de nachtwaker van de souk", "een kruidenverkoper van de overkant", "de chauffeur van de eigenaar"],
-    "namen": {
-      "m": ["Khalid", "Omar", "Yusuf", "Rashid", "Tariq", "Samir"],
-      "v": ["Fatima", "Layla", "Noura", "Mariam", "Aisha", "Huda"],
-      "achter": ["Al Mansouri", "Haddad", "Qasimi", "Nasser", "Farouk", "Saleh"]
-    }
+ "Juwelier Al Noor, Gold Souk, Dubai": {
+  "land": "Verenigde Arabische Emiraten",
+  "stad": "Dubai",
+  "gebouw": "juwelier Al Noor in de Gold Souk",
+  "momenten": [
+   "een benauwde avond in augustus",
+   "een avond vlak na het vrijdaggebed",
+   "een warme avond in oktober"
+  ],
+  "sfeer": [
+   "De etalages van de souk zijn al half gedoofd, maar de lucht ruikt nog naar kardemom en uitlaatgassen.",
+   "Achter de luiken van de goudwinkels zoemen de airco's, en over de kreek toeteren de abra's naar elkaar.",
+   "Het goud in de vitrines glanst geel onder de tl-buizen, en buiten slenteren de laatste toeristen naar de metro."
+  ],
+  "ontdekt": [
+   "De eigenaar ontdekte het toen hij om middernacht de kluis controleerde.",
+   "De nachtploeg van de souk sloeg alarm toen de kluisdeur op een kier bleek te staan."
+  ],
+  "misdaden": [
+   "diefstal",
+   "fraude",
+   "chantage",
+   "moord"
+  ],
+  "schulden": [
+   "9.500 dirham",
+   "23.000 dirham",
+   "60.000 dirham"
+  ],
+  "ruimtes": {
+   "kluiskamer": {
+    "de": "de kluiskamer",
+    "in": "in de kluiskamer"
+   },
+   "winkel": {
+    "de": "de winkel",
+    "in": "in de winkel"
+   },
+   "werkplaats": {
+    "de": "de werkplaats",
+    "in": "in de werkplaats"
+   },
+   "kantoor": {
+    "de": "het kantoor",
+    "in": "in het kantoor"
+   },
+   "beveiligingspost": {
+    "de": "de beveiligingspost",
+    "in": "in de beveiligingspost"
+   },
+   "personeelsruimte": {
+    "de": "de personeelsruimte",
+    "in": "in de personeelsruimte"
+   },
+   "dakterras": {
+    "de": "het dakterras",
+    "in": "op het dakterras"
+   }
   },
-
-  "Kunsthandel Verbeek, Keizersgracht, Amsterdam": {
-    "land": "Nederland",
-    "stad": "Amsterdam",
-    "gebouw": "kunsthandel Verbeek in een grachtenpand aan de Keizersgracht",
-    "momenten": ["een natte avond in november", "een mistige avond in februari", "een zachte avond in mei"],
-    "sfeer": [
-      "Op de gracht dobbert een verlaten rondvaartboot, en de fietsen tegen de brugleuning staan glimmend van de regen.",
-      "De hoge ramen van het grachtenpand weerspiegelen de lantaarns, en ergens beiert een kerkklok tien keer.",
-      "In de trappenhuizen kraakt het eikenhout, en het ruikt naar lijnolie en oude boeken."
-    ],
-    "ontdekt": [
-      "De eigenaar ontdekte het toen ze laat op de avond nog een klant wilde bellen over het stuk.",
-      "Het alarm van het depot ging om middernacht af, maar toen was het al te laat."
-    ],
-    "misdaden": ["diefstal"],
-    "schulden": ["4.200 euro", "11.000 euro", "27.500 euro"],
-    "ruimtes": {
-      "depot": { "de": "het depot", "in": "in het depot" },
-      "atelier": { "de": "het restauratieatelier", "in": "in het restauratieatelier" },
-      "receptie": { "de": "de receptie", "in": "bij de receptie" },
-      "kantoor": { "de": "het kantoor", "in": "in het kantoor" },
-      "fotostudio": { "de": "de fotostudio", "in": "in de fotostudio" },
-      "portiersloge": { "de": "de portiersloge", "in": "in de portiersloge" },
-      "keuken": { "de": "de keuken", "in": "in de keuken" },
-      "tuin": { "de": "de tuin", "in": "in de tuin" }
-    },
-    "plaatsDelict": ["depot"],
-    "pauze": ["keuken", "tuin"],
-    "rollen": [
-      { "rol": "restaurateur", "ruimte": "atelier" },
-      { "rol": "receptioniste", "ruimte": "receptie" },
-      { "rol": "collectiebeheerder", "ruimte": "kantoor" },
-      { "rol": "fotograaf", "ruimte": "fotostudio" },
-      { "rol": "nachtportier", "ruimte": "portiersloge" }
-    ],
-    "buit": [
-      { "de": "het zeventiende-eeuwse stilleven", "kort": "zeventiende-eeuwse stilleven", "lidwoord": "het", "waarde": "850.000 euro" },
-      { "de": "de zilveren gildebeker", "kort": "zilveren gildebeker", "lidwoord": "de", "waarde": "120.000 euro" },
-      { "de": "de map met tekeningen uit de Gouden Eeuw", "kort": "map met tekeningen", "lidwoord": "de", "waarde": "310.000 euro" }
-    ],
-    "bewijs": {
-      "sleutel": ["pasjeslog", "camera"],
-      "alibi": ["camera", "telefoon", "getuige"],
-      "vroeg": ["pasjeslog", "camera"]
-    },
-    "getuigen": ["de buurman van de bovenverdieping", "een fietskoerier", "de schipper van een rondvaartboot"],
-    "namen": {
-      "m": ["Joost", "Bram", "Sander", "Pieter", "Ruben", "Thijs"],
-      "v": ["Anouk", "Femke", "Marloes", "Ilse", "Sanne", "Noor"],
-      "achter": ["de Graaf", "Hendriks", "van Dijk", "Bakker", "Mulder", "Visser"]
-    }
+  "plaatsDelict": {
+   "diefstal": [
+    "kluiskamer"
+   ],
+   "fraude": [
+    "kantoor"
+   ],
+   "chantage": [
+    "kantoor"
+   ],
+   "moord": [
+    "kluiskamer",
+    "dakterras"
+   ]
   },
-
-  "Wijngoed Klipvlei, Stellenbosch": {
-    "land": "Zuid-Afrika",
-    "stad": "Stellenbosch",
-    "gebouw": "wijngoed Klipvlei, tussen de bergen buiten Stellenbosch",
-    "momenten": ["een koele avond in april, midden in de oogst", "een winderige avond in september", "een droge avond in februari"],
-    "sfeer": [
-      "Boven de wijngaarden hangt de geur van gekneusde druiven, en in de verte blaffen de honden van de buren.",
-      "De wind uit het zuidoosten fluit langs de witte gevels, en de wijnstokken ritselen in het donker.",
-      "Op de veranda brandt nog één lamp, en de bergen achter het goed zijn alleen nog een zwarte rand."
-    ],
-    "ontdekt": [
-      "De eigenaar ontdekte het toen hij na het eten nog even in de vinotheek ging kijken.",
-      "De kelder bleek open te staan toen de nachtwaker zijn laatste ronde liep."
-    ],
-    "misdaden": ["diefstal"],
-    "schulden": ["18.000 rand", "45.000 rand", "120.000 rand"],
-    "ruimtes": {
-      "vinotheek": { "de": "de vinotheek", "in": "in de vinotheek" },
-      "kelder": { "de": "de wijnkelder", "in": "in de wijnkelder" },
-      "proeflokaal": { "de": "het proeflokaal", "in": "in het proeflokaal" },
-      "kantoor": { "de": "het kantoor", "in": "in het kantoor" },
-      "bottelarij": { "de": "de bottelarij", "in": "in de bottelarij" },
-      "keuken": { "de": "de keuken", "in": "in de keuken" },
-      "veranda": { "de": "de veranda", "in": "op de veranda" },
-      "binnenplaats": { "de": "de binnenplaats", "in": "op de binnenplaats" }
-    },
-    "plaatsDelict": ["vinotheek"],
-    "pauze": ["veranda", "binnenplaats"],
-    "rollen": [
-      { "rol": "keldermeester", "ruimte": "kelder" },
-      { "rol": "sommelier", "ruimte": "proeflokaal" },
-      { "rol": "boekhouder", "ruimte": "kantoor" },
-      { "rol": "bottelaar", "ruimte": "bottelarij" },
-      { "rol": "kok", "ruimte": "keuken" }
-    ],
-    "buit": [
-      { "de": "de kist met de laatste flessen van jaargang 1974", "kort": "kist met flessen uit 1974", "lidwoord": "de", "waarde": "340.000 rand" },
-      { "de": "de kas met de opbrengst van de veiling", "kort": "kas met de veilingopbrengst", "lidwoord": "de", "waarde": "480.000 rand" },
-      { "de": "het zilveren proefkopje van de stichter", "kort": "zilveren proefkopje", "lidwoord": "het", "waarde": "95.000 rand" }
-    ],
-    "bewijs": {
-      "sleutel": ["pasjeslog", "camera", "getuige"],
-      "alibi": ["camera", "telefoon", "getuige"],
-      "vroeg": ["camera", "getuige"]
-    },
-    "getuigen": ["een seizoenarbeider", "de buurman van de boerderij ernaast", "de nachtwaker met zijn hond"],
-    "namen": {
-      "m": ["Pieter", "Johan", "Sipho", "Thabo", "Willem", "Ruan"],
-      "v": ["Annelie", "Nomsa", "Marike", "Lindiwe", "Elsabe", "Zanele"],
-      "achter": ["Botha", "van der Merwe", "Ndlovu", "Dlamini", "du Toit", "Mokoena"]
-    }
+  "pauze": [
+   "personeelsruimte",
+   "dakterras"
+  ],
+  "rollen": [
+   {
+    "rol": "goudsmid",
+    "ruimte": "werkplaats"
+   },
+   {
+    "rol": "verkoper",
+    "ruimte": "winkel"
+   },
+   {
+    "rol": "boekhouder",
+    "ruimte": "kantoor"
+   },
+   {
+    "rol": "bewaker",
+    "ruimte": "beveiligingspost"
+   }
+  ],
+  "buit": [
+   {
+    "de": "de saffieren halsketting",
+    "kort": "saffieren halsketting",
+    "lidwoord": "de",
+    "waarde": "1,2 miljoen dirham"
+   },
+   {
+    "de": "het antieke gouden horloge",
+    "kort": "antieke gouden horloge",
+    "lidwoord": "het",
+    "waarde": "380.000 dirham"
+   },
+   {
+    "de": "de doos met ongeslepen diamanten",
+    "kort": "doos met ongeslepen diamanten",
+    "lidwoord": "de",
+    "waarde": "2,5 miljoen dirham"
+   }
+  ],
+  "bewijs": {
+   "sleutel": [
+    "pasjeslog",
+    "camera"
+   ],
+   "alibi": [
+    "camera",
+    "telefoon"
+   ],
+   "vroeg": [
+    "pasjeslog",
+    "camera"
+   ]
   },
-
-  "Theefabriek Kanchan Estate, Darjeeling": {
-    "land": "India",
-    "stad": "Darjeeling",
-    "gebouw": "de theefabriek van Kanchan Estate, hoog op de hellingen boven Darjeeling",
-    "momenten": ["een koude avond in maart, vlak na de eerste pluk", "een mistige avond in juni", "een heldere avond in oktober"],
-    "sfeer": [
-      "De mist trekt in slierten tussen de theestruiken door, en uit de droogzaal komt nog de geur van warme bladeren.",
-      "Ver beneden twinkelen de lichtjes van de stad, en een jeep kruipt toeterend de bochtige weg op.",
-      "In de fabriek tikken de oude machines na, en buiten huilt de wind langs de golfplaten daken."
-    ],
-    "ontdekt": [
-      "De fabrieksleider ontdekte het toen hij de opslag wilde afsluiten voor de nacht.",
-      "De nachtwaker zag dat het hangslot van de opslag doorgeknipt was."
-    ],
-    "misdaden": ["diefstal"],
-    "schulden": ["45.000 roepie", "1,2 lakh roepie", "3 lakh roepie"],
-    "ruimtes": {
-      "opslag": { "de": "de opslag met de veilingthee", "in": "in de opslag met de veilingthee" },
-      "proefkamer": { "de": "de proefkamer", "in": "in de proefkamer" },
-      "droogzaal": { "de": "de droogzaal", "in": "in de droogzaal" },
-      "kantoor": { "de": "het kantoor", "in": "in het kantoor" },
-      "kantine": { "de": "de kantine", "in": "in de kantine" },
-      "garage": { "de": "de garage", "in": "in de garage" },
-      "veranda": { "de": "de veranda", "in": "op de veranda" },
-      "binnenplaats": { "de": "de binnenplaats", "in": "op de binnenplaats" }
-    },
-    "plaatsDelict": ["opslag"],
-    "pauze": ["veranda", "binnenplaats"],
-    "rollen": [
-      { "rol": "theeproever", "ruimte": "proefkamer" },
-      { "rol": "ploegleider", "ruimte": "droogzaal" },
-      { "rol": "boekhouder", "ruimte": "kantoor" },
-      { "rol": "kok", "ruimte": "kantine" },
-      { "rol": "chauffeur", "ruimte": "garage" }
-    ],
-    "buit": [
-      { "de": "de kist met first flush-thee voor de veiling in Kolkata", "kort": "kist met veilingthee", "lidwoord": "de", "waarde": "18 lakh roepie" },
-      { "de": "de geldkist met de lonen van de plukkers", "kort": "geldkist met de lonen", "lidwoord": "de", "waarde": "6 lakh roepie" },
-      { "de": "het koperen theeweegschaaltje uit 1880", "kort": "koperen theeweegschaaltje", "lidwoord": "het", "waarde": "2 lakh roepie" }
-    ],
-    "bewijs": {
-      "sleutel": ["getuige", "camera"],
-      "alibi": ["telefoon", "getuige"],
-      "vroeg": ["getuige"]
-    },
-    "getuigen": ["een theeplukster op weg naar huis", "de nachtwaker van de fabriek", "de jongen die de post rondbrengt"],
-    "namen": {
-      "m": ["Rahul", "Anil", "Pemba", "Suresh", "Karma", "Deepak"],
-      "v": ["Priya", "Asha", "Dolma", "Sunita", "Kavita", "Pema"],
-      "achter": ["Sharma", "Tamang", "Gurung", "Rai", "Chettri", "Pradhan"]
-    }
+  "getuigen": [
+   "de nachtwaker van de souk",
+   "een kruidenverkoper van de overkant",
+   "de chauffeur van de eigenaar"
+  ],
+  "namen": {
+   "m": [
+    "Khalid",
+    "Omar",
+    "Yusuf",
+    "Rashid",
+    "Tariq",
+    "Samir"
+   ],
+   "v": [
+    "Fatima",
+    "Layla",
+    "Noura",
+    "Mariam",
+    "Aisha",
+    "Huda"
+   ],
+   "achter": [
+    "Al Mansouri",
+    "Haddad",
+    "Qasimi",
+    "Nasser",
+    "Farouk",
+    "Saleh"
+   ]
   },
-
-  "Coöperatie van Mupedzanhamo, bij Masvingo": {
-    "land": "Zimbabwe",
-    "stad": "Mupedzanhamo",
-    "gebouw": "het coöperatiegebouw van Mupedzanhamo, een dorp in de droge vlakte bij Masvingo",
-    "momenten": ["een hete avond in oktober, vlak voor de regens", "een stoffige avond in augustus", "een avond in januari, na een onweersbui"],
-    "sfeer": [
-      "De krekels zijn begonnen, en boven de mopaniebomen staat een maan zo groot als een bord.",
-      "Uit de huisjes rond het dorpsplein komt de geur van houtvuur en sadza, en ergens speelt een radio.",
-      "Het stof van de dag ligt nog op de weg, en de geiten staan te mekkeren achter hun hekje van takken."
-    ],
-    "ontdekt": [
-      "De voorzitter van de coöperatie ontdekte het toen ze het kantoortje wilde afsluiten.",
-      "Een buurjongen zag de deur van het kantoortje openstaan en rende naar de voorzitter."
-    ],
-    "misdaden": ["diefstal"],
-    "schulden": ["80 dollar", "150 dollar", "300 dollar"],
-    "ruimtes": {
-      "kantoortje": { "de": "het kantoortje met de geldkist", "in": "in het kantoortje met de geldkist" },
-      "graanloods": { "de": "de graanloods", "in": "in de graanloods" },
-      "werkplaats": { "de": "de werkplaats", "in": "in de werkplaats" },
-      "winkeltje": { "de": "het winkeltje", "in": "in het winkeltje" },
-      "naaiatelier": { "de": "het naaiatelier", "in": "in het naaiatelier" },
-      "schoollokaal": { "de": "het schoollokaal", "in": "in het schoollokaal" },
-      "waterput": { "de": "de waterput", "in": "bij de waterput" },
-      "veranda": { "de": "de veranda", "in": "op de veranda" }
-    },
-    "plaatsDelict": ["kantoortje"],
-    "pauze": ["waterput", "veranda"],
-    "rollen": [
-      { "rol": "graanboer", "ruimte": "graanloods" },
-      { "rol": "smid", "ruimte": "werkplaats" },
-      { "rol": "winkelier", "ruimte": "winkeltje" },
-      { "rol": "naaister", "ruimte": "naaiatelier" },
-      { "rol": "onderwijzer", "ruimte": "schoollokaal" }
-    ],
-    "buit": [
-      { "de": "het geld voor de nieuwe waterpomp", "kort": "pompgeld", "lidwoord": "het", "waarde": "1.800 Amerikaanse dollar" },
-      { "de": "de geldkist met de spaarpot van de coöperatie", "kort": "spaarpot van de coöperatie", "lidwoord": "de", "waarde": "2.400 Amerikaanse dollar" },
-      { "de": "de zak met zaaigoedbonnen voor het nieuwe seizoen", "kort": "zak met zaaigoedbonnen", "lidwoord": "de", "waarde": "900 Amerikaanse dollar" }
-    ],
-    "bewijs": {
-      "sleutel": ["getuige"],
-      "alibi": ["getuige"],
-      "vroeg": ["getuige"]
-    },
-    "getuigen": ["de buurvrouw die water haalde", "een jongen met de geiten", "de dominee op zijn fiets", "de vrouw van de molenaar"],
-    "namen": {
-      "m": ["Tendai", "Farai", "Takudzwa", "Simba", "Munashe", "Tinashe"],
-      "v": ["Rudo", "Chipo", "Nyasha", "Tsitsi", "Rutendo", "Vimbai"],
-      "achter": ["Moyo", "Ncube", "Chikwanha", "Mutasa", "Sibanda", "Gumbo"]
-    }
+  "eigenaar": {
+   "rol": "eigenaar",
+   "ruimte": "kantoor",
+   "zaak": "de juwelierszaak"
   },
-
-  "Ryokan Hanazono, Kyoto": {
-    "land": "Japan",
-    "stad": "Kyoto",
-    "gebouw": "ryokan Hanazono, een oude herberg in een stil straatje van Kyoto",
-    "momenten": ["een koele avond in november, als de esdoorns rood kleuren", "een regenachtige avond in juni", "een stille avond in januari"],
-    "sfeer": [
-      "Achter de papieren schuifdeuren brandt zacht licht, en in de binnentuin tikt de bamboe van de waterfontein.",
-      "In het straatje hangen rode lampionnen, en de regen druppelt van de gebogen dakpannen.",
-      "Het ruikt naar cederhout en miso, en uit een van de kamers klinkt gedempt gelach van gasten."
-    ],
-    "ontdekt": [
-      "De eigenares ontdekte het toen ze de kluis in de schatkamer wilde sluiten.",
-      "Een gast vroeg naar de theekom, en toen bleek de vitrine leeg."
-    ],
-    "misdaden": ["diefstal"],
-    "schulden": ["480.000 yen", "1,3 miljoen yen", "3 miljoen yen"],
-    "ruimtes": {
-      "schatkamer": { "de": "de schatkamer", "in": "in de schatkamer" },
-      "keuken": { "de": "de keuken", "in": "in de keuken" },
-      "receptie": { "de": "de ontvangsthal", "in": "in de ontvangsthal" },
-      "kantoor": { "de": "het kantoor", "in": "in het kantoor" },
-      "linnenkamer": { "de": "de linnenkamer", "in": "in de linnenkamer" },
-      "tuinhuisje": { "de": "het tuinhuisje", "in": "in het tuinhuisje" },
-      "binnentuin": { "de": "de binnentuin", "in": "in de binnentuin" },
-      "personeelskamer": { "de": "de personeelskamer", "in": "in de personeelskamer" }
-    },
-    "plaatsDelict": ["schatkamer"],
-    "pauze": ["binnentuin", "personeelskamer"],
-    "rollen": [
-      { "rol": "kok", "ruimte": "keuken" },
-      { "rol": "receptionist", "ruimte": "receptie" },
-      { "rol": "boekhouder", "ruimte": "kantoor" },
-      { "rol": "kamerbediende", "ruimte": "linnenkamer" },
-      { "rol": "tuinman", "ruimte": "tuinhuisje" }
-    ],
-    "buit": [
-      { "de": "de antieke theekom uit de Edo-tijd", "kort": "antieke theekom", "lidwoord": "de", "waarde": "14 miljoen yen" },
-      { "de": "de envelop met de dagopbrengst", "kort": "envelop met de dagopbrengst", "lidwoord": "de", "waarde": "2,3 miljoen yen" },
-      { "de": "het lakdoosje met de zegels van de stichter", "kort": "lakdoosje met de zegels", "lidwoord": "het", "waarde": "6 miljoen yen" }
-    ],
-    "bewijs": {
-      "sleutel": ["camera", "getuige"],
-      "alibi": ["camera", "telefoon", "getuige"],
-      "vroeg": ["camera", "getuige"]
-    },
-    "getuigen": ["een gast die laat terugkwam", "de taxichauffeur bij de poort", "de buurvrouw die haar hond uitliet"],
-    "namen": {
-      "m": ["Haruto", "Kenji", "Takeshi", "Hiroshi", "Daiki", "Ren"],
-      "v": ["Yuki", "Aiko", "Sakura", "Emi", "Naomi", "Hana"],
-      "achter": ["Tanaka", "Yamamoto", "Nakamura", "Kobayashi", "Mori", "Inoue"]
-    }
-  }
+  "gasten": [
+   {
+    "rol": "vaste klant uit Riyad"
+   },
+   {
+    "rol": "taxateur van de verzekeraar"
+   },
+   {
+    "rol": "diamanthandelaar uit Antwerpen"
+   }
+  ],
+  "systemen": [
+   "pas",
+   "wifi",
+   "kleding"
+  ],
+  "camera": true,
+  "beheerder": "de bewaker"
+ },
+ "Kunsthandel Verbeek, Keizersgracht, Amsterdam": {
+  "land": "Nederland",
+  "stad": "Amsterdam",
+  "gebouw": "kunsthandel Verbeek in een grachtenpand aan de Keizersgracht",
+  "momenten": [
+   "een natte avond in november",
+   "een mistige avond in februari",
+   "een zachte avond in mei"
+  ],
+  "sfeer": [
+   "Op de gracht dobbert een verlaten rondvaartboot, en de fietsen tegen de brugleuning staan glimmend van de regen.",
+   "De hoge ramen van het grachtenpand weerspiegelen de lantaarns, en ergens beiert een kerkklok tien keer.",
+   "In de trappenhuizen kraakt het eikenhout, en het ruikt naar lijnolie en oude boeken."
+  ],
+  "ontdekt": [
+   "De eigenaar ontdekte het toen ze laat op de avond nog een klant wilde bellen over het stuk.",
+   "Het alarm van het depot ging om middernacht af, maar toen was het al te laat."
+  ],
+  "misdaden": [
+   "diefstal",
+   "fraude",
+   "chantage",
+   "moord",
+   "vermissing"
+  ],
+  "schulden": [
+   "4.200 euro",
+   "11.000 euro",
+   "27.500 euro"
+  ],
+  "ruimtes": {
+   "depot": {
+    "de": "het depot",
+    "in": "in het depot"
+   },
+   "atelier": {
+    "de": "het restauratieatelier",
+    "in": "in het restauratieatelier"
+   },
+   "receptie": {
+    "de": "de receptie",
+    "in": "bij de receptie"
+   },
+   "kantoor": {
+    "de": "het kantoor",
+    "in": "in het kantoor"
+   },
+   "fotostudio": {
+    "de": "de fotostudio",
+    "in": "in de fotostudio"
+   },
+   "portiersloge": {
+    "de": "de portiersloge",
+    "in": "in de portiersloge"
+   },
+   "keuken": {
+    "de": "de keuken",
+    "in": "in de keuken"
+   },
+   "tuin": {
+    "de": "de tuin",
+    "in": "in de tuin"
+   }
+  },
+  "plaatsDelict": {
+   "diefstal": [
+    "depot"
+   ],
+   "fraude": [
+    "kantoor"
+   ],
+   "chantage": [
+    "kantoor"
+   ],
+   "moord": [
+    "depot",
+    "tuin"
+   ],
+   "vermissing": [
+    "tuin",
+    "depot"
+   ]
+  },
+  "pauze": [
+   "keuken",
+   "tuin"
+  ],
+  "rollen": [
+   {
+    "rol": "restaurateur",
+    "ruimte": "atelier"
+   },
+   {
+    "rol": "receptioniste",
+    "ruimte": "receptie"
+   },
+   {
+    "rol": "collectiebeheerder",
+    "ruimte": "kantoor"
+   },
+   {
+    "rol": "fotograaf",
+    "ruimte": "fotostudio"
+   },
+   {
+    "rol": "nachtportier",
+    "ruimte": "portiersloge"
+   }
+  ],
+  "buit": [
+   {
+    "de": "het zeventiende-eeuwse stilleven",
+    "kort": "zeventiende-eeuwse stilleven",
+    "lidwoord": "het",
+    "waarde": "850.000 euro"
+   },
+   {
+    "de": "de zilveren gildebeker",
+    "kort": "zilveren gildebeker",
+    "lidwoord": "de",
+    "waarde": "120.000 euro"
+   },
+   {
+    "de": "de map met tekeningen uit de Gouden Eeuw",
+    "kort": "map met tekeningen",
+    "lidwoord": "de",
+    "waarde": "310.000 euro"
+   }
+  ],
+  "bewijs": {
+   "sleutel": [
+    "pasjeslog",
+    "camera"
+   ],
+   "alibi": [
+    "camera",
+    "telefoon",
+    "getuige"
+   ],
+   "vroeg": [
+    "pasjeslog",
+    "camera"
+   ]
+  },
+  "getuigen": [
+   "de buurman van de bovenverdieping",
+   "een fietskoerier",
+   "de schipper van een rondvaartboot"
+  ],
+  "namen": {
+   "m": [
+    "Joost",
+    "Bram",
+    "Sander",
+    "Pieter",
+    "Ruben",
+    "Thijs"
+   ],
+   "v": [
+    "Anouk",
+    "Femke",
+    "Marloes",
+    "Ilse",
+    "Sanne",
+    "Noor"
+   ],
+   "achter": [
+    "de Graaf",
+    "Hendriks",
+    "van Dijk",
+    "Bakker",
+    "Mulder",
+    "Visser"
+   ]
+  },
+  "eigenaar": {
+   "rol": "eigenaar",
+   "ruimte": "kantoor",
+   "zaak": "de kunsthandel"
+  },
+  "gasten": [
+   {
+    "rol": "verzamelaar uit Antwerpen"
+   },
+   {
+    "rol": "taxateur van het veilinghuis"
+   },
+   {
+    "rol": "kunstcriticus van een landelijke krant"
+   }
+  ],
+  "systemen": [
+   "pas",
+   "wifi",
+   "kleding"
+  ],
+  "camera": true,
+  "beheerder": "de nachtportier"
+ },
+ "Wijngoed Klipvlei, Stellenbosch": {
+  "land": "Zuid-Afrika",
+  "stad": "Stellenbosch",
+  "gebouw": "wijngoed Klipvlei, tussen de bergen buiten Stellenbosch",
+  "momenten": [
+   "een koele avond in april, midden in de oogst",
+   "een winderige avond in september",
+   "een droge avond in februari"
+  ],
+  "sfeer": [
+   "Boven de wijngaarden hangt de geur van gekneusde druiven, en in de verte blaffen de honden van de buren.",
+   "De wind uit het zuidoosten fluit langs de witte gevels, en de wijnstokken ritselen in het donker.",
+   "Op de veranda brandt nog één lamp, en de bergen achter het goed zijn alleen nog een zwarte rand."
+  ],
+  "ontdekt": [
+   "De eigenaar ontdekte het toen hij na het eten nog even in de vinotheek ging kijken.",
+   "De kelder bleek open te staan toen de nachtwaker zijn laatste ronde liep."
+  ],
+  "misdaden": [
+   "diefstal",
+   "fraude",
+   "vermissing",
+   "moord"
+  ],
+  "schulden": [
+   "18.000 rand",
+   "45.000 rand",
+   "120.000 rand"
+  ],
+  "ruimtes": {
+   "vinotheek": {
+    "de": "de vinotheek",
+    "in": "in de vinotheek"
+   },
+   "kelder": {
+    "de": "de wijnkelder",
+    "in": "in de wijnkelder"
+   },
+   "proeflokaal": {
+    "de": "het proeflokaal",
+    "in": "in het proeflokaal"
+   },
+   "kantoor": {
+    "de": "het kantoor",
+    "in": "in het kantoor"
+   },
+   "bottelarij": {
+    "de": "de bottelarij",
+    "in": "in de bottelarij"
+   },
+   "keuken": {
+    "de": "de keuken",
+    "in": "in de keuken"
+   },
+   "veranda": {
+    "de": "de veranda",
+    "in": "op de veranda"
+   },
+   "binnenplaats": {
+    "de": "de binnenplaats",
+    "in": "op de binnenplaats"
+   }
+  },
+  "plaatsDelict": {
+   "diefstal": [
+    "vinotheek"
+   ],
+   "fraude": [
+    "kantoor"
+   ],
+   "vermissing": [
+    "kelder",
+    "vinotheek"
+   ],
+   "moord": [
+    "kelder",
+    "vinotheek"
+   ]
+  },
+  "pauze": [
+   "veranda",
+   "binnenplaats"
+  ],
+  "rollen": [
+   {
+    "rol": "keldermeester",
+    "ruimte": "kelder"
+   },
+   {
+    "rol": "sommelier",
+    "ruimte": "proeflokaal"
+   },
+   {
+    "rol": "boekhouder",
+    "ruimte": "kantoor"
+   },
+   {
+    "rol": "bottelaar",
+    "ruimte": "bottelarij"
+   },
+   {
+    "rol": "kok",
+    "ruimte": "keuken"
+   }
+  ],
+  "buit": [
+   {
+    "de": "de kist met de laatste flessen van jaargang 1974",
+    "kort": "kist met flessen uit 1974",
+    "lidwoord": "de",
+    "waarde": "340.000 rand"
+   },
+   {
+    "de": "de kas met de opbrengst van de veiling",
+    "kort": "kas met de veilingopbrengst",
+    "lidwoord": "de",
+    "waarde": "480.000 rand"
+   },
+   {
+    "de": "het zilveren proefkopje van de stichter",
+    "kort": "zilveren proefkopje",
+    "lidwoord": "het",
+    "waarde": "95.000 rand"
+   }
+  ],
+  "bewijs": {
+   "sleutel": [
+    "pasjeslog",
+    "camera",
+    "getuige"
+   ],
+   "alibi": [
+    "camera",
+    "telefoon",
+    "getuige"
+   ],
+   "vroeg": [
+    "camera",
+    "getuige"
+   ]
+  },
+  "getuigen": [
+   "een seizoenarbeider",
+   "de buurman van de boerderij ernaast",
+   "de nachtwaker met zijn hond"
+  ],
+  "namen": {
+   "m": [
+    "Pieter",
+    "Johan",
+    "Sipho",
+    "Thabo",
+    "Willem",
+    "Ruan"
+   ],
+   "v": [
+    "Annelie",
+    "Nomsa",
+    "Marike",
+    "Lindiwe",
+    "Elsabe",
+    "Zanele"
+   ],
+   "achter": [
+    "Botha",
+    "van der Merwe",
+    "Ndlovu",
+    "Dlamini",
+    "du Toit",
+    "Mokoena"
+   ]
+  },
+  "eigenaar": {
+   "rol": "eigenaar",
+   "ruimte": "kantoor",
+   "zaak": "het wijngoed"
+  },
+  "gasten": [
+   {
+    "rol": "wijnhandelaar uit Kaapstad"
+   },
+   {
+    "rol": "nieuwe investeerder"
+   },
+   {
+    "rol": "wijnschrijver uit Londen"
+   }
+  ],
+  "systemen": [
+   "pas",
+   "wifi",
+   "kleding"
+  ],
+  "camera": true,
+  "beheerder": "de keldermeester"
+ },
+ "Theefabriek Kanchan Estate, Darjeeling": {
+  "land": "India",
+  "stad": "Darjeeling",
+  "gebouw": "de theefabriek van Kanchan Estate, hoog op de hellingen boven Darjeeling",
+  "momenten": [
+   "een koude avond in maart, vlak na de eerste pluk",
+   "een mistige avond in juni",
+   "een heldere avond in oktober"
+  ],
+  "sfeer": [
+   "De mist trekt in slierten tussen de theestruiken door, en uit de droogzaal komt nog de geur van warme bladeren.",
+   "Ver beneden twinkelen de lichtjes van de stad, en een jeep kruipt toeterend de bochtige weg op.",
+   "In de fabriek tikken de oude machines na, en buiten huilt de wind langs de golfplaten daken."
+  ],
+  "ontdekt": [
+   "De fabrieksleider ontdekte het toen hij de opslag wilde afsluiten voor de nacht.",
+   "De nachtwaker zag dat het hangslot van de opslag doorgeknipt was."
+  ],
+  "misdaden": [
+   "fraude",
+   "diefstal",
+   "vermissing",
+   "chantage"
+  ],
+  "schulden": [
+   "45.000 roepie",
+   "1,2 lakh roepie",
+   "3 lakh roepie"
+  ],
+  "ruimtes": {
+   "opslag": {
+    "de": "de opslag met de veilingthee",
+    "in": "in de opslag met de veilingthee"
+   },
+   "proefkamer": {
+    "de": "de proefkamer",
+    "in": "in de proefkamer"
+   },
+   "droogzaal": {
+    "de": "de droogzaal",
+    "in": "in de droogzaal"
+   },
+   "kantoor": {
+    "de": "het kantoor",
+    "in": "in het kantoor"
+   },
+   "kantine": {
+    "de": "de kantine",
+    "in": "in de kantine"
+   },
+   "garage": {
+    "de": "de garage",
+    "in": "in de garage"
+   },
+   "veranda": {
+    "de": "de veranda",
+    "in": "op de veranda"
+   },
+   "binnenplaats": {
+    "de": "de binnenplaats",
+    "in": "op de binnenplaats"
+   }
+  },
+  "plaatsDelict": {
+   "diefstal": [
+    "opslag"
+   ],
+   "fraude": [
+    "kantoor"
+   ],
+   "vermissing": [
+    "opslag",
+    "droogzaal"
+   ],
+   "chantage": [
+    "kantoor"
+   ]
+  },
+  "pauze": [
+   "veranda",
+   "binnenplaats"
+  ],
+  "rollen": [
+   {
+    "rol": "theeproever",
+    "ruimte": "proefkamer"
+   },
+   {
+    "rol": "ploegleider",
+    "ruimte": "droogzaal"
+   },
+   {
+    "rol": "boekhouder",
+    "ruimte": "kantoor"
+   },
+   {
+    "rol": "kok",
+    "ruimte": "kantine"
+   },
+   {
+    "rol": "chauffeur",
+    "ruimte": "garage"
+   }
+  ],
+  "buit": [
+   {
+    "de": "de kist met first flush-thee voor de veiling in Kolkata",
+    "kort": "kist met veilingthee",
+    "lidwoord": "de",
+    "waarde": "18 lakh roepie"
+   },
+   {
+    "de": "de geldkist met de lonen van de plukkers",
+    "kort": "geldkist met de lonen",
+    "lidwoord": "de",
+    "waarde": "6 lakh roepie"
+   },
+   {
+    "de": "het koperen theeweegschaaltje uit 1880",
+    "kort": "koperen theeweegschaaltje",
+    "lidwoord": "het",
+    "waarde": "2 lakh roepie"
+   }
+  ],
+  "bewijs": {
+   "sleutel": [
+    "getuige",
+    "camera"
+   ],
+   "alibi": [
+    "telefoon",
+    "getuige"
+   ],
+   "vroeg": [
+    "getuige"
+   ]
+  },
+  "getuigen": [
+   "een theeplukster op weg naar huis",
+   "de nachtwaker van de fabriek",
+   "de jongen die de post rondbrengt"
+  ],
+  "namen": {
+   "m": [
+    "Rahul",
+    "Anil",
+    "Pemba",
+    "Suresh",
+    "Karma",
+    "Deepak"
+   ],
+   "v": [
+    "Priya",
+    "Asha",
+    "Dolma",
+    "Sunita",
+    "Kavita",
+    "Pema"
+   ],
+   "achter": [
+    "Sharma",
+    "Tamang",
+    "Gurung",
+    "Rai",
+    "Chettri",
+    "Pradhan"
+   ]
+  },
+  "eigenaar": {
+   "rol": "plantagehouder",
+   "ruimte": "kantoor",
+   "zaak": "de theefabriek"
+  },
+  "gasten": [
+   {
+    "rol": "inkoper uit Kolkata"
+   },
+   {
+    "rol": "inspecteur van de theeraad"
+   },
+   {
+    "rol": "nieuwe bedrijfsleider"
+   }
+  ],
+  "systemen": [
+   "wifi",
+   "kleding"
+  ],
+  "camera": true,
+  "beheerder": "de ploegleider"
+ },
+ "Coöperatie van Mupedzanhamo, bij Masvingo": {
+  "land": "Zimbabwe",
+  "stad": "Mupedzanhamo",
+  "gebouw": "het coöperatiegebouw van Mupedzanhamo, een dorp in de droge vlakte bij Masvingo",
+  "momenten": [
+   "een hete avond in oktober, vlak voor de regens",
+   "een stoffige avond in augustus",
+   "een avond in januari, na een onweersbui"
+  ],
+  "sfeer": [
+   "De krekels zijn begonnen, en boven de mopaniebomen staat een maan zo groot als een bord.",
+   "Uit de huisjes rond het dorpsplein komt de geur van houtvuur en sadza, en ergens speelt een radio.",
+   "Het stof van de dag ligt nog op de weg, en de geiten staan te mekkeren achter hun hekje van takken."
+  ],
+  "ontdekt": [
+   "De voorzitter van de coöperatie ontdekte het toen ze het kantoortje wilde afsluiten.",
+   "Een buurjongen zag de deur van het kantoortje openstaan en rende naar de voorzitter."
+  ],
+  "misdaden": [
+   "fraude",
+   "diefstal",
+   "vermissing"
+  ],
+  "schulden": [
+   "80 dollar",
+   "150 dollar",
+   "300 dollar"
+  ],
+  "ruimtes": {
+   "kantoortje": {
+    "de": "het kantoortje met de geldkist",
+    "in": "in het kantoortje met de geldkist"
+   },
+   "graanloods": {
+    "de": "de graanloods",
+    "in": "in de graanloods"
+   },
+   "werkplaats": {
+    "de": "de werkplaats",
+    "in": "in de werkplaats"
+   },
+   "winkeltje": {
+    "de": "het winkeltje",
+    "in": "in het winkeltje"
+   },
+   "naaiatelier": {
+    "de": "het naaiatelier",
+    "in": "in het naaiatelier"
+   },
+   "schoollokaal": {
+    "de": "het schoollokaal",
+    "in": "in het schoollokaal"
+   },
+   "waterput": {
+    "de": "de waterput",
+    "in": "bij de waterput"
+   },
+   "veranda": {
+    "de": "de veranda",
+    "in": "op de veranda"
+   }
+  },
+  "plaatsDelict": {
+   "diefstal": [
+    "kantoortje"
+   ],
+   "fraude": [
+    "kantoortje"
+   ],
+   "vermissing": [
+    "graanloods",
+    "kantoortje"
+   ]
+  },
+  "pauze": [
+   "waterput",
+   "veranda"
+  ],
+  "rollen": [
+   {
+    "rol": "graanboer",
+    "ruimte": "graanloods"
+   },
+   {
+    "rol": "smid",
+    "ruimte": "werkplaats"
+   },
+   {
+    "rol": "winkelier",
+    "ruimte": "winkeltje"
+   },
+   {
+    "rol": "naaister",
+    "ruimte": "naaiatelier"
+   },
+   {
+    "rol": "onderwijzer",
+    "ruimte": "schoollokaal"
+   }
+  ],
+  "buit": [
+   {
+    "de": "het geld voor de nieuwe waterpomp",
+    "kort": "pompgeld",
+    "lidwoord": "het",
+    "waarde": "1.800 Amerikaanse dollar"
+   },
+   {
+    "de": "de geldkist met de spaarpot van de coöperatie",
+    "kort": "spaarpot van de coöperatie",
+    "lidwoord": "de",
+    "waarde": "2.400 Amerikaanse dollar"
+   },
+   {
+    "de": "de zak met zaaigoedbonnen voor het nieuwe seizoen",
+    "kort": "zak met zaaigoedbonnen",
+    "lidwoord": "de",
+    "waarde": "900 Amerikaanse dollar"
+   }
+  ],
+  "bewijs": {
+   "sleutel": [
+    "getuige"
+   ],
+   "alibi": [
+    "getuige"
+   ],
+   "vroeg": [
+    "getuige"
+   ]
+  },
+  "getuigen": [
+   "de buurvrouw die water haalde",
+   "een jongen met de geiten",
+   "de dominee op zijn fiets",
+   "de vrouw van de molenaar"
+  ],
+  "namen": {
+   "m": [
+    "Tendai",
+    "Farai",
+    "Takudzwa",
+    "Simba",
+    "Munashe",
+    "Tinashe"
+   ],
+   "v": [
+    "Rudo",
+    "Chipo",
+    "Nyasha",
+    "Tsitsi",
+    "Rutendo",
+    "Vimbai"
+   ],
+   "achter": [
+    "Moyo",
+    "Ncube",
+    "Chikwanha",
+    "Mutasa",
+    "Sibanda",
+    "Gumbo"
+   ]
+  },
+  "eigenaar": {
+   "rol": "voorzitter van de coöperatie",
+   "ruimte": "kantoortje",
+   "zaak": "de coöperatie"
+  },
+  "gasten": [
+   {
+    "rol": "veldwerker van de ontwikkelingsbank"
+   },
+   {
+    "rol": "penningmeester van het district"
+   },
+   {
+    "rol": "graanopkoper uit Masvingo"
+   }
+  ],
+  "systemen": [
+   "kleding"
+  ],
+  "camera": false,
+  "beheerder": "de winkelier"
+ },
+ "Ryokan Hanazono, Kyoto": {
+  "land": "Japan",
+  "stad": "Kyoto",
+  "gebouw": "ryokan Hanazono, een oude herberg in een stil straatje van Kyoto",
+  "momenten": [
+   "een koele avond in november, als de esdoorns rood kleuren",
+   "een regenachtige avond in juni",
+   "een stille avond in januari"
+  ],
+  "sfeer": [
+   "Achter de papieren schuifdeuren brandt zacht licht, en in de binnentuin tikt de bamboe van de waterfontein.",
+   "In het straatje hangen rode lampionnen, en de regen druppelt van de gebogen dakpannen.",
+   "Het ruikt naar cederhout en miso, en uit een van de kamers klinkt gedempt gelach van gasten."
+  ],
+  "ontdekt": [
+   "De eigenares ontdekte het toen ze de kluis in de schatkamer wilde sluiten.",
+   "Een gast vroeg naar de theekom, en toen bleek de vitrine leeg."
+  ],
+  "misdaden": [
+   "diefstal",
+   "chantage",
+   "vermissing",
+   "moord"
+  ],
+  "schulden": [
+   "480.000 yen",
+   "1,3 miljoen yen",
+   "3 miljoen yen"
+  ],
+  "ruimtes": {
+   "schatkamer": {
+    "de": "de schatkamer",
+    "in": "in de schatkamer"
+   },
+   "keuken": {
+    "de": "de keuken",
+    "in": "in de keuken"
+   },
+   "receptie": {
+    "de": "de ontvangsthal",
+    "in": "in de ontvangsthal"
+   },
+   "kantoor": {
+    "de": "het kantoor",
+    "in": "in het kantoor"
+   },
+   "linnenkamer": {
+    "de": "de linnenkamer",
+    "in": "in de linnenkamer"
+   },
+   "tuinhuisje": {
+    "de": "het tuinhuisje",
+    "in": "in het tuinhuisje"
+   },
+   "binnentuin": {
+    "de": "de binnentuin",
+    "in": "in de binnentuin"
+   },
+   "personeelskamer": {
+    "de": "de personeelskamer",
+    "in": "in de personeelskamer"
+   }
+  },
+  "plaatsDelict": {
+   "diefstal": [
+    "schatkamer"
+   ],
+   "chantage": [
+    "kantoor"
+   ],
+   "vermissing": [
+    "tuinhuisje",
+    "schatkamer"
+   ],
+   "moord": [
+    "schatkamer",
+    "tuinhuisje"
+   ]
+  },
+  "pauze": [
+   "binnentuin",
+   "personeelskamer"
+  ],
+  "rollen": [
+   {
+    "rol": "kok",
+    "ruimte": "keuken"
+   },
+   {
+    "rol": "receptionist",
+    "ruimte": "receptie"
+   },
+   {
+    "rol": "boekhouder",
+    "ruimte": "kantoor"
+   },
+   {
+    "rol": "kamerbediende",
+    "ruimte": "linnenkamer"
+   },
+   {
+    "rol": "tuinman",
+    "ruimte": "tuinhuisje"
+   }
+  ],
+  "buit": [
+   {
+    "de": "de antieke theekom uit de Edo-tijd",
+    "kort": "antieke theekom",
+    "lidwoord": "de",
+    "waarde": "14 miljoen yen"
+   },
+   {
+    "de": "de envelop met de dagopbrengst",
+    "kort": "envelop met de dagopbrengst",
+    "lidwoord": "de",
+    "waarde": "2,3 miljoen yen"
+   },
+   {
+    "de": "het lakdoosje met de zegels van de stichter",
+    "kort": "lakdoosje met de zegels",
+    "lidwoord": "het",
+    "waarde": "6 miljoen yen"
+   }
+  ],
+  "bewijs": {
+   "sleutel": [
+    "camera",
+    "getuige"
+   ],
+   "alibi": [
+    "camera",
+    "telefoon",
+    "getuige"
+   ],
+   "vroeg": [
+    "camera",
+    "getuige"
+   ]
+  },
+  "getuigen": [
+   "een gast die laat terugkwam",
+   "de taxichauffeur bij de poort",
+   "de buurvrouw die haar hond uitliet"
+  ],
+  "namen": {
+   "m": [
+    "Haruto",
+    "Kenji",
+    "Takeshi",
+    "Hiroshi",
+    "Daiki",
+    "Ren"
+   ],
+   "v": [
+    "Yuki",
+    "Aiko",
+    "Sakura",
+    "Emi",
+    "Naomi",
+    "Hana"
+   ],
+   "achter": [
+    "Tanaka",
+    "Yamamoto",
+    "Nakamura",
+    "Kobayashi",
+    "Mori",
+    "Inoue"
+   ]
+  },
+  "eigenaar": {
+   "rol": "herbergierster",
+   "ruimte": "kantoor",
+   "zaak": "de ryokan"
+  },
+  "gasten": [
+   {
+    "rol": "gast uit Osaka"
+   },
+   {
+    "rol": "antiekhandelaar uit Tokio"
+   },
+   {
+    "rol": "verslaggever van een reisblad"
+   }
+  ],
+  "systemen": [
+   "pas",
+   "wifi",
+   "kleding"
+  ],
+  "camera": true,
+  "beheerder": "de receptionist"
+ }
 }

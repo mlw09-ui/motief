@@ -30,6 +30,10 @@ Elke zaak, met de hand geschreven of gegenereerd, gebruikt exact het JSON-formaa
 - Tijden zijn `"UU:MM"` op één zaakdag van 06:00 tot 06:00 (01:30 komt na 23:00).
 - Een verklaring is een rij losse **beweringen**, elk met een gestructureerd `feit` (`wie`, `waar`, `van`, `tot`), plus `klopt`, `liegtOver` (`"daad"`, `"geheim"` of `null`) en `weerlegdDoor`.
 - `doorvragen` met `nodig` opent pas als de speler dat bewijsstuk heeft (confronteren).
+- Feiten zijn `plek` (met optioneel `met`), `kent`, `bezit` of `koppeling`; een feit kan een `kenmerk` (spoor) hebben in plaats van `wie`, dat pas via een koppeling een persoon wordt. `bewijs[].feit` mag een lijst zijn (register). `klopt: false` alleen bij een liegende getuige.
+- Optioneel: `slachtoffer` (in feiten `"s"`), en per verdachte `achtergrond` en `relaties`; gegenereerde zaken hebben ze altijd. Het motief staat nooit in de briefing.
+- `weerlegdDoor` = de stukken die samen weerleggen. Geen leugen mag met één bewijsstuk te ontmaskeren zijn (regel `redeneerketen`: Agent 2, Rechercheur 3, Inspecteur 3, Hoofdinspecteur 4). `doorvraag.nodig` mag ook een bewerings-id zijn (opent na ontmaskeren).
+- De dader mag niet te herkennen zijn aan de vorm van zijn verhaal (regel `geen-verraad`).
 - `bewijs[].vrijDoor` (optioneel): lijst met bronnen waardoor een bewijsstuk vrijkomt, een bewijs-id (`"b2"`, onderzoeken) of een doorvraag (`"v1:0"`, stellen). Zonder dit veld ligt het bewijs vanaf het begin klaar. De checker-regel `bewijs-bereikbaar` test dat alles te bereiken is.
 - In de speler heeft de speler per zaak 3 geloofwaardigheid; een confrontatie zonder echte tegenstrijdigheid kost 1. Bij 0 kan hij alleen nog beschuldigen.
 - Persoonlijkheid is altijd een score van 0 tot 100 (Big Five: `O C E A N`; dark triad: `narcisme`, `machiavellisme`, `psychopathie`), nooit een label.
@@ -44,7 +48,7 @@ Elke zaak, met de hand geschreven of gegenereerd, gebruikt exact het JSON-formaa
 - De speler test je in de browser met `tests/nepzaken/goed.json` (via `Motief.speler.speel(zaak, { schema })`). Echte zaken test je alleen met tellingen en ja/nee-uitkomsten: geen screenshots, `read_page`, `get_page_text` of `navigate` naar `#zaak/<echte-id>`, want die tonen inhoud of de titel.
 - `tests/generator.test.js` laat honderden seeds door de checker gaan en test herhaalbaarheid, taal en persoonlijkheid. Meldingen noemen alleen de seed en de soort fout. Draai de tests na elke wijziging aan de generator, sjablonen of bouwstenen.
 - Gegenereerde zaken (`#zaak/dienst-<seed>`) zijn echte zaken: test ze alleen met tellingen en ja/nee-uitkomsten, net als verhaalzaken.
-- Nieuwe fout-nep-zaak? Zet hem in `tests/nepzaken/fout-*.json` en voeg de verwachte regel toe aan `VERWACHT` in `tests/checker.test.js`.
+- Nep-zaken worden gemaakt door `node tests/nepzaken/maak.js`. Nieuwe fout-nep-zaak? Voeg hem toe aan `FOUTEN` in `maak.js`, draai het script en voeg de verwachte regel toe aan `VERWACHT` in `tests/checker.test.js`.
 
 ## 4. Stijl: strak dossier
 

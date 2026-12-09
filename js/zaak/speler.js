@@ -348,20 +348,46 @@
           ])
         ])
       ]),
+      z.slachtoffer && !z.slachtoffer.verdachte ? el('section', { class: 'papier slachtoffer' }, [
+        el('p', { class: 'papier__label', tekst: 'Het slachtoffer' }),
+        el('h3', { class: 'papier__titel', tekst: z.slachtoffer.naam }),
+        el('p', { class: 'getypt gedempt', tekst: z.slachtoffer.rol }),
+        el('p', { class: 'getypt', tekst: z.slachtoffer.beschrijving })
+      ]) : null,
       el('section', { class: 'verdachten-overzicht' }, [
         el('h3', { class: 'sectiekop', tekst: 'De verdachten' }),
-        el('ul', { class: 'polaroidrij' }, z.verdachten.map(function (v) {
-          return el('li', {}, [
+        el('ul', { class: 'dossierkaarten' }, z.verdachten.map(function (v) {
+          return el('li', { class: 'papier dossierkaart' }, [
             el('button', {
               type: 'button',
               class: 'polaroidknop',
               'aria-label': 'Verhoor ' + v.naam,
               onclick: function () { staat.verdachte = v.id; gaNaar('verhoren'); }
-            }, dom.polaroid(v))
+            }, dom.polaroid(v)),
+            persoonsdossier(v)
           ]);
         }))
       ])
     ];
+  }
+
+  // Naam van een persoon in de zaak: een verdachte of het slachtoffer.
+  function persoonNaam(id) {
+    var z = staat.zaak;
+    if (id === 's' && z.slachtoffer) return z.slachtoffer.naam;
+    var v = verdachte(id);
+    return v ? v.naam : '?';
+  }
+
+  // Achtergrond en relaties van een verdachte (wat het dossier al weet, nooit het motief).
+  function persoonsdossier(v) {
+    if (!v.achtergrond && !(v.relaties || []).length) return null;
+    return el('div', { class: 'persoonsdossier' }, [
+      v.achtergrond ? el('p', { class: 'getypt', tekst: v.achtergrond }) : null,
+      (v.relaties || []).length ? el('dl', { class: 'relaties getypt' }, v.relaties.map(function (r) {
+        return el('div', {}, [el('dt', { tekst: persoonNaam(r.met) }), el('dd', { tekst: r.tekst })]);
+      })) : null
+    ]);
   }
 
   /* ---------- Verhoren ---------- */
@@ -395,6 +421,7 @@
         el('article', { class: 'papier verhoor' }, [
           el('p', { class: 'papier__label', tekst: 'Verhoor · ' + v.rol }),
           el('h3', { class: 'papier__titel', tekst: 'Verklaring van ' + v.naam }),
+          persoonsdossier(v),
           el('ol', { class: 'beweringen' }, verkl.beweringen.map(function (b) { return toonBewering(v, b, l); }))
         ]),
         el('article', { class: 'papier' }, [
@@ -442,7 +469,7 @@
     }
     return el('div', { class: 'kiezer' }, [
       el('p', { class: 'kiezer__titel', tekst: 'Welk bewijs houd je tegen deze bewering?' }),
-      el('p', { class: 'gedempt klein', tekst: 'Zit er geen echte tegenstrijdigheid in, dan kost dat geloofwaardigheid (nog ' + resterend(l) + ' van ' + GELOOFWAARDIGHEID + ').' }),
+      el('p', { class: 'gedempt klein', tekst: 'Een spoor zegt vaak pas iets samen met ander bewijs; dat moet je dan ook al hebben onderzocht. Zit er geen echte tegenstrijdigheid in, dan kost dat geloofwaardigheid (nog ' + resterend(l) + ' van ' + GELOOFWAARDIGHEID + ').' }),
       el('ul', {}, geopend.map(function (bw) {
         return el('li', {}, [
           el('button', { type: 'button', class: 'kiezer__optie', onclick: function () { doeConfrontatie(v, b, bw); } }, [
@@ -456,7 +483,7 @@
 
   function doeConfrontatie(v, b, bw) {
     if (opgebrand(lopend())) return;
-    var u = confronteren.confronteer(staat.zaak, v.id, b, bw);
+    var u = confronteren.confronteer(staat.zaak, v.id, b, bw, lopend().geopend);
     wijzigMetBewijs(function (l) {
       if (u.tegenstrijdig) voegToe(l.ontmaskerd, b.id);
       else l.misslagen = Math.min(GELOOFWAARDIGHEID, l.misslagen + 1);
@@ -483,7 +510,7 @@
     var z = staat.zaak;
     var sleutel = v.id + ':' + i;
     var gesteld = l.gevraagd.indexOf(sleutel) !== -1;
-    var open = d.nodig === null || l.geopend.indexOf(d.nodig) !== -1;
+    var open = M.checker.doorvraagOpen(d, l.geopend, l.ontmaskerd);
 
     if (gesteld) {
       return el('li', { class: 'doorvraag doorvraag--gesteld' }, [
@@ -495,7 +522,7 @@
     if (!open) {
       return el('li', { class: 'doorvraag doorvraag--dicht' }, [
         el('span', { class: 'slot', 'aria-hidden': 'true' }),
-        el('span', { tekst: 'Deze vraag gaat open als je het juiste bewijs hebt onderzocht.' })
+        el('span', { tekst: 'Deze vraag gaat open als je meer weet: het juiste bewijs, of een tegenstrijdigheid in de verklaring.' })
       ]);
     }
     return el('li', { class: 'doorvraag' }, [
@@ -792,7 +819,7 @@
     ]);
 
     var gebeurd = z.waarheid
-      .filter(function (g) { return z.oplossing.daders.indexOf(g.wie) !== -1; })
+      .filter(function (g) { return !g.soort && z.oplossing.daders.indexOf(g.wie) !== -1; })
       .sort(function (a, c) { return M.checker.minuten(a.van) - M.checker.minuten(c.van); });
     var tijdlijn = el('section', { class: 'papier' }, [
       el('p', { class: 'papier__label', tekst: 'Wat er echt gebeurde' }),

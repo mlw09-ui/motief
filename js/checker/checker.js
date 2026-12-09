@@ -28,7 +28,9 @@
     'formaat',
     'uniek-oplosbaar',
     'leugens-ontmaskerbaar',
+    'redeneerketen',
     'geen-valse-dader',
+    'geen-verraad',
     'waarheid-klopt',
     'realistisch',
     'level-klopt',
@@ -36,11 +38,15 @@
     'bewijs-bereikbaar'
   ];
 
+  /*
+   * Per level: aantal verdachten en daders, of onschuldigen liegen, hoeveel bewijsstukken je
+   * minstens nodig hebt om een leugen te ontmaskeren (stappen), en de omvang van een gegenereerde zaak.
+   */
   var LEVELS = {
-    agent: { verdachten: 3, daders: 1, onschuldigenLiegen: false },
-    rechercheur: { verdachten: 4, daders: 1, onschuldigenLiegen: true },
-    inspecteur: { verdachten: 5, daders: 1, onschuldigenLiegen: true },
-    hoofdinspecteur: { verdachten: 6, daders: 2, onschuldigenLiegen: true }
+    agent: { verdachten: 3, daders: 1, onschuldigenLiegen: false, stappen: 2, omvang: { beweringen: 6, doorvragen: 5, bewijs: 10 } },
+    rechercheur: { verdachten: 4, daders: 1, onschuldigenLiegen: true, stappen: 3, omvang: { beweringen: 7, doorvragen: 6, bewijs: 13 } },
+    inspecteur: { verdachten: 5, daders: 1, onschuldigenLiegen: true, stappen: 3, omvang: { beweringen: 7, doorvragen: 6, bewijs: 15 } },
+    hoofdinspecteur: { verdachten: 6, daders: 2, onschuldigenLiegen: true, stappen: 4, omvang: { beweringen: 8, doorvragen: 7, bewijs: 17 } }
   };
 
   /* =====================================================================
@@ -127,6 +133,7 @@
     return fouten;
   }
 
+
   /* =====================================================================
    * Tijd en plaats
    * ===================================================================== */
@@ -159,18 +166,116 @@
     return a[0] <= b[1] && b[0] <= a[1];
   }
 
-  // Botsen twee feiten: dezelfde persoon tegelijk op twee plekken?
-  function botst(f1, f2) {
-    return f1.wie === f2.wie && f1.waar !== f2.waar && overlap(periode(f1), periode(f2));
+  /* =====================================================================
+   * Feiten en atomen
+   *
+   * Een feit is een plek (wie, waar, van, tot, eventueel met wie), kent
+   * (wie had persoonlijk contact met wie), bezit (wie had een voorwerp) of
+   * koppeling (een spoor zoals een pasnummer hoort bij een persoon).
+   * Een plek-feit met `met` wordt opgesplitst in losse atomen, één per persoon.
+   * Een atoom met een kenmerk in plaats van wie wordt pas een persoon als
+   * er een koppeling bij is.
+   * ===================================================================== */
+
+  function soortFeit(f) {
+    return f.soort || 'plek';
   }
 
-  // Is het feit volledig gedekt door de waarheid (zelfde persoon, zelfde plek, de hele periode)?
-  function gedekt(feit, waarheid) {
-    var p = periode(feit);
+  // Alle feiten van een bewijsstuk (feit mag null, één feit of een lijst zijn).
+  function feitenVan(b) {
+    if (!b || !b.feit) return [];
+    return Array.isArray(b.feit) ? b.feit : [b.feit];
+  }
+
+  function atomen(f) {
+    var s = soortFeit(f);
+    var basis = { soort: s, wie: f.wie || null, kenmerk: f.kenmerk || null };
+    if (s === 'plek') {
+      var lijst = [Object.assign({}, basis, { waar: f.waar, van: f.van, tot: f.tot })];
+      (f.met || []).forEach(function (m) {
+        lijst.push({ soort: 'plek', wie: m, kenmerk: null, waar: f.waar, van: f.van, tot: f.tot });
+      });
+      return lijst;
+    }
+    if (s === 'kent') return [Object.assign(basis, { kent: f.kent, ja: f.ja })];
+    if (s === 'bezit') return [Object.assign(basis, { voorwerp: f.voorwerp, ja: f.ja })];
+    return [Object.assign(basis, { soort: 'koppeling' })];
+  }
+
+  function identiteit(a) {
+    return a.wie ? 'p:' + a.wie : 'k:' + a.kenmerk;
+  }
+
+  function atoomBotst(a, b) {
+    if (a.soort !== b.soort) return false;
+    if (a.soort === 'koppeling') return a.kenmerk === b.kenmerk && a.wie !== b.wie;
+    if (identiteit(a) !== identiteit(b)) return false;
+    if (a.soort === 'plek') return a.waar !== b.waar && overlap(periode(a), periode(b));
+    if (a.soort === 'kent') return a.kent === b.kent && a.ja !== b.ja;
+    return a.voorwerp === b.voorwerp && a.ja !== b.ja;
+  }
+
+  // Botsen twee feiten (zonder sporen te koppelen)? Bijvoorbeeld dezelfde persoon tegelijk op twee plekken.
+  function botst(f1, f2) {
+    var a = atomen(f1);
+    var b = atomen(f2);
+    return a.some(function (x) { return b.some(function (y) { return atoomBotst(x, y); }); });
+  }
+
+  // Koppel sporen aan personen met de koppelingen uit dezelfde lijst feiten.
+  function koppel(feiten) {
+    var kop = {};
+    feiten.forEach(function (f) { if (soortFeit(f) === 'koppeling') kop[f.kenmerk] = f.wie; });
+    var uit = [];
+    feiten.forEach(function (f) {
+      atomen(f).forEach(function (a) {
+        if (!a.wie && a.kenmerk && kop[a.kenmerk]) a = Object.assign({}, a, { wie: kop[a.kenmerk], kenmerk: null });
+        uit.push(a);
+      });
+    });
+    return uit;
+  }
+
+  // Wat volgt er uit een set bewijsstukken (en eventueel ware beweringen)?
+  function afleiden(stukken) {
+    var feiten = [];
+    stukken.forEach(function (s) {
+      if (!s) return;
+      if ('liegtOver' in s) feiten.push(s.feit);            // een bewering
+      else feitenVan(s).forEach(function (f) { feiten.push(f); });  // een bewijsstuk
+    });
+    return koppel(feiten);
+  }
+
+  // Weerleggen deze stukken samen het feit?
+  function weerlegt(feit, stukken) {
+    var af = afleiden(stukken);
+    return atomen(feit).some(function (a) { return af.some(function (b) { return atoomBotst(a, b); }); });
+  }
+
+  /* ---------- De waarheid ---------- */
+
+  function waarheidAtomen(zaak) {
+    return koppel(zaak.waarheid);
+  }
+
+  function waarheidKoppelingen(zaak) {
+    var kop = {};
+    zaak.waarheid.forEach(function (g) { if (g.soort === 'koppeling') kop[g.kenmerk] = g.wie; });
+    return kop;
+  }
+
+  function plekGebeurtenissen(zaak) {
+    return zaak.waarheid.filter(function (g) { return !g.soort; });
+  }
+
+  // Is een plek-atoom volledig gedekt door de waarheid (zelfde persoon, zelfde plek, de hele periode)?
+  function gedekt(a, waarheid) {
+    var p = periode(a);
     var blokken = waarheid
-      .filter(function (g) { return g.wie === feit.wie && g.waar === feit.waar; })
+      .filter(function (g) { return !g.soort && g.wie === a.wie && g.waar === a.waar; })
       .map(periode)
-      .sort(function (a, b) { return a[0] - b[0]; });
+      .sort(function (x, y) { return x[0] - y[0]; });
     var samen = [];
     blokken.forEach(function (b) {
       var laatste = samen[samen.length - 1];
@@ -180,9 +285,36 @@
     return samen.some(function (b) { return b[0] <= p[0] && p[1] <= b[1]; });
   }
 
-  function klopMetWaarheid(feit, waarheid) {
-    var geenBotsing = !waarheid.some(function (g) { return botst(feit, g); });
-    return geenBotsing && gedekt(feit, waarheid);
+  // Klopt een atoom met de waarheid? Sporen worden eerst via de echte koppelingen aan een persoon gehangen.
+  function atoomWaar(a, zaak, wAtomen, kop) {
+    if (!a.wie && a.kenmerk) {
+      if (!kop[a.kenmerk]) return false;
+      a = Object.assign({}, a, { wie: kop[a.kenmerk], kenmerk: null });
+    }
+    if (wAtomen.some(function (w) { return atoomBotst(a, w); })) return false;
+    if (a.soort === 'plek') return gedekt(a, zaak.waarheid);
+    return wAtomen.some(function (w) {
+      if (w.soort !== a.soort) return false;
+      if (a.soort === 'koppeling') return w.kenmerk === a.kenmerk && w.wie === a.wie;
+      if (w.wie !== a.wie) return false;
+      if (a.soort === 'kent') return w.kent === a.kent && w.ja === a.ja;
+      return w.voorwerp === a.voorwerp && w.ja === a.ja;
+    });
+  }
+
+  function feitWaar(f, zaak) {
+    var w = waarheidAtomen(zaak);
+    var kop = waarheidKoppelingen(zaak);
+    return atomen(f).every(function (a) { return atoomWaar(a, zaak, w, kop); });
+  }
+
+  function feitBotstMetWaarheid(f, zaak) {
+    var w = waarheidAtomen(zaak);
+    var kop = waarheidKoppelingen(zaak);
+    return atomen(f).some(function (a) {
+      if (!a.wie && a.kenmerk && kop[a.kenmerk]) a = Object.assign({}, a, { wie: kop[a.kenmerk], kenmerk: null });
+      return w.some(function (x) { return atoomBotst(a, x); });
+    });
   }
 
   /* =====================================================================
@@ -198,11 +330,16 @@
   }
 
   function bewijsMetFeit(zaak) {
-    return zaak.bewijs.filter(function (b) { return b.feit; });
+    return zaak.bewijs.filter(function (b) { return feitenVan(b).length > 0; });
+  }
+
+  // Bewijs waar de speler op kan bouwen: alles behalve een getuige die liegt.
+  function betrouwbaar(zaak) {
+    return bewijsMetFeit(zaak).filter(function (b) { return b.klopt !== false; });
   }
 
   function daadGebeurtenissen(zaak) {
-    return zaak.waarheid.filter(function (g) { return g.daad === true; });
+    return zaak.waarheid.filter(function (g) { return !g.soort && g.daad === true; });
   }
 
   // Het tijdvak waarin de misdaad gebeurde (van het begin van de eerste tot het eind van de laatste daad).
@@ -219,20 +356,52 @@
     return zaak.oplossing.daders.indexOf(id) !== -1;
   }
 
+  function vindBewijs(zaak, id) {
+    return zaak.bewijs.filter(function (b) { return b.id === id; })[0];
+  }
+
+  function vindBewering(zaak, id) {
+    return alleBeweringen(zaak).filter(function (x) { return x.b.id === id; })[0];
+  }
+
+  // Alle deelverzamelingen van `lijst` met precies `k` elementen, één voor één aan `doe` gegeven (stopt bij true).
+  function combinaties(lijst, k, doe) {
+    var keuze = [];
+    function stap(start) {
+      if (keuze.length === k) return doe(keuze.slice());
+      for (var i = start; i < lijst.length; i++) {
+        keuze.push(lijst[i]);
+        if (stap(i + 1)) return true;
+        keuze.pop();
+      }
+      return false;
+    }
+    return stap(0);
+  }
+
+  // Het kleinste aantal betrouwbare bewijsstukken dat samen het feit weerlegt (tot en met `max`, anders Infinity).
+  function kleinsteWeerlegging(zaak, feit, max) {
+    var stukken = betrouwbaar(zaak);
+    for (var k = 1; k <= Math.min(max, stukken.length); k++) {
+      if (combinaties(stukken, k, function (set) { return weerlegt(feit, set); })) return k;
+    }
+    return Infinity;
+  }
+
   /*
    * Wat de speler zelf kan afleiden, zonder `klopt`, `liegtOver` of `waarheid` te zien.
-   * Alleen bewijs is betrouwbaar; verklaringen kunnen gelogen zijn.
+   * Alleen betrouwbaar bewijs telt; verklaringen kunnen gelogen zijn.
    */
   function spelerAnalyse(zaak) {
     var daden = daadGebeurtenissen(zaak);
     var venster = misdaadVenster(zaak);
-    var bewijs = bewijsMetFeit(zaak);
+    var af = afleiden(betrouwbaar(zaak)).filter(function (a) { return a.soort === 'plek' && a.wie; });
     var daadPlekken = daden.map(function (g) { return g.waar; });
 
-    function opPlaatsDelict(id) {
-      return bewijs.some(function (bw) {
-        return bw.feit.wie === id && daden.some(function (g) {
-          return g.waar === bw.feit.waar && raakt(periode(bw.feit), periode(g));
+    function opPlaatsDelict(id, atomenLijst) {
+      return (atomenLijst || af).some(function (a) {
+        return a.soort === 'plek' && a.wie === id && daden.some(function (g) {
+          return g.waar === a.waar && raakt(periode(a), periode(g));
         });
       });
     }
@@ -240,16 +409,18 @@
     function ontmaskerdTijdensMisdaad(id) {
       return zaak.verklaringen.some(function (v) {
         return v.verdachte === id && v.beweringen.some(function (b) {
-          return raakt(periode(b.feit), venster) && bewijs.some(function (bw) { return botst(b.feit, bw.feit); });
+          return atomen(b.feit).some(function (x) {
+            return x.soort === 'plek' && x.wie === id && raakt(periode(x), venster) &&
+              af.some(function (a) { return atoomBotst(x, a); });
+          });
         });
       });
     }
 
     function bewezenElders(id) {
-      return bewijs.some(function (bw) {
-        return bw.feit.wie === id &&
-          daadPlekken.indexOf(bw.feit.waar) === -1 &&
-          daden.some(function (g) { return overlap(periode(bw.feit), periode(g)); });
+      return af.some(function (a) {
+        return a.wie === id && daadPlekken.indexOf(a.waar) === -1 &&
+          daden.some(function (g) { return overlap(periode(a), periode(g)); });
       });
     }
 
@@ -263,7 +434,7 @@
   }
 
   /* =====================================================================
-   * Bewijs verdienen (vrijDoor)
+   * Bewijs verdienen (vrijDoor) en ontmaskeren
    * ===================================================================== */
 
   // Een doorvraag-sleutel: "v1:0" is doorvraag 0 van verdachte v1.
@@ -288,14 +459,43 @@
       .map(function (b) { return b.id; });
   }
 
+  // Gaat een doorvraag open? `nodig` is null, een bewijsstuk (onderzocht) of een bewering (ontmaskerd).
+  function doorvraagOpen(d, geopend, ontmaskerd) {
+    if (d.nodig === null) return true;
+    if (/^b[0-9]+$/.test(d.nodig)) return geopend.indexOf(d.nodig) !== -1;
+    return (ontmaskerd || []).indexOf(d.nodig) !== -1;
+  }
+
   /*
-   * Speelt de zaak "perfect nieuwsgierig" door: onderzoek alles wat vrij ligt en
-   * stel elke vraag die open is, tot er niets nieuws meer bijkomt.
-   * Geeft terug wat je uiteindelijk kunt bereiken.
+   * Is het echt een tegenstrijdigheid als de speler dit bewijs tegen deze bewering houdt?
+   * Ja als het bewijs, samen met ander bewijs dat de speler al heeft onderzocht,
+   * de bewering weerlegt, en het bewijs daar echt voor nodig is.
+   */
+  function tegenstrijdig(zaak, bewering, bewijsId, geopend) {
+    var bw = vindBewijs(zaak, bewijsId);
+    if (!bw || bw.klopt === false || geopend.indexOf(bewijsId) === -1) return false;
+    var anderen = geopend
+      .filter(function (id) { return id !== bewijsId; })
+      .map(function (id) { return vindBewijs(zaak, id); })
+      .filter(function (b) { return b && b.klopt !== false && feitenVan(b).length; });
+    for (var k = 0; k <= Math.min(3, anderen.length); k++) {
+      var raak = combinaties(anderen, k, function (set) {
+        return weerlegt(bewering.feit, set.concat([bw])) && !weerlegt(bewering.feit, set);
+      });
+      if (raak) return true;
+    }
+    return false;
+  }
+
+  /*
+   * Speelt de zaak "perfect nieuwsgierig" door: onderzoek alles wat vrij ligt, stel elke
+   * vraag die open is en ontmasker elke leugen zodra het bewijs uit weerlegdDoor binnen is,
+   * tot er niets nieuws meer bijkomt. Geeft terug wat je uiteindelijk kunt bereiken.
    */
   function bereikbaar(zaak) {
     var geopend = [];
     var gevraagd = [];
+    var ontmaskerd = [];
     var nieuw = true;
     while (nieuw) {
       nieuw = false;
@@ -305,17 +505,28 @@
           nieuw = true;
         }
       });
+      alleBeweringen(zaak).forEach(function (x) {
+        var b = x.b;
+        if (b.klopt || ontmaskerd.indexOf(b.id) !== -1 || !b.weerlegdDoor.length) return;
+        var compleet = b.weerlegdDoor.every(function (ref) {
+          return /^b/.test(ref) ? geopend.indexOf(ref) !== -1 : true;
+        });
+        if (compleet) {
+          ontmaskerd.push(b.id);
+          nieuw = true;
+        }
+      });
       zaak.verklaringen.forEach(function (v) {
         v.doorvragen.forEach(function (d, i) {
           var sleutel = v.verdachte + ':' + i;
-          if (gevraagd.indexOf(sleutel) === -1 && (d.nodig === null || geopend.indexOf(d.nodig) !== -1)) {
+          if (gevraagd.indexOf(sleutel) === -1 && doorvraagOpen(d, geopend, ontmaskerd)) {
             gevraagd.push(sleutel);
             nieuw = true;
           }
         });
       });
     }
-    return { geopend: geopend, gevraagd: gevraagd };
+    return { geopend: geopend, gevraagd: gevraagd, ontmaskerd: ontmaskerd };
   }
 
   /* =====================================================================
@@ -338,9 +549,11 @@
     var verdachteIds = zaak.verdachten.map(function (v) { return v.id; });
     var bewijsIds = zaak.bewijs.map(function (b) { return b.id; });
     var beweringIds = alleBeweringen(zaak).map(function (x) { return x.b.id; });
+    var slachtofferApart = !!(zaak.slachtoffer && !zaak.slachtoffer.verdachte);
 
     function uniek(lijst) { return new Set(lijst).size === lijst.length; }
     function bestaatVerdachte(id) { return verdachteIds.indexOf(id) !== -1; }
+    function bestaatPersoon(id) { return bestaatVerdachte(id) || (id === 's' && slachtofferApart); }
 
     if (!uniek(verdachteIds)) fout('twee verdachten hebben hetzelfde id');
     if (!uniek(bewijsIds)) fout('twee bewijsstukken hebben hetzelfde id');
@@ -349,23 +562,52 @@
     if (zaak.soort === 'verhaal' && zaak.seed !== null) fout('een verhaalzaak hoort geen seed te hebben');
     if (zaak.soort === 'gegenereerd' && zaak.seed === null) fout('een gegenereerde zaak heeft een seed nodig');
 
+    if (zaak.slachtoffer && zaak.slachtoffer.verdachte && !bestaatVerdachte(zaak.slachtoffer.verdachte)) {
+      fout('het slachtoffer verwijst naar een onbekende verdachte');
+    }
+
     var sprekers = zaak.verklaringen.map(function (v) { return v.verdachte; });
     if (!uniek(sprekers)) fout('een verdachte heeft meer dan één verklaring');
     if (!verdachteIds.every(function (id) { return sprekers.indexOf(id) !== -1; })) fout('niet elke verdachte heeft een verklaring');
     if (!sprekers.every(bestaatVerdachte)) fout('een verklaring hoort bij een onbekende verdachte');
 
-    zaak.verklaringen.forEach(function (v) {
-      v.beweringen.forEach(function (b) {
-        if (b.id.split('-')[0] !== v.verdachte) fout('een bewerings-id past niet bij de verdachte die hem doet');
+    zaak.verdachten.forEach(function (v) {
+      (v.relaties || []).forEach(function (r) {
+        if (!bestaatPersoon(r.met)) fout('een relatie verwijst naar een onbekende persoon');
+        if (r.met === v.id) fout('een verdachte heeft een relatie met zichzelf');
       });
     });
 
+    zaak.verklaringen.forEach(function (v) {
+      v.beweringen.forEach(function (b) {
+        if (b.id.split('-')[0] !== v.verdachte) fout('een bewerings-id past niet bij de verdachte die hem doet');
+        if (!b.feit.wie) fout('een bewering gaat over een spoor in plaats van over een persoon');
+      });
+    });
+
+    // Alle feiten: precies één van wie of kenmerk, en alleen bestaande personen.
     var feiten = [];
     zaak.waarheid.forEach(function (g) { feiten.push(g); });
-    bewijsMetFeit(zaak).forEach(function (b) { feiten.push(b.feit); });
+    zaak.bewijs.forEach(function (b) { feitenVan(b).forEach(function (f) { feiten.push(f); }); });
     alleBeweringen(zaak).forEach(function (x) { feiten.push(x.b.feit); });
-    if (!feiten.every(function (f) { return bestaatVerdachte(f.wie); })) fout('een feit verwijst naar een onbekende verdachte');
-    if (!feiten.every(function (f) { var p = periode(f); return p[0] <= p[1]; })) fout('een periode eindigt voordat hij begint');
+    feiten.forEach(function (f) {
+      var s = soortFeit(f);
+      if (s !== 'koppeling' && !!f.wie === !!f.kenmerk) fout('een feit noemt niet precies één persoon of spoor');
+      if (f.wie && !bestaatPersoon(f.wie)) fout('een feit verwijst naar een onbekende persoon');
+      (f.met || []).forEach(function (m) {
+        if (!bestaatPersoon(m)) fout('een feit verwijst naar een onbekende persoon');
+        if (m === f.wie) fout('iemand is in een feit met zichzelf');
+      });
+      if (s === 'kent' && !bestaatPersoon(f.kent)) fout('een feit verwijst naar een onbekende persoon');
+      if (s === 'plek') {
+        var p = periode(f);
+        if (p[0] > p[1]) fout('een periode eindigt voordat hij begint');
+      }
+    });
+    zaak.waarheid.forEach(function (g) {
+      if (!g.soort && !g.wie) fout('een feit noemt niet precies één persoon of spoor');
+      if (g.soort === 'koppeling' && !g.kenmerk) fout('een koppeling in de waarheid mist het spoor');
+    });
 
     alleBeweringen(zaak).forEach(function (x) {
       x.b.weerlegdDoor.forEach(function (ref) {
@@ -374,8 +616,19 @@
     });
     zaak.verklaringen.forEach(function (v) {
       v.doorvragen.forEach(function (d) {
-        if (d.nodig !== null && bewijsIds.indexOf(d.nodig) === -1) fout('een doorvraag heeft een onbekend bewijsstuk nodig');
+        if (d.nodig === null) return;
+        if (/^b/.test(d.nodig) && bewijsIds.indexOf(d.nodig) === -1) fout('een doorvraag heeft een onbekend bewijsstuk nodig');
+        if (/^v/.test(d.nodig)) {
+          var bew = vindBewering(zaak, d.nodig);
+          if (!bew) fout('een doorvraag wacht op een bewering die niet bestaat');
+          else if (bew.b.klopt) fout('een doorvraag wacht op het ontmaskeren van een bewering die klopt');
+        }
       });
+    });
+
+    zaak.bewijs.forEach(function (b) {
+      if (b.klopt === false && b.soort !== 'getuige') fout('alleen een getuige kan liegen, ander bewijs niet');
+      if (b.klopt === false && !feitenVan(b).length) fout('een liegende getuige zegt niets dat te controleren is');
     });
 
     if (!uniek(zaak.oplossing.daders)) fout('de oplossing noemt dezelfde dader twee keer');
@@ -397,12 +650,18 @@
   }
 
   function regelWaarheid(zaak, opties, fout) {
-    var w = zaak.waarheid;
+    var w = plekGebeurtenissen(zaak);
 
-    // Niemand is op hetzelfde moment op twee plekken.
+    // Niemand is op hetzelfde moment op twee plekken, en de rest van de waarheid spreekt zichzelf niet tegen.
     for (var i = 0; i < w.length; i++) {
       for (var j = i + 1; j < w.length; j++) {
         if (botst(w[i], w[j])) fout('iemand is in de waarheid tegelijk op twee plekken');
+      }
+    }
+    var wa = waarheidAtomen(zaak).filter(function (a) { return a.soort !== 'plek'; });
+    for (var x = 0; x < wa.length; x++) {
+      for (var y = x + 1; y < wa.length; y++) {
+        if (atoomBotst(wa[x], wa[y])) fout('de waarheid spreekt zichzelf tegen');
       }
     }
 
@@ -414,54 +673,78 @@
       fout('een dader pleegt in de waarheid geen daad');
     }
 
-    // Bewijs liegt niet.
-    bewijsMetFeit(zaak).forEach(function (b) {
-      if (!klopMetWaarheid(b.feit, w)) fout('een bewijsstuk klopt niet met de waarheid');
+    // Bewijs liegt niet, behalve een getuige met klopt: false (en die liegt dan ook echt).
+    zaak.bewijs.forEach(function (b) {
+      if (b.klopt === false) {
+        if (!feitenVan(b).some(function (f) { return feitBotstMetWaarheid(f, zaak); })) fout('een liegende getuige spreekt toch de waarheid');
+        return;
+      }
+      feitenVan(b).forEach(function (f) {
+        if (!feitWaar(f, zaak)) fout('een bewijsstuk klopt niet met de waarheid');
+      });
     });
 
     // Beweringen zijn echt waar of echt gelogen.
     alleBeweringen(zaak).forEach(function (x) {
       var b = x.b;
       if (b.klopt) {
-        if (!klopMetWaarheid(b.feit, w)) fout('een ware bewering klopt niet met de waarheid');
+        if (!feitWaar(b.feit, zaak)) fout('een ware bewering klopt niet met de waarheid');
         if (b.liegtOver !== null) fout('een ware bewering heeft toch een liegtOver');
         if (b.weerlegdDoor.length) fout('een ware bewering heeft toch een weerlegdDoor');
       } else {
-        if (!w.some(function (g) { return botst(b.feit, g); })) fout('een leugen botst niet met de waarheid');
+        if (!feitBotstMetWaarheid(b.feit, zaak)) fout('een leugen botst niet met de waarheid');
         if (b.liegtOver === null) fout('een leugen heeft geen liegtOver');
       }
     });
   }
 
-  function regelLeugens(zaak, opties, fout) {
-    var bewijs = bewijsMetFeit(zaak);
-    var beweringen = alleBeweringen(zaak);
+  // De stukken uit weerlegdDoor: bewijs, of ware beweringen van iemand anders.
+  function weerleggers(zaak, x) {
+    return x.b.weerlegdDoor.map(function (ref) {
+      var bw = vindBewijs(zaak, ref);
+      if (bw) return bw.klopt === false ? null : bw;
+      var andere = vindBewering(zaak, ref);
+      return andere && andere.spreker !== x.spreker && andere.b.klopt ? andere.b : null;
+    });
+  }
 
-    function vindBewijs(id) { return zaak.bewijs.filter(function (b) { return b.id === id; })[0]; }
-    function vindBewering(id) { return beweringen.filter(function (x) { return x.b.id === id; })[0]; }
+  function regelLeugens(zaak, opties, fout) {
+    var beweringen = alleBeweringen(zaak);
+    var stukken = betrouwbaar(zaak);
 
     beweringen.forEach(function (x) {
       var b = x.b;
       if (b.klopt) return;
 
-      // Wat er in weerlegdDoor staat, moet ook echt botsen.
-      b.weerlegdDoor.forEach(function (ref) {
-        var bw = vindBewijs(ref);
-        var andere = vindBewering(ref);
-        var echt = (bw && bw.feit && botst(b.feit, bw.feit)) ||
-          (andere && andere.spreker !== x.spreker && andere.b.klopt && botst(b.feit, andere.b.feit));
-        if (!echt) fout('weerlegdDoor noemt iets wat de leugen niet weerlegt');
-      });
+      // Wat er in weerlegdDoor staat, moet samen ook echt weerleggen.
+      if (b.weerlegdDoor.length) {
+        var set = weerleggers(zaak, x);
+        if (set.some(function (s) { return !s; }) || !weerlegt(b.feit, set)) fout('weerlegdDoor noemt iets wat de leugen niet weerlegt');
+      }
 
       if (!isDader(zaak, x.spreker)) return;
 
-      // Elke leugen van een dader botst met bewijs of met een ware bewering van iemand anders.
-      var doorBewijs = bewijs.some(function (bw) { return botst(b.feit, bw.feit); });
-      var doorAnder = beweringen.some(function (y) {
-        return y.spreker !== x.spreker && y.b.klopt && botst(b.feit, y.b.feit);
-      });
-      if (!doorBewijs && !doorAnder) fout('een leugen van de dader is niet te ontmaskeren');
+      // Elke leugen van een dader is te weerleggen met bewijs of met een ware bewering van iemand anders.
+      var anderen = beweringen.filter(function (y) { return y.spreker !== x.spreker && y.b.klopt; }).map(function (y) { return y.b; });
+      if (!weerlegt(b.feit, stukken) && !weerlegt(b.feit, stukken.concat(anderen))) fout('een leugen van de dader is niet te ontmaskeren');
       if (!b.weerlegdDoor.length) fout('een leugen van de dader heeft geen weerlegdDoor');
+    });
+
+    // Een liegende getuige is te weerleggen met betrouwbaar bewijs.
+    zaak.bewijs.forEach(function (b) {
+      if (b.klopt !== false) return;
+      if (!feitenVan(b).some(function (f) { return weerlegt(f, stukken); })) fout('een liegende getuige is niet te weerleggen');
+    });
+  }
+
+  function regelKeten(zaak, opties, fout) {
+    var eis = LEVELS[zaak.level];
+    alleBeweringen(zaak).forEach(function (x) {
+      if (x.b.klopt) return;
+      var k = kleinsteWeerlegging(zaak, x.b.feit, eis.stappen - 1);
+      if (k < eis.stappen) fout('een leugen is met te weinig stappen te ontmaskeren (minder dan ' + eis.stappen + ' bewijsstukken)');
+      var bewijsInSet = x.b.weerlegdDoor.filter(function (ref) { return /^b/.test(ref); }).length;
+      if (x.b.weerlegdDoor.length && bewijsInSet < eis.stappen) fout('weerlegdDoor is korter dan de redeneerketen van dit level');
     });
   }
 
@@ -483,21 +766,34 @@
       .map(function (v) { return v.motief; });
     if (motieven.indexOf(zaak.oplossing.motief) === -1) fout('het motief in de oplossing is niet het motief van de dader');
 
-    // Het sleutelbewijs wijst echt naar de dader(s).
-    var beweringen = alleBeweringen(zaak);
-    var belastend = zaak.oplossing.sleutelbewijs.filter(function (id) {
-      var bw = zaak.bewijs.filter(function (b) { return b.id === id; })[0];
-      if (!bw || !bw.feit || !isDader(zaak, bw.feit.wie)) return false;
-      return analyse.opPlaatsDelict(bw.feit.wie) && daadGebeurtenissen(zaak).some(function (g) {
-        return g.waar === bw.feit.waar && raakt(periode(bw.feit), periode(g));
-      }) || beweringen.some(function (x) { return isDader(zaak, x.spreker) && botst(x.b.feit, bw.feit); });
+    // Het sleutelbewijs wijst echt naar de dader(s): het is nodig om een dader op de plaats delict
+    // te zetten, of het hoort bij de weerlegging van een leugen van een dader.
+    var stukken = betrouwbaar(zaak);
+    function plaatstDader(set) {
+      var af = afleiden(set);
+      return daders.some(function (id) { return analyse.opPlaatsDelict(id, af); });
+    }
+    var inWeerlegging = [];
+    alleBeweringen(zaak).forEach(function (x) {
+      if (isDader(zaak, x.spreker) && !x.b.klopt) x.b.weerlegdDoor.forEach(function (r) { inWeerlegging.push(r); });
     });
-    if (!belastend.length) fout('geen enkel sleutelbewijs wijst naar de dader');
-    var nutteloos = zaak.oplossing.sleutelbewijs.filter(function (id) {
-      var bw = zaak.bewijs.filter(function (b) { return b.id === id; })[0];
-      return bw && bw.feit && belastend.indexOf(id) === -1;
+    function belastend(id) {
+      if (inWeerlegging.indexOf(id) !== -1) return true;
+      var bw = vindBewijs(zaak, id);
+      if (!bw || bw.klopt === false || !feitenVan(bw).length) return false;
+      var anderen = stukken.filter(function (s) { return s.id !== id; });
+      for (var k = 0; k <= 2; k++) {
+        if (combinaties(anderen, k, function (set) { return plaatstDader(set.concat([bw])) && !plaatstDader(set); })) return true;
+      }
+      return false;
+    }
+    var metFeit = zaak.oplossing.sleutelbewijs.filter(function (id) {
+      var bw = vindBewijs(zaak, id);
+      return bw && feitenVan(bw).length;
     });
-    if (nutteloos.length) fout('een sleutelbewijs met plek en tijd wijst niet naar de dader');
+    var raak = metFeit.filter(belastend);
+    if (!raak.length) fout('geen enkel sleutelbewijs wijst naar de dader');
+    if (raak.length < metFeit.length) fout('een sleutelbewijs met plek en tijd wijst niet naar de dader');
   }
 
   function regelGeenValseDader(zaak, opties, fout) {
@@ -510,6 +806,84 @@
       if (!isDader(zaak, x.spreker) && x.b.liegtOver === 'daad') fout('een onschuldige liegt over de daad');
       if (isDader(zaak, x.spreker) && x.b.liegtOver === 'geheim') fout('een dader liegt over een geheim in plaats van over de daad');
     });
+  }
+
+  /*
+   * Geen verraad: je mag de leugenaar niet herkennen aan de vorm van zijn verklaring
+   * (aantal beweringen, lengte, beweging door de tijd, soorten beweringen, aantal vragen),
+   * en het motief staat niet al in de briefing.
+   */
+  function vorm(zaak, id) {
+    var v = zaak.verklaringen.filter(function (x) { return x.verdachte === id; })[0];
+    var plekken = [];
+    var langste = 0;
+    var soorten = [];
+    var lengte = 0;
+    var onderwerpen = [];
+    v.beweringen.forEach(function (b) {
+      lengte += b.tekst.length;
+      if (b.onderwerp && onderwerpen.indexOf(b.onderwerp) === -1) onderwerpen.push(b.onderwerp);
+      var s = soortFeit(b.feit) + (b.feit.met ? '-met' : '');
+      if (soorten.indexOf(s) === -1) soorten.push(s);
+      if (soortFeit(b.feit) === 'plek' && b.feit.wie === id) {
+        if (plekken.indexOf(b.feit.waar) === -1) plekken.push(b.feit.waar);
+        var p = periode(b.feit);
+        langste = Math.max(langste, p[1] - p[0]);
+      }
+    });
+    return {
+      n: v.beweringen.length,
+      plekken: plekken.length,
+      langste: langste,
+      gemiddeld: v.beweringen.length ? lengte / v.beweringen.length : 0,
+      soorten: soorten,
+      onderwerpen: onderwerpen,
+      vragen: v.doorvragen.length,
+      sloten: v.doorvragen.filter(function (d) { return d.nodig !== null; }).length
+    };
+  }
+
+  function regelGeenVerraad(zaak, opties, fout) {
+    var onschuldigen = zaak.verdachten.filter(function (v) { return !isDader(zaak, v.id); }).map(function (v) { return vorm(zaak, v.id); });
+    if (onschuldigen.length) {
+      var bereik = function (sleutel) {
+        var w = onschuldigen.map(function (o) { return o[sleutel]; });
+        return [Math.min.apply(null, w), Math.max.apply(null, w)];
+      };
+      zaak.oplossing.daders.forEach(function (id) {
+        var d = vorm(zaak, id);
+        var n = bereik('n');
+        if (d.n < n[0] || d.n > n[1]) fout('de dader heeft een ander aantal beweringen dan de anderen');
+        var vr = bereik('vragen');
+        if (d.vragen < vr[0] || d.vragen > vr[1]) fout('de dader heeft een ander aantal doorvragen dan de anderen');
+        var sl = bereik('sloten');
+        if (d.sloten < sl[0] || d.sloten > sl[1]) fout('de dader heeft een ander aantal vragen op slot dan de anderen');
+        var pl = bereik('plekken');
+        if (d.plekken < pl[0] - 1 || (d.plekken < 2 && pl[1] >= 2)) fout('de dader beweegt minder door de tijd dan de anderen');
+        var la = bereik('langste');
+        if (d.langste > la[1] + 45) fout('de dader noemt één opvallend lange periode op één plek');
+        var ge = bereik('gemiddeld');
+        if (d.gemiddeld < ge[0] * 0.7 || d.gemiddeld > ge[1] * 1.3) fout('de beweringen van de dader zijn opvallend korter of langer');
+        d.soorten.forEach(function (s) {
+          if (!onschuldigen.some(function (o) { return o.soorten.indexOf(s) !== -1; })) fout('de dader doet een soort bewering die niemand anders doet');
+        });
+        d.onderwerpen.forEach(function (s) {
+          if (!onschuldigen.some(function (o) { return o.onderwerpen.indexOf(s) !== -1; })) fout('de dader gebruikt een soort zin die niemand anders gebruikt');
+        });
+      });
+    }
+
+    // Het motief vind je via doorvragen en bewijs, niet in de briefing.
+    var briefing = [zaak.titel, zaak.inleiding];
+    if (zaak.slachtoffer) briefing.push(zaak.slachtoffer.beschrijving);
+    zaak.verdachten.forEach(function (v) {
+      if (v.achtergrond) briefing.push(v.achtergrond);
+      (v.relaties || []).forEach(function (r) { briefing.push(r.tekst); });
+    });
+    var tekst = briefing.join(' ').toLowerCase();
+    if (zaak.verdachten.some(function (v) { return v.motief.length > 3 && tekst.indexOf(v.motief.toLowerCase()) !== -1; })) {
+      fout('het motief staat al in de briefing');
+    }
   }
 
   function regelLevel(zaak, opties, fout) {
@@ -529,28 +903,45 @@
       if (!v || v.geheim === null) fout('iemand liegt over een geheim dat hij niet heeft');
     });
 
-    // Op Agent-level is er minstens één duidelijke tegenstrijdigheid: een leugen van de dader die direct met bewijs botst.
-    if (zaak.level === 'agent') {
-      var bewijs = bewijsMetFeit(zaak);
-      var direct = beweringen.some(function (x) {
-        return isDader(zaak, x.spreker) && !x.b.klopt && bewijs.some(function (bw) { return botst(x.b.feit, bw.feit); });
-      });
-      if (!direct) fout('op Agent-level hoort een leugen van de dader direct met bewijs te botsen');
-    }
-
-    // Confronteren moet kunnen: een dader heeft een doorvraag die opengaat met sleutelbewijs.
+    // Confronteren moet kunnen: een dader heeft een doorvraag die opengaat met sleutelbewijs of na een ontmaskering.
     var confrontatie = zaak.verklaringen.some(function (v) {
       return isDader(zaak, v.verdachte) && v.doorvragen.some(function (d) {
-        return d.nodig !== null && zaak.oplossing.sleutelbewijs.indexOf(d.nodig) !== -1;
+        if (d.nodig === null) return false;
+        if (zaak.oplossing.sleutelbewijs.indexOf(d.nodig) !== -1) return true;
+        var bew = vindBewering(zaak, d.nodig);
+        return !!(bew && bew.spreker === v.verdachte && !bew.b.klopt);
       });
     });
     if (!confrontatie) fout('de dader kan niet met het sleutelbewijs worden geconfronteerd');
+
+    // Gegenereerde zaken hebben een vaste omvang en een onschuldige die verdacht oogt.
+    if (zaak.soort === 'gegenereerd') {
+      var omvang = eis.omvang;
+      if (zaak.bewijs.length < omvang.bewijs) fout('te weinig bewijs voor dit level');
+      zaak.verklaringen.forEach(function (v) {
+        if (v.beweringen.length < omvang.beweringen) fout('te weinig beweringen per verdachte voor dit level');
+        if (v.doorvragen.length < omvang.doorvragen) fout('te weinig doorvragen per verdachte voor dit level');
+      });
+      var venster = misdaadVenster(zaak);
+      var daadPlekken = daadGebeurtenissen(zaak).map(function (g) { return g.waar; });
+      var af = afleiden(betrouwbaar(zaak));
+      var verdacht = venster && zaak.verdachten.some(function (v) {
+        if (isDader(zaak, v.id)) return false;
+        return af.some(function (a) {
+          if (a.soort !== 'plek' || a.wie !== v.id || daadPlekken.indexOf(a.waar) === -1) return false;
+          var p = periode(a);
+          return p[1] >= venster[0] - 75 && p[0] <= venster[1] + 75;
+        });
+      });
+      if (!verdacht) fout('geen enkele onschuldige oogt verdacht');
+    }
   }
 
   function regelRealistisch(zaak, opties, fout) {
     // Vaste controles.
     var namen = zaak.verdachten.map(function (v) { return v.naam.toLowerCase(); });
-    if (new Set(namen).size !== namen.length) fout('twee verdachten hebben dezelfde naam');
+    if (zaak.slachtoffer && !zaak.slachtoffer.verdachte) namen.push(zaak.slachtoffer.naam.toLowerCase());
+    if (new Set(namen).size !== namen.length) fout('twee personen hebben dezelfde naam');
 
     var venster = misdaadVenster(zaak);
     if (venster && venster[1] - venster[0] > 12 * 60) fout('de misdaad duurt onwaarschijnlijk lang');
@@ -558,10 +949,25 @@
     // Iedereen moet tijdens de misdaad ergens zijn in de waarheid.
     if (venster) {
       zaak.verdachten.forEach(function (v) {
-        var gedektVenster = zaak.waarheid.some(function (g) {
+        var gedektVenster = plekGebeurtenissen(zaak).some(function (g) {
           return g.wie === v.id && raakt(periode(g), venster);
         });
         if (!gedektVenster) fout('van een verdachte is niet bekend waar die was tijdens de misdaad');
+      });
+    }
+
+    // Een gegenereerde zaak leest als een verhaal: slachtoffer, achtergronden en relaties.
+    if (zaak.soort === 'gegenereerd') {
+      if (!zaak.slachtoffer) fout('de zaak heeft geen slachtoffer');
+      if (String(zaak.inleiding).split(/\n\s*\n/).length < 3) fout('de inleiding is geen scène van een paar alinea\'s');
+      var slachtofferId = zaak.slachtoffer && (zaak.slachtoffer.verdachte || 's');
+      zaak.verdachten.forEach(function (v) {
+        if (!v.achtergrond) fout('een verdachte heeft geen achtergrond');
+        var rel = (v.relaties || []).map(function (r) { return r.met; });
+        if (v.id !== slachtofferId && rel.indexOf(slachtofferId) === -1) fout('een verdachte heeft geen relatie met het slachtoffer');
+        if (!rel.some(function (m) { return m !== 's' && m !== v.id && m !== slachtofferId; }) && zaak.verdachten.length > 1) {
+          fout('een verdachte heeft geen relatie met de andere verdachten');
+        }
       });
     }
 
@@ -574,9 +980,10 @@
     }
     if (plek.misdaden && plek.misdaden.indexOf(zaak.misdaad) === -1) fout('deze misdaad past niet bij de locatie');
     if (plek.rollen) {
+      var rollen = plek.rollen.map(function (r) { return typeof r === 'string' ? r : r.rol; });
+      if (plek.eigenaar) rollen.push(plek.eigenaar.rol);
       zaak.verdachten.forEach(function (v) {
-        var namen = plek.rollen.map(function (r) { return typeof r === 'string' ? r : r.rol; });
-        if (namen.indexOf(v.rol) === -1) fout('een beroep past niet bij de locatie');
+        if (rollen.indexOf(v.rol) === -1) fout('een beroep past niet bij de locatie');
       });
     }
   }
@@ -588,9 +995,15 @@
 
     zinnen.push(zaak.inleiding);
     losse.push(zaak.titel, zaak.locatie, zaak.oplossing.motief);
+    if (zaak.slachtoffer) {
+      losse.push(zaak.slachtoffer.naam, zaak.slachtoffer.rol);
+      zinnen.push(zaak.slachtoffer.beschrijving);
+    }
     zaak.verdachten.forEach(function (v) {
       losse.push(v.naam, v.rol, v.motief);
       if (v.geheim !== null) losse.push(v.geheim);
+      if (v.achtergrond) zinnen.push(v.achtergrond);
+      (v.relaties || []).forEach(function (r) { zinnen.push(r.tekst); });
     });
     zaak.waarheid.forEach(function (g) { losse.push(g.wat); });
     zaak.bewijs.forEach(function (b) { zinnen.push(b.tekst); });
@@ -641,8 +1054,10 @@
     'formaat': regelFormaat,
     'waarheid-klopt': regelWaarheid,
     'leugens-ontmaskerbaar': regelLeugens,
+    'redeneerketen': regelKeten,
     'uniek-oplosbaar': regelUniek,
     'geen-valse-dader': regelGeenValseDader,
+    'geen-verraad': regelGeenVerraad,
     'level-klopt': regelLevel,
     'realistisch': regelRealistisch,
     'tekst-af': regelTekst,
@@ -767,7 +1182,14 @@
     REGELS: REGELS.slice(),
     controleer: controleer,
     valideerSchema: valideerSchema,
+    LEVELS: LEVELS,
     botst: botst,
+    weerlegt: weerlegt,
+    afleiden: afleiden,
+    feitenVan: feitenVan,
+    tegenstrijdig: tegenstrijdig,
+    kleinsteWeerlegging: kleinsteWeerlegging,
+    doorvraagOpen: doorvraagOpen,
     isVrij: isVrij,
     vrijBewijs: vrijBewijs,
     bereikbaar: bereikbaar,

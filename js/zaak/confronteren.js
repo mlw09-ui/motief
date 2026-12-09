@@ -8,10 +8,13 @@
 
   var checker = window.Motief.checker;
 
-  // Botst dit bewijs met deze bewering? (Volgens weerlegdDoor, of omdat de feiten botsen.)
-  function isTegenstrijdig(bewering, bewijs) {
-    if (bewering.weerlegdDoor.indexOf(bewijs.id) !== -1) return true;
-    return !!(bewijs.feit && checker.botst(bewering.feit, bewijs.feit));
+  /*
+   * Botst dit bewijs met deze bewering? Dat hoeft niet in één keer: een spoor (zoals een
+   * pasnummer) zegt pas iets als je ook weet van wie het is. Telt alleen als het bewijs,
+   * samen met ander bewijs dat je al hebt onderzocht, de bewering echt weerlegt.
+   */
+  function isTegenstrijdig(zaak, bewering, bewijs, geopend) {
+    return checker.tegenstrijdig(zaak, bewering, bewijs.id, geopend || []);
   }
 
   /*
@@ -38,14 +41,17 @@
   /*
    * Houd bewijs tegen een bewering.
    * Geeft { tegenstrijdig, reactie, doorvraag } terug; doorvraag is de index
-   * van de doorvraag die bij dit bewijs hoort (of -1).
+   * van de doorvraag die bij deze ontmaskering of dit bewijs hoort (of -1).
    */
-  function confronteer(zaak, verdachteId, bewering, bewijs) {
+  function confronteer(zaak, verdachteId, bewering, bewijs, geopend) {
     var verdachte = zaak.verdachten.filter(function (v) { return v.id === verdachteId; })[0];
     var verklaring = zaak.verklaringen.filter(function (v) { return v.verdachte === verdachteId; })[0];
-    var tegenstrijdig = isTegenstrijdig(bewering, bewijs);
+    var tegenstrijdig = isTegenstrijdig(zaak, bewering, bewijs, geopend);
     var index = -1;
     if (tegenstrijdig && verklaring) {
+      verklaring.doorvragen.forEach(function (d, i) {
+        if (index === -1 && d.nodig === bewering.id) index = i;
+      });
       verklaring.doorvragen.forEach(function (d, i) {
         if (index === -1 && d.nodig === bewijs.id) index = i;
       });

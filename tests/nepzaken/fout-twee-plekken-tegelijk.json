@@ -1,12 +1,18 @@
 {
-  "id": "nep-twee-plekken-tegelijk",
+  "id": "nep-goed",
   "titel": "Testzaak: de verdwenen nietmachine",
-  "inleiding": "Dit is een nep-zaak voor de tests. Op het testkantoor is de nietmachine uit het archief verdwenen.",
+  "inleiding": "Dit is een nep-zaak voor de tests.\n\nOp het testkantoor is de nietmachine uit het archief verdwenen.\n\nDrie collega's waren die avond in het gebouw.",
   "soort": "verhaal",
   "seed": null,
   "level": "agent",
   "misdaad": "diefstal",
   "locatie": "Testkantoor",
+  "slachtoffer": {
+    "naam": "Testpersoon Sjef",
+    "geslacht": "m",
+    "rol": "directeur",
+    "beschrijving": "De directeur van het testkantoor en de eigenaar van de nietmachine."
+  },
   "verdachten": [
     {
       "id": "v1",
@@ -26,7 +32,18 @@
         "psychopathie": 20
       },
       "motief": "schulden",
-      "geheim": null
+      "geheim": null,
+      "achtergrond": "Werkt al tien jaar op het testkantoor.",
+      "relaties": [
+        {
+          "met": "s",
+          "tekst": "Zijn baas."
+        },
+        {
+          "met": "v2",
+          "tekst": "Collega."
+        }
+      ]
     },
     {
       "id": "v2",
@@ -46,7 +63,18 @@
         "psychopathie": 10
       },
       "motief": "jaloezie",
-      "geheim": null
+      "geheim": null,
+      "achtergrond": "Kookt sinds vorig jaar in de kantine.",
+      "relaties": [
+        {
+          "met": "s",
+          "tekst": "Haar baas."
+        },
+        {
+          "met": "v3",
+          "tekst": "Collega."
+        }
+      ]
     },
     {
       "id": "v3",
@@ -66,7 +94,18 @@
         "psychopathie": 10
       },
       "motief": "wraak",
-      "geheim": null
+      "geheim": null,
+      "achtergrond": "Zit al twintig jaar achter de balie.",
+      "relaties": [
+        {
+          "met": "s",
+          "tekst": "Zijn baas."
+        },
+        {
+          "met": "v1",
+          "tekst": "Collega."
+        }
+      ]
     }
   ],
   "waarheid": [
@@ -89,38 +128,64 @@
       "van": "21:20",
       "tot": "23:00",
       "wie": "v1",
-      "waar": "kantoor",
-      "wat": "werkt verder"
+      "waar": "kantine",
+      "wat": "eet in de kantine"
     },
     {
       "van": "20:00",
-      "tot": "23:00",
+      "tot": "21:30",
       "wie": "v2",
       "waar": "kantine",
       "wat": "kookt"
     },
     {
-      "van": "20:00",
+      "van": "21:30",
       "tot": "23:00",
+      "wie": "v2",
+      "waar": "receptie",
+      "wat": "brengt eten rond"
+    },
+    {
+      "van": "20:00",
+      "tot": "21:30",
       "wie": "v3",
       "waar": "receptie",
       "wat": "bemant de balie"
     },
     {
-      "van": "22:00",
-      "tot": "22:30",
+      "van": "21:30",
+      "tot": "23:00",
       "wie": "v3",
-      "waar": "kelder",
-      "wat": "haalt dozen"
+      "waar": "kantoor",
+      "wat": "ruimt het kantoor op"
+    },
+    {
+      "soort": "koppeling",
+      "kenmerk": "pas-4471",
+      "wie": "v1",
+      "wat": "pas 4471 is van de boekhouder"
+    },
+    {
+      "soort": "koppeling",
+      "kenmerk": "pas-2210",
+      "wie": "v2",
+      "wat": "pas 2210 is van de kok"
+    },
+    {
+      "van": "21:00",
+      "tot": "21:20",
+      "wie": "v2",
+      "waar": "receptie",
+      "wat": "staat ook bij de receptie"
     }
   ],
   "bewijs": [
     {
       "id": "b1",
       "soort": "pasjeslog",
-      "tekst": "Het pasje van Aart is om 21:10 bij het archief gebruikt.",
+      "tekst": "Pas 4471 is om 21:10 bij het archief gebruikt.",
       "feit": {
-        "wie": "v1",
+        "kenmerk": "pas-4471",
         "waar": "archief",
         "van": "21:10",
         "tot": "21:10"
@@ -128,6 +193,26 @@
     },
     {
       "id": "b2",
+      "soort": "document",
+      "tekst": "Het pasjesregister: pas 4471 is van Aart en pas 2210 van Bea.",
+      "feit": [
+        {
+          "soort": "koppeling",
+          "kenmerk": "pas-4471",
+          "wie": "v1"
+        },
+        {
+          "soort": "koppeling",
+          "kenmerk": "pas-2210",
+          "wie": "v2"
+        }
+      ],
+      "vrijDoor": [
+        "v2:0"
+      ]
+    },
+    {
+      "id": "b3",
       "soort": "camera",
       "tekst": "De camera filmt Bea om 21:05 in de kantine.",
       "feit": {
@@ -138,7 +223,7 @@
       }
     },
     {
-      "id": "b3",
+      "id": "b4",
       "soort": "getuige",
       "tekst": "Een bezoeker zag Cas van 21:00 tot 21:30 bij de receptie.",
       "feit": {
@@ -146,13 +231,19 @@
         "waar": "receptie",
         "van": "21:00",
         "tot": "21:30"
-      }
+      },
+      "vrijDoor": [
+        "b3"
+      ]
     },
     {
-      "id": "b4",
+      "id": "b5",
       "soort": "financieel",
       "tekst": "Aart heeft een betalingsachterstand.",
-      "feit": null
+      "feit": null,
+      "vrijDoor": [
+        "v1:1"
+      ]
     }
   ],
   "verklaringen": [
@@ -161,17 +252,31 @@
       "beweringen": [
         {
           "id": "v1-1",
-          "tekst": "Ik zat van acht tot elf op het kantoor.",
+          "tekst": "Van acht tot negen zat ik op het kantoor.",
           "feit": {
             "wie": "v1",
             "waar": "kantoor",
             "van": "20:00",
+            "tot": "21:00"
+          },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        },
+        {
+          "id": "v1-2",
+          "tekst": "Daarna zat ik tot elf uur in de kantine.",
+          "feit": {
+            "wie": "v1",
+            "waar": "kantine",
+            "van": "21:00",
             "tot": "23:00"
           },
           "klopt": false,
           "liegtOver": "daad",
           "weerlegdDoor": [
-            "b1"
+            "b1",
+            "b2"
           ]
         }
       ],
@@ -182,9 +287,9 @@
           "nodig": null
         },
         {
-          "vraag": "Waarom is je pasje om 21:10 bij het archief gebruikt?",
-          "antwoord": "Ik ben mijn pasje een tijdje kwijt geweest.",
-          "nodig": "b1"
+          "vraag": "Hoe kan je pas dan bij het archief zijn gebruikt?",
+          "antwoord": "Ik ben mijn pas een tijdje kwijt geweest.",
+          "nodig": "v1-2"
         }
       ]
     },
@@ -193,11 +298,24 @@
       "beweringen": [
         {
           "id": "v2-1",
-          "tekst": "Ik stond de hele avond in de kantine te koken.",
+          "tekst": "Tot half tien stond ik in de kantine te koken.",
           "feit": {
             "wie": "v2",
             "waar": "kantine",
             "van": "20:00",
+            "tot": "21:30"
+          },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        },
+        {
+          "id": "v2-2",
+          "tekst": "Daarna bracht ik eten naar de receptie.",
+          "feit": {
+            "wie": "v2",
+            "waar": "receptie",
+            "van": "21:30",
             "tot": "23:00"
           },
           "klopt": true,
@@ -207,9 +325,14 @@
       ],
       "doorvragen": [
         {
-          "vraag": "Heb je iemand naar het archief zien lopen?",
-          "antwoord": "Nee, ik kon de gang niet zien.",
+          "vraag": "Wie houdt de pasjes bij?",
+          "antwoord": "Daar is een register van, ik haal het even.",
           "nodig": null
+        },
+        {
+          "vraag": "Klopt dit camerabeeld?",
+          "antwoord": "Ja, dat ben ik.",
+          "nodig": "b3"
         }
       ]
     },
@@ -218,11 +341,24 @@
       "beweringen": [
         {
           "id": "v3-1",
-          "tekst": "Ik zat de hele avond achter de balie.",
+          "tekst": "Tot half tien zat ik achter de balie.",
           "feit": {
             "wie": "v3",
             "waar": "receptie",
             "van": "20:00",
+            "tot": "21:30"
+          },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        },
+        {
+          "id": "v3-2",
+          "tekst": "Daarna ruimde ik het kantoor op.",
+          "feit": {
+            "wie": "v3",
+            "waar": "kantoor",
+            "van": "21:30",
             "tot": "23:00"
           },
           "klopt": true,
@@ -235,6 +371,11 @@
           "vraag": "Was het druk?",
           "antwoord": "Er kwam één bezoeker langs.",
           "nodig": null
+        },
+        {
+          "vraag": "Herkent u deze bezoeker?",
+          "antwoord": "Ja, die stond een halfuur aan de balie.",
+          "nodig": "b4"
         }
       ]
     }
@@ -245,7 +386,9 @@
     ],
     "motief": "schulden",
     "sleutelbewijs": [
-      "b1"
+      "b1",
+      "b2",
+      "b5"
     ]
   }
 }

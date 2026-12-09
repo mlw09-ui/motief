@@ -1,11 +1,17 @@
 /*
  * Motief – sjablonen.js
- * Nederlandse zinnen voor de generator. Elke functie krijgt `kies` (een
- * functie die met de seed een element uit een lijst kiest), zodat dezelfde
- * seed altijd dezelfde zinnen geeft.
+ * Nederlandse zinnen voor de generator.
+ *
+ * Zinnen komen uit families (minstens 8 sjablonen per soort bewering). De
+ * generator trekt er één uit met de seed, zodat dezelfde seed altijd dezelfde
+ * zinnen geeft. Leugens en ware beweringen komen uit dezelfde families: aan de
+ * vorm van een zin zie je dus niet wie liegt.
+ *
+ * Persoonlijkheid kleurt de zinnen: een nerveus iemand hakkelt, een prater
+ * dwaalt af, een opschepper maakt zichzelf groot. Dat zegt niets over schuld.
  *
  * Regels: elke zin begint met een hoofdletter en eindigt met een leesteken;
- * de/het en hij/zij komen uit de bouwstenen en de verdachte; geen lege plekken.
+ * de/het en hij/zij komen uit de bouwstenen; geen lege plekken.
  */
 (function (wortel, maak) {
   'use strict';
@@ -34,280 +40,615 @@
 
   function hij(v) { return v.geslacht === 'v' ? 'zij' : 'hij'; }
   function zijn(v) { return v.geslacht === 'v' ? 'haar' : 'zijn'; }
+  function hem(v) { return v.geslacht === 'v' ? 'haar' : 'hem'; }
 
-  // Vult {naam}, {schuld}, {zijn}, {hij}. Gooit een fout als er iets leeg blijft.
+  // Vult {sleutels}. Gooit een fout als er iets leeg blijft.
   function vul(tekst, waarden) {
-    var uit = tekst.replace(/\{(\w+)\}/g, function (_, sleutel) {
-      if (waarden[sleutel] === undefined) throw new Error('Sjabloon mist waarde: ' + sleutel);
+    return tekst.replace(/\{(\w+)\}/g, function (_, sleutel) {
+      if (waarden[sleutel] === undefined || waarden[sleutel] === null) throw new Error('Sjabloon mist waarde: ' + sleutel);
       return waarden[sleutel];
     });
-    return uit;
   }
 
-  // "A (rol), B (rol) en C (rol)"
+  // "A, B en C"
   function opsomming(delen) {
     if (delen.length === 1) return delen[0];
     return delen.slice(0, -1).join(', ') + ' en ' + delen[delen.length - 1];
   }
 
-  /* ---------- Titel en inleiding ---------- */
-
-  function titel(buit) {
-    return hoofdletter(buit.lidwoord) + ' verdwenen ' + buit.kort;
+  /*
+   * Een context bij het genereren: { rng, teller }. `teller` (optioneel) houdt per
+   * familie bij hoe vaak elk sjabloon is gebruikt, voor de variatietest.
+   */
+  function trek(ctx, familie, lijst) {
+    var i = Math.floor(ctx.rng() * lijst.length);
+    if (ctx.teller) {
+      if (!ctx.teller[familie]) ctx.teller[familie] = lijst.map(function () { return 0; });
+      ctx.teller[familie][i]++;
+    }
+    return lijst[i];
   }
 
-  function inleiding(kies, plek, buit, verdachten) {
-    var lijst = opsomming(verdachten.map(function (v) { return v.naam + ' (' + v.rol + ')'; }));
-    return [
-      plek.stad + ', ' + kies(plek.momenten) + '. ' + kies(plek.sfeer),
-      'Het bureau in Grauwhaven stuurt je naar ' + plek.gebouw + '. Daar is vanavond ' + buit.de +
-        ' gestolen, ter waarde van ' + buit.waarde + '. ' + kies(plek.ontdekt),
-      'Er waren die avond drie mensen in het gebouw: ' + lijst + '. Alle drie zeggen ze dat ze niets met de diefstal te maken hebben.',
-      'Zoek uit wie ' + buit.de + ' heeft gestolen, waarom, en met welk bewijs je dat hard maakt.'
-    ].join('\n\n');
+  function zin(ctx, familie, waarden) {
+    var lijst = ZINNEN[familie];
+    if (!lijst) throw new Error('Onbekende zinsfamilie: ' + familie);
+    return vul(trek(ctx, familie, lijst), waarden);
   }
 
-  /* ---------- Verklaringen ---------- */
+  /* =====================================================================
+   * Beweringen (minstens 8 sjablonen per soort)
+   * {van} {tot} {tijd}: klokken; {ruimte}: "in de keuken"; {ruimteDe}: "de keuken";
+   * {Ruimte}: "In de keuken"; {wie}/{Wie}: een andere naam; {s}/{S}: het slachtoffer;
+   * {voorwerp}: "een sleutel van de kluiskamer", {voorwerpKort}: "sleutel van de kluiskamer",
+   * {voorwerpDe}: "de sleutel van de kluiskamer".
+   * ===================================================================== */
 
-  // "De hele avond hier": voor de dader een leugen, voor een onschuldige de waarheid.
-  function heleAvond(kies, v, stijl, ruimte, van, tot) {
-    var varianten = {
-      precies: ['Ik heb van ' + klok(van) + ' tot ' + uur(tot) + ' ' + ruimte.in + ' gewerkt, zonder pauze.',
-        'Van ' + klok(van) + ' tot ' + uur(tot) + ' was ik ' + ruimte.in + '. Ik ben er niet weggegaan.'],
-      prater: ['Ik zat de hele avond ' + ruimte.in + '. Er moest nog van alles af, dus ik ben gewoon doorgegaan.',
-        'De hele avond ' + ruimte.in + ', echt de hele avond. Ik had het druk, en eerlijk gezegd vond ik dat wel prima.'],
-      nerveus: ['Ik was… ik was gewoon ' + ruimte.in + '. De hele avond, echt waar.',
-        'Ik ben de hele avond ' + ruimte.in + ' gebleven. Dat weet ik zeker. Denk ik.'],
-      kortaf: ['Ik was ' + ruimte.in + '. De hele avond.',
-        ruimte.in.charAt(0).toUpperCase() + ruimte.in.slice(1) + '. De hele avond. Verder nog iets?'],
-      berekenend: ['Ik was de hele avond ' + ruimte.in + ', van het begin van mijn dienst tot nu.',
-        'Mijn hele dienst heb ik ' + ruimte.in + ' doorgebracht. Dat is gewoon mijn werkplek.'],
-      opschepper: ['Ik was de hele avond ' + ruimte.in + '. Zonder mij loopt hier niets, dus ik had wel wat beters te doen.',
-        'Waar ik was? ' + hoofdletter(ruimte.in) + ', de hele avond. Iemand moet hier het echte werk doen.'],
-      charmant: ['Ik was de hele avond ' + ruimte.in + '. Rustig, gezellig, niets bijzonders.',
-        'De hele avond ' + ruimte.in + ', met een kop thee en mijn werk. Een heerlijk saaie avond, eigenlijk.'],
-      gewoon: ['Ik was de hele avond ' + ruimte.in + '.',
-        'Ik heb de hele avond ' + ruimte.in + ' gewerkt.']
-    };
-    return kies(varianten[stijl] || varianten.gewoon);
+  var ZINNEN = {
+    plek: [
+      'Van {van} tot {tot} was ik {ruimte}.',
+      'Tussen {van} en {tot} zat ik {ruimte}.',
+      'Om {van} ging ik naar {ruimteDe}, en daar bleef ik tot {tot}.',
+      '{Ruimte} ben ik geweest van {van} tot {tot}.',
+      'Vanaf {van} was ik {ruimte}, tot {tot}.',
+      'Ik was {ruimte}, van {van} tot {tot}.',
+      'Het stuk tussen {van} en {tot} heb ik {ruimte} doorgebracht.',
+      'Van {van} tot {tot} hield ik me {ruimte} op.',
+      'Rond {van} kwam ik {ruimte}, en tot {tot} ben ik daar gebleven.'
+    ],
+    wanneer: [
+      'Ik ben pas om {tot} weggegaan uit {ruimteDe}. Ik zat er al sinds {van}.',
+      'Ik zat {ruimte} vanaf {van}, en ik ben daar pas om {tot} vertrokken.',
+      'Om {tot} keek ik op de klok en ging ik weg uit {ruimteDe}. Ik was er sinds {van}.',
+      'Tot {tot}, niet eerder, zat ik {ruimte}. Daar was ik om {van} naartoe gegaan.',
+      'Ik weet nog dat ik pas om {tot} vertrok uit {ruimteDe}; ik was er om {van} binnengekomen.',
+      'Vanaf {van} tot {tot} was ik {ruimte}. Pas daarna ben ik weggegaan.',
+      'Ik kwam om {van} {ruimte} aan en vertrok daar pas om {tot}.',
+      'Pas om {tot} ging ik weg uit {ruimteDe}. Ik had daar vanaf {van} gezeten.'
+    ],
+    met: [
+      'Van {van} tot {tot} zat ik met {wie} {ruimte}.',
+      'Tussen {van} en {tot} was ik samen met {wie} {ruimte}.',
+      '{Wie} en ik zaten van {van} tot {tot} {ruimte}.',
+      'Ik was van {van} tot {tot} {ruimte}, samen met {wie}.',
+      'Vanaf {van} zat ik met {wie} {ruimte}, tot {tot}.',
+      'Om {van} ging ik met {wie} naar {ruimteDe}; we bleven daar tot {tot}.',
+      'Van {van} tot {tot} heb ik met {wie} {ruimte} gezeten.',
+      '{Wie} kan het bevestigen: van {van} tot {tot} waren we samen {ruimte}.'
+    ],
+    zag: [
+      'Rond {tijd} zag ik {wie} {ruimte}.',
+      'Om {tijd} liep ik langs {ruimteDe} en zag ik {wie} daar.',
+      'Ik heb {wie} om {tijd} nog {ruimte} gezien.',
+      '{Wie} was om {tijd} {ruimte}; dat heb ik zelf gezien.',
+      'Toen ik om {tijd} even opkeek, zag ik {wie} {ruimte}.',
+      'Rond {tijd} kwam ik {wie} tegen {ruimte}.',
+      'Ik zag {wie} om {tijd} {ruimte} lopen.',
+      'Om {tijd} was {wie} {ruimte}, dat weet ik zeker.'
+    ],
+    kentJa: [
+      'Ik heb {s} de afgelopen jaren vaak privé gesproken.',
+      '{S} en ik hebben veel contact gehad, ook buiten dit gebouw.',
+      'Ik ben bij {s} thuis geweest, meer dan eens.',
+      'Ik heb met {s} heel wat avonden doorgebracht, gewoon als vrienden.',
+      'Met {s} heb ik ook privé veel opgetrokken.',
+      'Ik heb {s} vaak gebeld, ook ’s avonds en in het weekend.',
+      'Ik heb {s} de laatste tijd vaker gesproken dan wie dan ook hier.',
+      'We hebben samen gegeten, {s} en ik, meer dan eens.'
+    ],
+    kentNee: [
+      'Ik heb {s} nooit buiten het werk gesproken.',
+      'Privé heb ik niets met {s} te maken gehad.',
+      'Ik heb {s} alleen zakelijk gesproken, nooit privé.',
+      'Ik ben nooit bij {s} thuis geweest.',
+      'Buiten dit gebouw heb ik {s} nooit gezien.',
+      'Persoonlijk contact met {s}? Nee, dat heb ik nooit gehad.',
+      'Ik heb {s} nooit gebeld of een bericht gestuurd.',
+      'Mijn contact met {s} bleef altijd beperkt tot het werk.'
+    ],
+    bezitJa: [
+      'Ik heb {voorwerp}; die hoort bij mijn werk.',
+      'Ja, ik had vanavond {voorwerp} bij me.',
+      'Ik heb altijd {voorwerp} op zak.',
+      'Ik draag {voorwerp}; dat weet iedereen hier.',
+      'Aan mijn sleutelbos hangt {voorwerp}.',
+      'Ik had vanavond {voorwerp} bij me, zoals altijd.',
+      'Natuurlijk heb ik {voorwerp}. Anders kan ik mijn werk niet doen.',
+      'Ik had {voorwerp} in mijn jaszak, de hele avond.'
+    ],
+    bezitNee: [
+      'Ik heb geen {voorwerpKort}, en die heb ik ook nooit gehad.',
+      '{VoorwerpKort}? Die heb ik niet.',
+      'Ik had vanavond geen {voorwerpKort} bij me.',
+      'Ik heb geen {voorwerpKort}; die krijgt niet iedereen.',
+      'Er zit geen {voorwerpKort} aan mijn sleutelbos.',
+      'Nee, {voorwerpDe} heb ik vanavond niet in handen gehad.',
+      'Ik heb nooit {voorwerp} gekregen.',
+      'Ik heb vanavond geen {voorwerpKort} gehad, ook niet even.'
+    ],
+
+    /* ---------- Doorvragen ---------- */
+
+    vraagBevestigen: [
+      'Was er iemand bij u rond {tijd}?',
+      'Kan iemand bevestigen waar u om {tijd} was?',
+      'Wie heeft u rond {tijd} gezien?',
+      'Was u om {tijd} alleen?'
+    ],
+    antwoordAlleen: [
+      'Nee, ik was alleen. Dat is niet verboden.',
+      'Niemand. Ik was alleen.',
+      'Er was niemand bij me, nee.',
+      'Ik was alleen. Dat ben ik ’s avonds wel vaker.'
+    ],
+    antwoordMet: [
+      '{Wie} was bij me. Vraag het {hem} maar.',
+      'Ja, {wie}. We zaten samen {ruimte}.',
+      'Dat kan {wie} bevestigen, die zat bij me.',
+      '{Wie} was er ook, de hele tijd.'
+    ],
+    antwoordGetuige: [
+      'Vraag het {getuige} maar. Die heeft me gezien.',
+      '{Getuige} kan het bevestigen. Die zat bij me.',
+      'Ja: {getuige}. We hebben de hele tijd gepraat.',
+      'Ga maar naar {getuige}. Die vertelt u hetzelfde.'
+    ],
+    vraagRelatie: [
+      'Hoe goed kende u {s}?',
+      'Wat was uw band met {s}?',
+      'Kende u {s} ook persoonlijk?',
+      'Hoe ging u om met {s}?'
+    ],
+    antwoordRelatieJa: [
+      'Goed. We hebben veel samen gedaan, ook buiten dit gebouw.',
+      'We stonden dicht bij elkaar. Dichter dan de meeste mensen hier weten.',
+      'Ik ken {s} al lang, ook privé.',
+      'We spraken elkaar bijna elke week, ook buiten het werk.'
+    ],
+    antwoordRelatieNee: [
+      'Niet goed. Het bleef bij werk.',
+      'Zakelijk, verder niet.',
+      'Alleen van hier. Privé hadden we niets met elkaar.',
+      'Oppervlakkig. Goedendag, goedenavond, meer niet.'
+    ],
+    vraagReden: {
+      diefstal: ['Had u een reden om {buitDe} mee te nemen?', 'Kon u {buitDe} goed gebruiken?'],
+      moord: ['Had u een reden om {s} iets aan te doen?', 'Was er iets tussen u en {s} dat u liever kwijt was?'],
+      fraude: ['Had u geld nodig?', 'Had u een reden om aan de rekening van {zaak} te komen?'],
+      chantage: ['Had u een reden om {s} onder druk te zetten?', 'Wat had u te winnen bij die envelop?'],
+      vermissing: ['Had u een reden om {s} uit de weg te willen hebben?', 'Was er iets tussen u en {s} dat u liever kwijt was?']
+    },
+    vraagGezien: [
+      'Is u vanavond iets opgevallen?',
+      'Hebt u vanavond iets vreemds gezien?',
+      'Wat viel u vanavond op?',
+      'Zag u vanavond iets bijzonders?'
+    ],
+    antwoordNiets: [
+      'Niets bijzonders. Een gewone avond, dacht ik.',
+      'Nee. Ik lette ook niet echt op.',
+      'Niet dat ik weet. Ik was met mijn eigen werk bezig.',
+      'Eigenlijk niet, nee.'
+    ],
+    antwoordZagBij: [
+      'Rond {tijd} zag ik {wie} {ruimte}. Ik dacht er toen niets van.',
+      'Ja, eigenlijk wel: om {tijd} liep {wie} {ruimte}.',
+      'Ik zag {wie} om {tijd} {ruimte}. Wat moest {hij} daar?',
+      '{Wie} was om {tijd} {ruimte}. Dat viel me op.'
+    ],
+    vraagSpoor: [
+      'Om {tijd} was er iemand {ruimte}. Was u dat?',
+      'Er is om {tijd} iemand {ruimte} geweest. Was u dat?',
+      'Wie was er om {tijd} {ruimte}? Was u dat?',
+      'Om {tijd} heeft iemand {ruimte} rondgelopen. Was u dat?'
+    ],
+    antwoordSpoorJa: [
+      'Ja, dat was ik. Ik moest daar {reden}.',
+      'Dat was ik, ja. Ik ging er {reden}.',
+      'Ja. Ik was er even om {reden}.',
+      'Dat klopt, dat was ik. Ik moest {reden}.'
+    ],
+    vraagOntmaskerd: [
+      'Uw verhaal klopt niet met het bewijs. Waar was u echt rond {tijd}?',
+      'Het bewijs zegt iets anders dan u. Waar was u tussen {van} en {tot}?',
+      'U hebt gelogen over {tijd}. Wat deed u echt?',
+      'Dit spoor leidt naar u. Waar was u rond {tijd}?'
+    ],
+    vraagMotief: [
+      'Wat kunt u vertellen over {onderwerp}?',
+      'Wat weet u van {onderwerp}?',
+      'Hoe zit het met {onderwerp}?',
+      'Wilt u {onderwerp} eens uitleggen?'
+    ],
+
+    /* ---------- Bewijs ---------- */
+
+    getuigePeriode: [
+      '{Getuige} zegt dat {naam} van {van} tot {tot} {ruimte} was.',
+      'Volgens {getuige} zat {naam} tussen {van} en {tot} {ruimte}.',
+      '{Getuige} heeft {naam} van {van} tot {tot} {ruimte} gezien.',
+      'Een verklaring van {getuige}: {naam} was van {van} tot {tot} {ruimte}.'
+    ],
+    cameraMoment: [
+      'Een camera filmt {naam} om {tijd} {ruimte}.',
+      'Op de camerabeelden van {tijd} is {naam} {ruimte} te zien.',
+      'De camera {ruimte} legt {naam} om {tijd} vast.',
+      'Camerabeeld van {tijd}: {naam}, {ruimte}.'
+    ],
+    getuigeMoment: [
+      '{Getuige} zag {naam} om {tijd} {ruimte}.',
+      'Volgens {getuige} was {naam} om {tijd} {ruimte}.',
+      '{Getuige}: ‘Om {tijd} zag ik {naam} {ruimte}.’',
+      '{Getuige} weet zeker dat {naam} om {tijd} {ruimte} was.'
+    ]
+  };
+
+  /* =====================================================================
+   * Persoonlijkheid: elke stijl heeft een eigen stem.
+   * `kans`: hoe vaak een zin een voor- of nazetsel krijgt.
+   * ===================================================================== */
+
+  var STEM = {
+    nerveus: {
+      kans: 0.6,
+      voor: ['Eh… ', 'Sorry, ik ben er nog helemaal van in de war. ', 'Ik… ik moet even nadenken. ', 'Wacht, laat me even… Ja. '],
+      na: [' Denk ik.', ' Dat weet ik bijna zeker.', ' Of was het iets later? Nee, zo was het.', ' Sorry, ik ben een beetje zenuwachtig.']
+    },
+    kortaf: {
+      kans: 0.6,
+      voor: ['Dat heb ik al gezegd. ', 'Opschrijven dan. ', 'Als het moet. ', 'Kort dan. '],
+      na: [' Verder nog iets?', ' Klaar.', ' Meer valt er niet te zeggen.', ' Kunnen we opschieten?']
+    },
+    berekenend: {
+      kans: 0.55,
+      voor: ['Laat ik het rustig op een rij zetten. ', 'Voor de volledigheid. ', 'Ik zeg het zoals het was. ', 'U gaat het toch na, dus. '],
+      na: [' Dat kunt u allemaal nagaan.', ' Meer heb ik er niet aan toe te voegen.', ' Dat is alles wat ik weet.', ' Vraag het me morgen weer, dan zeg ik precies hetzelfde.']
+    },
+    opschepper: {
+      kans: 0.6,
+      voor: ['Ik zal het u uitleggen, want zonder mij loopt hier weinig. ', 'Natuurlijk weet ik dat nog; ik onthoud alles. ', 'U treft het met mij. ', 'Luister goed, want ik vertel het maar één keer. '],
+      na: [' Zonder mij was het vanavond een chaos geweest.', ' Iedereen hier kijkt naar mij op, weet u.', ' Ik heb een geheugen als een kluis.', ' Schrijf maar op, ik vergis me nooit.']
+    },
+    charmant: {
+      kans: 0.6,
+      voor: ['Natuurlijk, rechercheur, met alle plezier. ', 'Goede vraag. ', 'Wat fijn dat er eindelijk iemand komt die het goed aanpakt. ', 'Ik help u graag. '],
+      na: [' Ik hoop dat u er iets aan heeft.', ' Zeg het gerust als u nog iets wilt weten.', ' U mag het allemaal controleren, hoor.', ' U doet dit trouwens heel goed.']
+    },
+    precies: {
+      kans: 0.55,
+      voor: ['Ik heb op mijn horloge gekeken. ', 'Ik let altijd op de klok. ', 'Even nauwkeurig. ', 'Ik schrijf zulke dingen altijd op. '],
+      na: [' Op de minuut.', ' Dat staat ook in mijn agenda.', ' Daar kunt u van op aan.', ' Ik vergis me zelden in tijden.']
+    },
+    prater: {
+      kans: 0.6,
+      voor: ['O, waar zal ik beginnen. ', 'Nou, dat is een heel verhaal, maar goed. ', 'Weet u, ik praat graag, dus stop me maar als het te veel wordt. ', 'Wat een avond was het, zeg. '],
+      na: [' Maar goed, dat terzijde.', ' Ik heb er trouwens nog met iedereen een praatje gemaakt.', ' Wat een drukte was het vanavond, zeg.', ' Mijn moeder zegt altijd dat ik te veel praat, maar zo ben ik nu eenmaal.']
+    },
+    gewoon: {
+      kans: 0.2,
+      voor: ['Even denken. ', 'Goed. ', 'Ja. ', 'Laat me kijken. '],
+      na: [' Zo was het.', ' Dat weet ik nog goed.', ' Meer weet ik niet.', ' Dat is het wel.']
+    }
+  };
+
+  // Kleurt een zin met de stem van een stijl (soms een voorzetsel, soms een nazetsel).
+  function stem(ctx, stijl, tekst, kansFactor) {
+    var s = STEM[stijl] || STEM.gewoon;
+    var kans = Math.min(0.95, s.kans * (kansFactor || 1));
+    if (ctx.rng() >= kans) return tekst;
+    if (ctx.rng() < 0.5) return trek(ctx, 'stem-voor-' + stijl, s.voor) + tekst;
+    return tekst + trek(ctx, 'stem-na-' + stijl, s.na);
   }
 
-  // Een onschuldige met een pauze: drie beweringen.
-  function metPauze(kies, stijl, thuis, pauze, van, p1, p2, tot) {
-    var precies = stijl === 'precies';
-    return [
-      precies
-        ? 'Van ' + klok(van) + ' tot ' + uur(p1) + ' zat ik ' + thuis.in + '.'
-        : 'Tot ongeveer ' + uur(p1) + ' zat ik ' + thuis.in + '.',
-      precies
-        ? 'Om ' + uur(p1) + ' ben ik ' + pauze.in + ' gaan zitten voor mijn pauze, tot ' + uur(p2) + '.'
-        : kies(['Daarna heb ik even pauze gehouden ' + pauze.in + '.', 'Toen ben ik even ' + pauze.in + ' gaan zitten, voor een pauze.']),
-      precies
-        ? 'Vanaf ' + uur(p2) + ' was ik weer ' + thuis.in + ', tot het einde.'
-        : 'Rond ' + uur(p2) + ' was ik weer ' + thuis.in + '.'
-    ];
-  }
+  /* ---------- Antwoorden waarin de stem het sterkst klinkt ---------- */
 
-  // Een prater vertelt ongevraagd iets over een ander.
-  function zagIemand(kies, ander, ruimte, moment) {
-    return kies([
-      'O, en om ' + uur(moment) + ' zag ik ' + ander.naam + ' nog ' + ruimte.in + ', voor het geval u dat wilt weten.',
-      'Ik zag ' + ander.naam + ' trouwens om ' + uur(moment) + ' ' + ruimte.in + '.'
-    ]);
-  }
+  var ONTKENNEN = {
+    nerveus: ['Nee! Echt niet. Waarom zou ik… nee.', 'Ik? Nee, nee. Ik zou nooit… Echt niet.', 'Nee, ik… u denkt toch niet dat ik… Nee.'],
+    kortaf: ['Nee.', 'Nee. Volgende vraag.', 'Geen reden. Klaar.'],
+    berekenend: ['Niet meer dan wie dan ook hier. Dat zult u snel genoeg zien.', 'Nee. En als ik die had, zou ik het u niet zo makkelijk maken.', 'Een reden? Ik zie die niet. Maar u mag zoeken.'],
+    opschepper: ['Ik? Ik heb dit soort dingen niet nodig, ik sta boven dit soort gedoe.', 'Kom op. Iemand als ik heeft dat toch niet nodig?', 'Ik heb alles wat ik wil. Waarom zou ik?'],
+    charmant: ['Een reden? Ik heb alles wat ik nodig heb, maar fijn dat u het vraagt.', 'Nee hoor. Ik begrijp dat u het moet vragen, maar nee.', 'Ach, rechercheur. Nee, echt niet.'],
+    precies: ['Nee. Mijn zaken zijn op orde, tot op de cent.', 'Nee. Ik kan u mijn administratie laten zien als u wilt.', 'Geen enkele. Dat kan ik met papieren aantonen.'],
+    prater: ['Nee, helemaal niet. Ik heb het hier prima naar mijn zin, al is de koffie slecht en het rooster een ramp, maar dat is een ander verhaal.', 'Ik? Nee! Al zou ik best wat meer kunnen verdienen, wie niet, maar dat is toch geen reden om… nee.', 'Nee hoor. Ik ben hier gelukkig, echt waar. Nou ja, meestal.'],
+    gewoon: ['Nee, waarom zou ik?', 'Nee. Daar heb ik geen reden voor.', 'Niet dat ik weet.']
+  };
 
-  /* ---------- Doorvragen ---------- */
+  var SPOOR_NEE = {
+    nerveus: ['Nee! Nee, dat was ik niet. Echt niet.', 'Ik? Nee… ik denk het niet. Nee.', 'Nee, ik was daar niet. Waarom vraagt u dat?'],
+    kortaf: ['Nee.', 'Niet ik.', 'Geen idee. Ik niet.'],
+    berekenend: ['Niet dat ik weet. Misschien moet u het iemand anders vragen.', 'Nee. Wie dat was, mag u zelf uitzoeken.', 'Ik was het niet. Dat lijkt me duidelijk.'],
+    opschepper: ['Ik? Ik heb wel wat beters te doen.', 'Nee. Ik loop hier niet doelloos rond.', 'Dat was ik zeker niet.'],
+    charmant: ['Nee, helaas. Ik had u graag geholpen.', 'Dat was ik niet, maar wat een goede vraag.', 'Nee hoor. Ik was ergens anders, dat zei ik al.'],
+    precies: ['Nee. Ik was op dat tijdstip ergens anders, zoals ik zei.', 'Nee. Kijk maar naar mijn tijden: die kloppen daar niet mee.', 'Dat was ik niet. Ik heb mijn tijden al genoemd.'],
+    prater: ['Nee, nee, ik was ergens anders. Er liep vanavond trouwens van alles rond, het was een drukte van belang.', 'Ik? Nee hoor. Al loop ik hier wel vaak rond, dat geef ik toe, maar niet toen.', 'Nee, dat was ik echt niet. Maar ik snap dat u het vraagt.'],
+    gewoon: ['Nee, dat was ik niet.', 'Nee. Ik was ergens anders.', 'Ik niet.']
+  };
 
-  function vraagBevestigen(ruimte) {
-    return 'Wie kan bevestigen dat u ' + ruimte.in + ' was?';
-  }
+  var UITVLUCHT = {
+    nerveus: ['Oké… oké. Ik was daar. Maar heel even! Ik heb niets gedaan, ik zweer het. Ik durfde het niet te zeggen.', 'Ja… ik was er. Ik was bang dat u zou denken dat ik… Ik heb het niet gedaan.'],
+    kortaf: ['Ik was er. Even. Verder heb ik niets te zeggen zonder advocaat.', 'Goed. Ik was daar. En nu?'],
+    berekenend: ['Goed. Ik was daar, ja. Ik zag geen reden om u met details lastig te vallen. Dat bewijst nog niets.', 'Een vergissing in de tijden, meer niet. Ik was er even. Dat maakt me nog geen dader.'],
+    opschepper: ['Ja, ik was daar. Ik mag overal komen, dat hoort bij mijn positie. Dat wilde ik niet aan de grote klok hangen.', 'Ik was er even, nou en? Ik heb hier meer verstand van dan iedereen samen.'],
+    charmant: ['U hebt me te pakken. Ik was er even, ja. Maar dat had niets te betekenen, echt.', 'Goed, goed. Ik was daar. Ik wilde u niet op een dwaalspoor zetten, maar zo is het gegaan.'],
+    precies: ['Ik heb me in de tijd vergist. Ik was er, kort. Dat corrigeer ik bij dezen.', 'Correctie: ik was daar wel. Een paar minuten. Ik had het moeten noemen.'],
+    prater: ['Ach, ja, ik was er. Ik had het moeten zeggen, maar ik dacht: dan wordt het zo’n heel verhaal, en u kent me nu, ik maak van alles een heel verhaal.', 'Ja, ja, ik was daar. Ik weet niet waarom ik het niet zei. Zenuwen, denk ik. Of de koffie.'],
+    gewoon: ['Goed. Ik was daar. Maar ik heb niets gedaan.', 'Ja, ik was er. Ik durfde het niet te zeggen.']
+  };
 
-  function niemand(kies, stijl) {
-    var varianten = {
-      nerveus: ['Niemand… ik was alleen. Is dat erg?', 'Eh, niemand. Ik was alleen. Dat is toch niet verboden?'],
-      kortaf: ['Niemand. Ik werk liever alleen.', 'Niemand. Volgende vraag.'],
-      berekenend: ['Niemand, vrees ik. Op dit uur werk ik altijd alleen.', 'Niemand. Maar dat geldt voor de meeste mensen die hier werken.'],
-      opschepper: ['Niemand. Maar iedereen hier weet hoe hard ik werk.', 'Niemand, en dat hoeft ook niet. Mijn werk spreekt voor zich.'],
-      charmant: ['Helaas niemand. Maar u mag mij op mijn woord geloven.', 'Niemand, jammer genoeg. Ik had graag gezelschap gehad.'],
-      precies: ['Niemand. Ik was alleen, van begin tot eind.', 'Niemand. Ik was de enige in die ruimte.'],
-      prater: ['Niemand, nee. Het was stil vanavond, heel anders dan normaal. Meestal loopt hier van alles rond.', 'Niemand, helaas. Normaal kletst er altijd wel iemand mee, maar vanavond niet.'],
-      gewoon: ['Niemand, ik was alleen.', 'Niemand. Ik werkte alleen.']
-    };
-    return kies(varianten[stijl] || varianten.gewoon);
-  }
+  function ontkennen(ctx, stijl) { return trek(ctx, 'ontkennen-' + stijl, ONTKENNEN[stijl] || ONTKENNEN.gewoon); }
+  function spoorNee(ctx, stijl) { return trek(ctx, 'spoornee-' + stijl, SPOOR_NEE[stijl] || SPOOR_NEE.gewoon); }
+  function uitvlucht(ctx, stijl) { return trek(ctx, 'uitvlucht-' + stijl, UITVLUCHT[stijl] || UITVLUCHT.gewoon); }
 
-  function getuigeNoemen(kies, stijl, getuige) {
-    var basis = 'Vraag het maar aan ' + getuige + '.';
-    var varianten = {
-      nerveus: [basis + ' Die… die heeft me gezien, echt.'],
-      kortaf: [basis],
-      precies: [basis + ' Die was er de hele tijd bij.'],
-      prater: [basis + ' We hebben nog lang staan praten, over van alles.'],
-      gewoon: [basis + ' Die heeft me gezien.']
-    };
-    return kies(varianten[stijl] || varianten.gewoon);
-  }
+  /* =====================================================================
+   * Verhaal: titel, inleiding, achtergrond, relaties
+   * ===================================================================== */
 
-  function vraagWaarRond(moment) {
-    return 'Waar was u rond ' + uur(moment) + '?';
-  }
+  var TITELS = {
+    diefstal: ['{Buit} is weg', 'Een lege plek in {pDe}', 'Wat er verdween uit {pDe}', 'Diefstal in {stad}', 'De nacht van {buitDe}'],
+    moord: ['Dood in {pDe}', 'De laatste avond van {s}', 'Stilte in {pDe}', 'Een einde in {stad}', 'Wie {s} als laatste zag'],
+    fraude: ['Het verdwenen geld van {zaak}', 'Een gat in de boeken', 'Rood staan in {stad}', 'Een overboeking in de avond', 'De cijfers van {zaak}'],
+    chantage: ['Een envelop zonder afzender', 'De brief aan {s}', 'Wat {s} niet mocht weten', 'Zwijggeld in {stad}', 'Een eis van {bedrag}'],
+    vermissing: ['Waar is {s}?', 'Spoorloos in {stad}', 'De lege stoel van {s}', 'Verdwenen uit {pDe}', 'Na {tEind} niemand meer gezien']
+  };
 
-  function antwoordPauze(kies, stijl, pauze) {
-    var varianten = {
-      nerveus: ['Ik… ik had pauze. ' + hoofdletter(pauze.in) + '. Dat mag toch?'],
-      kortaf: [hoofdletter(pauze.in) + '. Pauze.'],
-      precies: ['Ik hield pauze ' + pauze.in + ', zoals elke avond rond dat tijdstip.'],
-      prater: ['Ik had pauze ' + pauze.in + '. Even een luchtje scheppen, even mijn hoofd leegmaken.'],
-      gewoon: ['Ik hield pauze ' + pauze.in + '.']
-    };
-    return kies(varianten[stijl] || varianten.gewoon);
-  }
+  var GEBEURD = {
+    diefstal: [
+      '{S}, {rolS}, ontdekte om {tEind} dat {buitDe} weg was uit {pDe}. Het is {waarde} waard. Er zijn geen braaksporen.',
+      'Om {tEind} sloeg {s} alarm: {buitDe} lag niet meer {pIn}. Het slot is niet geforceerd. Waarde: {waarde}.',
+      'Toen {s}, {rolS}, om {tEind} {pDe} binnenliep, was {buitDe} verdwenen. Wie het meenam, had een sleutel of wist hoe het slot werkte.'
+    ],
+    diefstalZelf: [
+      '{S}, {rolS}, belde zelf de politie: om {tEind} ontdekte {hijS} dat {buitDe} weg was uit {pDe}. Het is {waarde} waard. Er zijn geen braaksporen.',
+      'Om {tEind} meldde {s} dat {buitDe} verdwenen was uit {pDe}. {HijS} is er kapot van, zegt {hijS}. Het slot is niet geforceerd.'
+    ],
+    moord: [
+      'Om {tEind} vond {vinder} het lichaam van {s}, {rolS}, {pIn}. Er is geen wapen gevonden, en de deur stond op een kier.',
+      '{S}, {rolS}, is dood. {Vinder} vond {hemS} om {tEind} {pIn}, met het licht nog aan.',
+      'Om {tEind} gilde {vinder} het hele gebouw bij elkaar: {s}, {rolS}, lag levenloos {pIn}.'
+    ],
+    fraude: [
+      'Om {tEind} kreeg {s}, {rolS}, een bericht van de bank: {bedrag} is vanaf de computer {pIn} overgemaakt naar een onbekende rekening.',
+      '{S}, {rolS}, zag om {tEind} dat er {bedrag} van de rekening van {zaak} verdwenen was. De overboeking kwam van de computer {pIn}.',
+      'Een overboeking van {bedrag}, gedaan vanaf de computer {pIn}. {S}, {rolS}, ontdekte het om {tEind} en belde meteen.'
+    ],
+    chantage: [
+      'Om {tEind} vond {s}, {rolS}, {pIn} een envelop zonder afzender. Erin zat een foto en een eis: {bedrag}, anders weet morgen iedereen het.',
+      '{S}, {rolS}, wordt gechanteerd. Om {tEind} lag er {pIn} een envelop met een foto en een briefje: {bedrag}, of het komt naar buiten.',
+      'Een envelop {pIn}, gevonden door {s} om {tEind}. Een foto, en in plakletters: {bedrag}, anders praat ik.'
+    ],
+    vermissing: [
+      'Sinds {tEind} is {s}, {rolS}, spoorloos. {ZijnS} telefoon lag op de grond {pIn}, en {zijnS} jas hangt nog aan de kapstok.',
+      '{S}, {rolS}, is verdwenen. Om {tEind} merkte iemand dat {hijS} er niet meer was; {pIn} lag alleen nog {zijnS} sjaal.',
+      'Om {tEind} werd {s}, {rolS}, gemist. Niemand heeft {hemS} zien vertrekken. Het laatste spoor van {hemS} ligt {pIn}.'
+    ]
+  };
 
-  function vraagPlaatsDelict(ruimte) {
-    return 'Bent u vanavond ' + ruimte.in + ' geweest?';
-  }
+  var AANKOMST = [
+    'Je bent net geland als het bureau in Grauwhaven belt.',
+    'Het bureau in Grauwhaven stuurt je met de eerste vlucht.',
+    'Je hoopte op een rustige week, maar het bureau in Grauwhaven heeft andere plannen.',
+    'Een taxi brengt je van het vliegveld rechtstreeks naar het adres.'
+  ];
 
-  function ontkennen(kies, stijl) {
-    var varianten = {
-      nerveus: ['Nee! Nee, daar kom ik nooit. Waarom vraagt u dat?'],
-      kortaf: ['Nee.', 'Nee. Daar heb ik niets te zoeken.'],
-      berekenend: ['Nee. Daar had ik vanavond niets te doen.'],
-      opschepper: ['Nee. Ik heb wel belangrijker werk dan daar rondlopen.'],
-      charmant: ['Nee hoor. Ik was waar ik al zei dat ik was.'],
-      precies: ['Nee. Daar ben ik vanavond niet geweest.'],
-      prater: ['Nee, helemaal niet. Daar kom ik eigenlijk nooit, het is er altijd koud en het ruikt er muf.'],
-      gewoon: ['Nee, daar ben ik niet geweest.']
-    };
-    return kies(varianten[stijl] || varianten.gewoon);
-  }
+  var AANWEZIG = [
+    'Er waren die avond drie mensen in het gebouw: {lijst}. Ze zeggen alle drie dat ze niets weten.',
+    'Drie mensen hebben de avond in het gebouw doorgebracht: {lijst}. Niemand van hen wil iets gezien hebben.',
+    'Vanaf {tBegin} waren er drie mensen binnen: {lijst}. Ze wachten nu ieder in een andere kamer.',
+    'Behalve {lijst} was er die avond niemand binnen. Dat zeggen ze tenminste zelf.'
+  ];
 
-  // Confronteren met het sleutelbewijs.
-  function vraagSleutel(soort, ruimte, moment, getuige) {
-    if (soort === 'pasjeslog') return 'Uw pas is om ' + uur(moment) + ' gebruikt bij ' + ruimte.de + '. Hoe verklaart u dat?';
-    if (soort === 'camera') return 'Een camera filmde u om ' + uur(moment) + ' ' + ruimte.in + '. Hoe verklaart u dat?';
-    return hoofdletter(getuige) + ' zag u om ' + uur(moment) + ' ' + ruimte.in + '. Hoe verklaart u dat?';
-  }
+  var OPDRACHT = {
+    diefstal: ['Zoek uit wie {buitDe} heeft meegenomen, waarom, en met welk bewijs je dat hard maakt.', 'Wie nam {buitDe} mee, waarom, en hoe bewijs je het?'],
+    moord: ['Zoek uit wie {s} heeft gedood, waarom, en met welk bewijs je dat hard maakt.', 'Wie is de dader, wat was het motief, en welk bewijs laat geen twijfel?'],
+    fraude: ['Zoek uit wie het geld heeft overgemaakt, waarom, en met welk bewijs je dat hard maakt.', 'Wie zat achter die computer, waarom, en hoe bewijs je het?'],
+    chantage: ['Zoek uit wie de envelop heeft neergelegd, waarom, en met welk bewijs je dat hard maakt.', 'Wie chanteert {s}, waarom, en hoe bewijs je het?'],
+    vermissing: ['Zoek uit wie er achter de verdwijning van {s} zit, waarom, en met welk bewijs je dat hard maakt.', 'Wie weet waar {s} is, waarom, en hoe bewijs je het?']
+  };
 
-  function uitvlucht(kies, stijl, soort) {
-    var perSoort = {
-      pasjeslog: {
-        nerveus: 'Mijn pas? Die… die ligt vaak op mijn bureau. Iedereen kan hem hebben gepakt.',
-        kortaf: 'Iemand heeft mijn pas gebruikt. Zoek die maar.',
-        berekenend: 'Een pas zegt wie hem bezit, niet wie hem gebruikt. Die van mij hangt overdag aan een haakje.',
-        opschepper: 'Denkt u nou echt dat ik zo dom zou zijn om mijn eigen pas te gebruiken?',
-        charmant: 'Dan heeft iemand mijn pas geleend, vrees ik. Ik ben daar nogal slordig mee.',
-        precies: 'Dat kan niet kloppen. Misschien loopt het systeem achter.',
-        prater: 'Mijn pas? O, die raak ik zo vaak kwijt. Vorige week lag hij nog in de kantine, en de week daarvoor in de wasbak.',
-        gewoon: 'Iemand moet mijn pas hebben gepakt.'
-      },
-      camera: {
-        nerveus: 'Dat… dat kan ik niet zijn. Die beelden zijn toch heel vaag?',
-        kortaf: 'Dat ben ik niet.',
-        berekenend: 'Op zulke beelden lijkt iedereen op iedereen. Ik zou daar niet te veel op bouwen.',
-        opschepper: 'Iedereen wil op mij lijken, kennelijk. Maar dat ben ik niet.',
-        charmant: 'Een vleiende gelijkenis, maar dat ben ik echt niet.',
-        precies: 'De tijd op die camera’s klopt nooit. Ik was op dat moment ergens anders.',
-        prater: 'Op die camera? Die dingen zijn zo slecht, je ziet er nauwelijks iets op. Vorig jaar dachten ze ook al dat ik iemand anders was.',
-        gewoon: 'Dat moet iemand anders zijn.'
-      },
-      getuige: {
-        nerveus: 'Dan vergist die zich! Het was donker, echt.',
-        kortaf: 'Die vergist zich.',
-        berekenend: 'Mensen zien wat ze verwachten te zien. Zeker in het donker.',
-        opschepper: 'Iedereen kent mij hier. Dan denk je al snel dat je mij ziet.',
-        charmant: 'Wat aardig dat ze aan mij denken. Maar ze hebben zich vergist.',
-        precies: 'Dat moet een vergissing zijn. Ik was op dat tijdstip niet daar.',
-        prater: 'O, die ziet altijd van alles. Vorige maand zag die nog een tijger in de tuin.',
-        gewoon: 'Dan heeft die zich vergist.'
-      }
-    };
-    var lijst = perSoort[soort] || perSoort.getuige;
-    return lijst[stijl] || lijst.gewoon;
-  }
+  var ACHTERGROND = [
+    'Werkt al {jaren} jaar als {rol} bij {zaak}. Kent het gebouw als {zijn} broekzak.',
+    'Kwam {jaren} jaar geleden als {rol} binnen en is nooit meer weggegaan.',
+    'Is pas een halfjaar {rol} hier; daarvoor werkte {hij} in een hotel in de stad.',
+    'Groeide op in {stad} en werkt al {jaren} jaar als {rol}. Een bekend gezicht in de buurt.',
+    'Werd {jaren} jaar geleden aangenomen als {rol}. Staat bekend om {zijn} lange dagen.',
+    'Begon als invaller en is inmiddels {jaren} jaar vaste {rol}.',
+    'Is {rol} en woont om de hoek. Komt al {jaren} jaar elke dag te voet naar het werk.',
+    'Studeerde in het buitenland en werkt sinds {jaren} jaar als {rol} bij {zaak}.',
+    'Werkt als {rol} en doet ’s avonds een opleiding. Is hier sinds {jaren} jaar.'
+  ];
 
-  function vraagMotief(onderwerp) {
-    return 'Hoe zit het met ' + onderwerp + '?';
-  }
+  var RELATIE_SLACHTOFFER = {
+    eigenaar: ['{S} is {zijn} werkgever.', 'Werkt al jaren voor {s}.', 'Kreeg deze baan van {s}.', 'Valt rechtstreeks onder {s}.', 'Spreekt {s} elke ochtend bij de koffie.'],
+    gast: ['Ontving {s} vanavond in het gebouw.', 'Regelde de afspraak met {s}.', 'Liet {s} vanavond binnen.', 'Had {s} al eens eerder ontmoet, zakelijk.', 'Zou {s} vanavond rondleiden.'],
+    collega: ['Werkt al jaren met {s} samen.', 'Deelt de koffiepauze vaak met {s}.', 'Is een collega van {s}.', 'Werkte vorige maand nog samen met {s} aan een klus.', 'Kent {s} van de werkvloer.']
+  };
 
-  function motiefDader(kies, stijl) {
-    var varianten = {
-      nerveus: ['Dat… dat is privé. Dat heeft hier niets mee te maken.'],
-      kortaf: ['Dat gaat u niets aan.'],
-      berekenend: ['Dat klopt. Maar een zorg is nog geen bekentenis.'],
-      opschepper: ['Dat los ik zelf wel op. Ik heb uw medelijden niet nodig.'],
-      charmant: ['Ach, wie heeft er nou geen zorgen? Daarom steel ik nog niet.'],
-      precies: ['Dat klopt. Maar daar had ik al een regeling voor getroffen.'],
-      prater: ['Ja, dat is een lang verhaal. Het begon allemaal vorig jaar, en sindsdien loopt het een beetje uit de hand. Maar stelen? Nee.'],
-      gewoon: ['Dat is waar. Maar ik heb niets gestolen.']
-    };
-    return kies(varianten[stijl] || varianten.gewoon);
-  }
+  var RELATIE_ANDER = [
+    'Werkt al jaren met {x} samen.',
+    'Deelt vaak de pauze met {x}.',
+    'Had vorige maand een woordenwisseling met {x} over het rooster.',
+    'Woont in dezelfde straat als {x}.',
+    'Leerde {x} kennen op {zijn} eerste werkdag.',
+    'Rijdt soms mee met {x} naar huis.',
+    'Vindt {x} een betweter, zeggen collega’s.',
+    'Speelt op vrijdag kaart met {x}.',
+    'Werkt met {x} in dezelfde ploeg.'
+  ];
 
-  function vraagReden(buit) {
-    return 'Had u een reden om ' + buit.de + ' mee te nemen?';
-  }
+  /* ---------- Sporen ---------- */
 
-  function reden(kies, stijl, toegeven) {
-    var staart = {
-      nerveus: ' Maar ik zou nooit… nooit iets stelen.',
-      kortaf: ' Verder gaat het u niets aan.',
-      berekenend: ' Maar dat geldt voor de helft van de mensen hier.',
-      opschepper: ' Maar ik heb dit soort dingen niet nodig.',
-      charmant: ' Maar daar steel je toch niet voor?',
-      precies: ' Maar ik heb niets meegenomen.',
-      prater: ' Maar dat is echt een ander verhaal, en daar wil ik u niet mee vervelen.',
-      gewoon: ' Maar ik heb niets gestolen.'
-    };
-    return toegeven + (staart[stijl] || staart.gewoon);
-  }
+  var KLEDING = [
+    'een rode sjaal', 'een gele regenjas', 'een groene pet', 'een lichtblauwe trui', 'een zwart leren jack',
+    'een geruite blouse', 'een oranje hesje', 'een witte hoed', 'een paarse das', 'een bruine bodywarmer', 'een zilveren horloge'
+  ];
 
-  // De dader ontkent een reden te hebben.
-  function geenReden(kies, stijl) {
-    var varianten = {
-      nerveus: ['Nee! Waarom zou ik? Ik heb echt nergens geld voor nodig.'],
-      kortaf: ['Nee.'],
-      berekenend: ['Niet meer dan iedereen hier. Geld kan iedereen gebruiken.'],
-      opschepper: ['Ik? Ik verdien genoeg. Dit soort dingen heb ik niet nodig.'],
-      charmant: ['Een reden? Ik heb alles wat ik nodig heb, dank u.'],
-      precies: ['Nee. Mijn zaken zijn op orde.'],
-      prater: ['Nee, helemaal niet. Ik heb het prima naar mijn zin hier, al is het werk soms zwaar en de koffie slecht.'],
-      gewoon: ['Nee, waarom zou ik?']
-    };
-    return kies(varianten[stijl] || varianten.gewoon);
-  }
+  var BIJNAMEN = ['Kapitein', 'Professor', 'Ster', 'Vos', 'Uil', 'Bliksem', 'Dokter', 'Koning', 'Mus', 'Ridder'];
 
-  function vraagGezien() {
-    return 'Heeft u vanavond iets vreemds gezien of gehoord?';
-  }
+  var REDENEN = [
+    'iets controleren voor de afsluitronde',
+    'een map terugleggen',
+    'een lamp uitdoen die nog brandde',
+    'mijn telefoon ophalen die ik daar had laten liggen',
+    'een la dichtdoen die openstond',
+    'iets afgeven voor morgen'
+  ];
 
-  function nietsGezien(kies, stijl) {
-    var varianten = {
-      nerveus: ['Nee… of ja, misschien een deur? Ik weet het niet meer.'],
-      kortaf: ['Nee.'],
-      berekenend: ['Niets wat ik zeker weet. En ik ga niet gokken.'],
-      opschepper: ['Als er iets vreemds was gebeurd, had ik het gemerkt.'],
-      charmant: ['Niets bijzonders, helaas. Ik had graag geholpen.'],
-      precies: ['Nee. Het was een avond als alle andere.'],
-      prater: ['Vreemd? Nou, de verwarming maakte weer van die geluiden, en ergens sloeg een deur. Maar dat gebeurt hier zo vaak.'],
-      gewoon: ['Nee, niets bijzonders.']
-    };
-    return kies(varianten[stijl] || varianten.gewoon);
-  }
+  /*
+   * Systemen die een spoor (pasnummer, telefooncode, kledingstuk) vastleggen,
+   * en een register dat sporen aan mensen koppelt. Pas samen zeggen ze iets.
+   * {k}: het spoor zoals de speler het leest ("4471", "een rode sjaal").
+   */
+  var SYSTEMEN = {
+    pas: {
+      spoorSoort: 'pasjeslog',
+      registerSoort: 'document',
+      spoor: [
+        'Het pasjessysteem registreert om {tijd} pas {k} bij de deur van {ruimteDe}.',
+        'Om {tijd} opent pas {k} de deur van {ruimteDe}.',
+        'Logregel van het toegangssysteem: om {tijd} gaat de deur van {ruimteDe} open met pas {k}.',
+        'Volgens het pasjeslog gebruikt iemand om {tijd} pas {k} bij {ruimteDe}.'
+      ],
+      register: ['De uitgiftelijst van de toegangspassen: {lijst}.', 'Uit de administratie van de passen: {lijst}.'],
+      item: 'pas {k} is van {naam}',
+      vraag: 'Volgens de uitgiftelijst is pas {k} van u. Hebt u die vanavond aan iemand uitgeleend?',
+      wijzer: [
+        'Iedereen hier heeft een pas met een nummer. Er is vast een lijst van wie welke pas heeft.',
+        'Alle deuren gaan open met een pas. Op kantoor ligt een lijst van wie welk nummer heeft.',
+        'Het systeem houdt bij welke pas waar naar binnen gaat. Vraag de uitgiftelijst maar op.'
+      ]
+    },
+    wifi: {
+      spoorSoort: 'telefoon',
+      registerSoort: 'document',
+      spoor: [
+        'Het wifipunt {ruimte} ziet om {tijd} een telefoon met code {k}.',
+        'Om {tijd} meldt een telefoon met code {k} zich aan op het wifi {ruimte}.',
+        'Uit de wifilog: om {tijd} is toestel {k} verbonden met het netwerk {ruimte}.',
+        'Om {tijd} pikt het wifipunt {ruimte} toestel {k} op.'
+      ],
+      register: ['De lijst met telefoons die vanavond op het wifi zaten: {lijst}.', 'Het netwerkbeheer weet welke telefoon van wie is: {lijst}.'],
+      item: 'toestel {k} is van {naam}',
+      vraag: 'Volgens de wifilijst is toestel {k} uw telefoon. Hebt u die vanavond aan iemand uitgeleend?',
+      wijzer: [
+        'Iedereen zit hier op het wifi. Het netwerk weet welke telefoon waar is, en er is een lijst van wie welke telefoon heeft.',
+        'Onze telefoons melden zich overal aan op het wifi. Vraag de lijst maar op van wie welk toestel heeft.',
+        'Het wifi onthoudt elke telefoon. Er moet een lijst zijn van wie welke code heeft.'
+      ]
+    },
+    kleding: {
+      spoorSoort: 'camera',
+      registerSoort: 'getuige',
+      spoor: [
+        'De camera {ruimte} filmt om {tijd} iemand in {k}. Het gezicht is niet te zien.',
+        'Op de camerabeelden van {tijd} loopt iemand in {k} {ruimte}, met de rug naar de camera.',
+        'Camerabeeld van {tijd}: iemand in {k}, {ruimte}. Het beeld is te korrelig voor een gezicht.',
+        'Om {tijd} komt iemand in {k} in beeld {ruimte}. Wie het is, valt niet te zien.'
+      ],
+      spoorGetuige: [
+        '{Getuige} zag om {tijd} iemand in {k} {ruimte}, maar zag geen gezicht.',
+        'Volgens {getuige} liep er om {tijd} iemand in {k} {ruimte}. Het was te donker voor een gezicht.',
+        '{Getuige} weet zeker dat er om {tijd} iemand in {k} {ruimte} was. Meer zag die niet.',
+        '{Getuige} zag om {tijd} alleen {k} voorbijkomen, {ruimte}.'
+      ],
+      register: ['{Getuige} weet nog wat iedereen vanavond droeg: {lijst}.', '{Getuige} let altijd op kleding en weet het nog precies: {lijst}.'],
+      item: '{naam} droeg {k}',
+      vraag: 'Volgens {getuige} droeg u vanavond {k}. Hebt u die aan iemand uitgeleend?',
+      wijzer: [
+        '{Getuige} let altijd op wat iedereen aanheeft. Vraag het maar.',
+        'Als u wilt weten wie wat droeg, moet u bij {getuige} zijn. Die ziet alles.',
+        '{Getuige} heeft vanavond iedereen gezien. Die weet nog wie wat aanhad.'
+      ]
+    }
+  };
 
-  /* ---------- Bewijs ---------- */
+  var UITGELEEND = [
+    'Nee. Die heb ik de hele avond zelf gehad.',
+    'Nee, natuurlijk niet.',
+    'Nee. Niemand heeft die van me geleend.',
+    'Uitgeleend? Nee. Waarom zou ik?'
+  ];
 
-  function bewijsMoment(soort, naam, ruimte, moment, getuige) {
-    if (soort === 'pasjeslog') return 'Het slot van ' + ruimte.de + ' registreert om ' + uur(moment) + ' de pas van ' + naam + '.';
-    if (soort === 'camera') return 'Een beveiligingscamera filmt ' + naam + ' om ' + uur(moment) + ' ' + ruimte.in + '.';
-    if (soort === 'telefoon') return 'Het belregister laat zien dat ' + naam + ' om ' + uur(moment) + ' belde met de vaste lijn ' + ruimte.in + '.';
-    return hoofdletter(getuige) + ' zag ' + naam + ' om ' + uur(moment) + ' ' + ruimte.in + '.';
-  }
+  var BEVESTIG_VRAAG = [
+    '{Getuige} zegt dat u van {van} tot {tot} {ruimte} was. Klopt dat?',
+    'Volgens {getuige} was u van {van} tot {tot} {ruimte}. Klopt dat?'
+  ];
 
-  function bewijsPeriode(soort, naam, ruimte, van, tot, getuige) {
-    if (soort === 'telefoon') return 'Het belregister laat zien dat ' + naam + ' van ' + klok(van) + ' tot ' + uur(tot) + ' belde met de vaste lijn ' + ruimte.in + '.';
-    if (soort === 'camera') return 'Een beveiligingscamera laat zien dat ' + naam + ' van ' + klok(van) + ' tot ' + uur(tot) + ' ' + ruimte.in + ' was.';
-    return hoofdletter(getuige) + ' zegt dat ' + naam + ' van ' + klok(van) + ' tot ' + uur(tot) + ' ' + ruimte.in + ' was.';
-  }
+  var BEVESTIG = [
+    'Ja, dat klopt.',
+    'Ja. Dat zei ik toch?',
+    'Klopt. We hebben nog even gepraat.',
+    'Ja, precies zo.'
+  ];
+
+  /* ---------- Het tijdvenster van de misdaad ---------- */
+
+  // W1: voor {t0} was er nog niets aan de hand.
+  var VOOR = {
+    diefstal: { soort: 'getuige', tekst: ['{Getuige} liep om {t0} langs {pDe}: {buitDe} lag er toen nog.', 'Om {t0} zag {getuige} {buitDe} nog liggen {pIn}.'] },
+    moord: { soort: 'telefoon', tekst: ['Om {t0} belde {s} nog met een vriend. Volgens de telefoon was {hijS} toen {pIn}.', 'De telefoon van {s} laat zien dat {hijS} om {t0} nog een bericht verstuurde, {pIn}.'] },
+    fraude: { soort: 'financieel', tekst: ['Om {t0} keek {s} nog naar de rekening van {zaak}. Toen klopte alles.', 'Het bankoverzicht van {t0} laat nog geen vreemde overboeking zien.'] },
+    chantage: { soort: 'getuige', tekst: ['{Getuige} kwam om {t0} {pIn}. Er lag toen nog geen envelop.', 'Om {t0} ruimde {getuige} {pDe} op. Een envelop lag er toen niet.'] },
+    vermissing: { soort: 'telefoon', tekst: ['Om {t0} stuurde {s} nog een bericht, {pIn}: ‘Ben zo terug.’', 'De telefoon van {s} laat zien dat {hijS} om {t0} nog een bericht stuurde, {pIn}.'] }
+  };
+
+  // W2: na {b} was het gebeurd.
+  var NA = {
+    diefstal: { soort: 'getuige', tekst: ['Om {b} zag {getuige} dat de deur van {pDe} openstond.', '{Getuige} liep om {b} weer langs {pDe}. De deur stond toen op een kier.'] },
+    alWeg: { soort: 'camera', tekst: ['Een foto die {getuige} om {b} {pIn} maakte, laat een lege plek zien: {buitDe} was toen al weg.', 'Op een foto van {b}, gemaakt door {getuige}, is {pDe} al leeg: {buitDe} ontbreekt.'] },
+    moord: { soort: 'document', tekst: ['De patholoog schat dat {s} is overleden tussen {a} en {b}.', 'Volgens de lijkschouwer is {s} gestorven tussen {a} en {b}.'] },
+    fraude: { soort: 'financieel', tekst: ['Volgens de bank is de overboeking ingevoerd tussen {a} en {b}.', 'De bank kan alleen zeggen dat de overboeking tussen {a} en {b} is gedaan.'] },
+    chantage: { soort: 'getuige', tekst: ['{Getuige} kwam om {b} weer {pIn}. Toen lag de envelop er wel.', 'Om {b} zag {getuige} de envelop al liggen {pIn}.'] },
+    vermissing: { soort: 'telefoon', tekst: ['De telefoon van {s} is om {b} voor het laatst actief geweest, {pIn}.', 'Om {b} viel de telefoon van {s} stil, {pIn}.'] }
+  };
+
+  var DAAD = {
+    diefstal: 'neemt {buitDe} mee',
+    moord: 'doodt {s}',
+    fraude: 'maakt het geld over',
+    chantage: 'legt de envelop neer',
+    vermissing: 'zorgt dat {s} verdwijnt'
+  };
+
+  /* ---------- Slachtoffer ---------- */
+
+  var SLACHTOFFER = {
+    eigenaar: ['{S} is {rol}. {HijS} leidt {zaak} al {jaren} jaar.', '{S} is {rol} en houdt {zaak} al {jaren} jaar draaiende.'],
+    gast: ['{S}, {rol}, was vanavond te gast bij {zaak}.', '{S} is {rol} en kwam vanavond langs bij {zaak}.'],
+    collega: ['{S} werkt al {jaren} jaar als {rol} bij {zaak}.', '{S} is {rol} bij {zaak}, al {jaren} jaar.']
+  };
+
+  var SLACHTOFFER_EXTRA = [
+    'Staat bekend als streng maar eerlijk.',
+    'Wordt door iedereen gerespecteerd, al is niet iedereen even gesteld op die strenge blik.',
+    'Iedereen kent die lach, maar weinigen weten wat erachter zit.',
+    'Heeft de laatste maanden opvallend veel veranderd.',
+    'Houdt van orde en van cijfers die kloppen.',
+    'Kan charmant zijn, en ook heel hard.'
+  ];
+
+  /* ---------- Tweede keten: kennen en bezitten ---------- */
+
+  var KENT_SPOOR = [
+    'Op de telefoon van {s} staan tientallen gesprekken met een contact dat ‘{bijnaam}’ heet, ook ’s avonds laat.',
+    'In de telefoon van {s} staat een contact onder de naam ‘{bijnaam}’, met berichten tot diep in de nacht.'
+  ];
+
+  var KENT_KOPPEL = [
+    '{Getuige}: ‘{Bijnaam}? Zo noemt iedereen hier {naam}.’',
+    'Volgens {getuige} is ‘{bijnaam}’ de bijnaam van {naam}.'
+  ];
+
+  var BEZIT_SPOOR = [
+    'Achter de koffieautomaat ligt een sleutelbos met label {nr}. Er zit een sleutel van {pDe} aan.',
+    'In een jaszak in de gang zit een sleutelbos met label {nr}, met daaraan een sleutel van {pDe}.'
+  ];
+
+  var BEZIT_KOPPEL = [
+    'Het sleutelboek van {zaak}: sleutelbos {nr} is uitgegeven aan {naam}.',
+    'Volgens de sleutellijst van {zaak} hoort sleutelbos {nr} bij {naam}.'
+  ];
+
+  var ZAKEN_VRAAG = ['Hoe gaan de zaken eigenlijk?', 'Hoe staat {zaak} ervoor?'];
+  var ZAKEN_ANTWOORD = ['Prima. Echt, het gaat goed.', 'Goed. Beter dan ooit, eigenlijk.', 'We redden ons wel. Zoals altijd.'];
 
   return {
     hoofdletter: hoofdletter,
@@ -315,29 +656,43 @@
     uur: uur,
     hij: hij,
     zijn: zijn,
+    hem: hem,
     vul: vul,
-    titel: titel,
-    inleiding: inleiding,
-    heleAvond: heleAvond,
-    metPauze: metPauze,
-    zagIemand: zagIemand,
-    vraagBevestigen: vraagBevestigen,
-    niemand: niemand,
-    getuigeNoemen: getuigeNoemen,
-    vraagWaarRond: vraagWaarRond,
-    antwoordPauze: antwoordPauze,
-    vraagPlaatsDelict: vraagPlaatsDelict,
+    opsomming: opsomming,
+    trek: trek,
+    zin: zin,
+    stem: stem,
     ontkennen: ontkennen,
-    vraagSleutel: vraagSleutel,
+    spoorNee: spoorNee,
     uitvlucht: uitvlucht,
-    vraagMotief: vraagMotief,
-    motiefDader: motiefDader,
-    vraagReden: vraagReden,
-    reden: reden,
-    geenReden: geenReden,
-    vraagGezien: vraagGezien,
-    nietsGezien: nietsGezien,
-    bewijsMoment: bewijsMoment,
-    bewijsPeriode: bewijsPeriode
+    ZINNEN: ZINNEN,
+    STEM: STEM,
+    TITELS: TITELS,
+    GEBEURD: GEBEURD,
+    AANKOMST: AANKOMST,
+    AANWEZIG: AANWEZIG,
+    OPDRACHT: OPDRACHT,
+    ACHTERGROND: ACHTERGROND,
+    RELATIE_SLACHTOFFER: RELATIE_SLACHTOFFER,
+    RELATIE_ANDER: RELATIE_ANDER,
+    KLEDING: KLEDING,
+    BIJNAMEN: BIJNAMEN,
+    REDENEN: REDENEN,
+    SYSTEMEN: SYSTEMEN,
+    UITGELEEND: UITGELEEND,
+    BEVESTIG_VRAAG: BEVESTIG_VRAAG,
+    BEVESTIG: BEVESTIG,
+    VOOR: VOOR,
+    NA: NA,
+    DAAD: DAAD,
+    SLACHTOFFER: SLACHTOFFER,
+    SLACHTOFFER_EXTRA: SLACHTOFFER_EXTRA,
+    KENT_SPOOR: KENT_SPOOR,
+    KENT_KOPPEL: KENT_KOPPEL,
+    BEZIT_SPOOR: BEZIT_SPOOR,
+    BEZIT_KOPPEL: BEZIT_KOPPEL,
+    ZAKEN_VRAAG: ZAKEN_VRAAG,
+    ZAKEN_ANTWOORD: ZAKEN_ANTWOORD,
+    BEWERINGSOORTEN: ['plek', 'wanneer', 'met', 'zag', 'kentJa', 'kentNee', 'bezitJa', 'bezitNee']
   };
 });

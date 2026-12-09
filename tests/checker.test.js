@@ -57,7 +57,13 @@ const VERWACHT = {
   'fout-tekst': ['tekst-af'],
   'fout-bewijs-onbereikbaar': ['bewijs-bereikbaar'],
   'fout-vrijdoor-verwijzing': ['formaat'],
-  'fout-geen-startbewijs': ['bewijs-bereikbaar']
+  'fout-geen-startbewijs': ['bewijs-bereikbaar'],
+  'fout-leugen-in-een-stap': ['redeneerketen'],
+  'fout-vorm-verraadt-dader': ['geen-verraad'],
+  'fout-motief-in-briefing': ['geen-verraad'],
+  'fout-liegende-getuige-niet-weerlegd': ['leugens-ontmaskerbaar'],
+  'fout-zinsoort-verraadt-dader': ['geen-verraad'],
+  'fout-nodig-onbekende-bewering': ['formaat']
 };
 
 test('er is voor elke nep-zaak een verwachting, en andersom', () => {
@@ -123,7 +129,10 @@ test('tijden na middernacht horen bij dezelfde zaakdag', () => {
     const [u, m] = t.split(':').map(Number);
     return String((u + 4) % 24).padStart(2, '0') + ':' + String(m).padStart(2, '0');
   };
-  const verschuif = (f) => { if (f) { f.van = schuif(f.van); f.tot = schuif(f.tot); } };
+  const verschuif = (f) => {
+    if (Array.isArray(f)) return f.forEach(verschuif);
+    if (f && f.van) { f.van = schuif(f.van); f.tot = schuif(f.tot); }
+  };
   zaak.waarheid.forEach(verschuif);
   zaak.bewijs.forEach((b) => verschuif(b.feit));
   zaak.verklaringen.forEach((v) => v.beweringen.forEach((b) => verschuif(b.feit)));
@@ -136,11 +145,29 @@ test('tijden na middernacht horen bij dezelfde zaakdag', () => {
 test('vrijDoor: bewijs komt vrij door onderzoek of door een doorvraag', () => {
   const zaak = laadNep('goed');
   const begin = checker.vrijBewijs(zaak, [], []);
-  assert.ok(!begin.includes('b3') && !begin.includes('b4'), 'verdiend bewijs ligt al klaar');
-  assert.ok(checker.vrijBewijs(zaak, ['b2'], []).includes('b3'), 'onderzoek maakt geen bewijs vrij');
-  assert.ok(checker.vrijBewijs(zaak, [], ['v1:0']).includes('b4'), 'een doorvraag maakt geen bewijs vrij');
+  assert.ok(!begin.includes('b2') && !begin.includes('b4') && !begin.includes('b5'), 'verdiend bewijs ligt al klaar');
+  assert.ok(checker.vrijBewijs(zaak, ['b3'], []).includes('b4'), 'onderzoek maakt geen bewijs vrij');
+  assert.ok(checker.vrijBewijs(zaak, [], ['v2:0']).includes('b2'), 'een doorvraag maakt geen bewijs vrij');
   const alles = checker.bereikbaar(zaak);
   assert.equal(alles.geopend.length, zaak.bewijs.length);
+  assert.ok(alles.ontmaskerd.includes('v1-2'), 'de leugen is niet te ontmaskeren');
+});
+
+test('redeneerketen: een spoor zegt pas iets samen met zijn koppeling', () => {
+  const zaak = laadNep('goed');
+  const leugen = zaak.verklaringen[0].beweringen[1];
+  assert.equal(checker.tegenstrijdig(zaak, leugen, 'b1', ['b1']), false, 'alleen het spoor telt al');
+  assert.equal(checker.tegenstrijdig(zaak, leugen, 'b1', ['b1', 'b2']), true, 'spoor plus register telt niet');
+  assert.equal(checker.tegenstrijdig(zaak, leugen, 'b2', ['b1', 'b2']), true, 'het register hoort bij de keten');
+  assert.equal(checker.tegenstrijdig(zaak, leugen, 'b3', ['b1', 'b2', 'b3']), false, 'los bewijs telt als tegenstrijdigheid');
+  assert.equal(checker.kleinsteWeerlegging(zaak, leugen.feit, 4), 2);
+});
+
+test('doorvragen gaan open na bewijs of na een ontmaskering', () => {
+  const zaak = laadNep('goed');
+  const na = zaak.verklaringen[0].doorvragen[1];
+  assert.equal(checker.doorvraagOpen(na, ['b1', 'b2'], []), false);
+  assert.equal(checker.doorvraagOpen(na, ['b1', 'b2'], ['v1-2']), true);
 });
 
 test('meldingen bevatten geen inhoud van de zaak', () => {

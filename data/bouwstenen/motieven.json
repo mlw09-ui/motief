@@ -1,44 +1,130 @@
 [
-  {
-    "motief": "gokschulden",
-    "onderwerp": "die aanmaning van het gokhuis",
-    "bewijs": { "soort": "financieel", "tekst": "In de jaszak van {naam} zit een aanmaning van een gokhuis: een schuld van {schuld}, te betalen binnen twee weken." },
-    "toegeven": "Ik gok wel eens, ja. En niet altijd met geluk."
-  },
-  {
-    "motief": "achterstallige huur",
-    "onderwerp": "die brief van de verhuurder",
-    "bewijs": { "soort": "document", "tekst": "In het kluisje van {naam} ligt een brief van de verhuurder: {schuld} achterstallige huur en een laatste waarschuwing." },
-    "toegeven": "Mijn huur is de laatste tijd lastig, dat geef ik toe."
-  },
-  {
-    "motief": "geld voor de behandeling van een zieke ouder",
-    "onderwerp": "die rekening van het ziekenhuis",
-    "bewijs": { "soort": "financieel", "tekst": "In de tas van {naam} zit een onbetaalde rekening van een ziekenhuis, voor de behandeling van een ouder: {schuld}." },
-    "toegeven": "Mijn moeder is ziek, en de behandeling is duur. Dat weet iedereen hier."
-  },
-  {
-    "motief": "wrok over een aangekondigd ontslag",
-    "onderwerp": "die ontslagbrief",
-    "bewijs": { "soort": "document", "tekst": "Op het bureau van de eigenaar ligt een kopie van een brief aan {naam}: het contract wordt na deze maand niet verlengd." },
-    "toegeven": "Ik ben niet blij met hoe de eigenaar met personeel omgaat. Wie wel?"
-  },
-  {
-    "motief": "geld om een eigen zaak te beginnen",
-    "onderwerp": "die offerte voor een bedrijfsruimte",
-    "bewijs": { "soort": "document", "tekst": "In de tas van {naam} zit een offerte voor de huur van een eigen bedrijfsruimte, met een aanbetaling van {schuld}." },
-    "toegeven": "Ik droom al jaren van iets voor mezelf. Maar dromen is geen misdaad."
-  },
-  {
-    "motief": "schulden van een broer",
-    "onderwerp": "dat bericht van uw broer",
-    "bewijs": { "soort": "telefoon", "tekst": "Op de telefoon van {naam} staat een bericht van een broer: hij heeft dringend {schuld} nodig, anders komen ze hem halen." },
-    "toegeven": "Mijn broer zit altijd in de problemen. Ik help hem wel eens, ja."
-  },
-  {
-    "motief": "afpersing door een oude bekende",
-    "onderwerp": "dat anonieme briefje",
-    "bewijs": { "soort": "document", "tekst": "In de jaszak van {naam} zit een anoniem briefje: betaal {schuld}, of iedereen hoort wat er vroeger is gebeurd." },
-    "toegeven": "Er zijn dingen uit mijn verleden waar ik niet trots op ben. Dat is alles."
-  }
+ {
+  "motief": "gokschulden",
+  "onderwerp": "die schuld bij het gokhuis",
+  "misdaden": ["diefstal", "fraude", "chantage"],
+  "bewijs": { "soort": "financieel", "tekst": "In de jaszak van {naam} zit een aanmaning van een gokhuis: een schuld van {bedrag}, te betalen binnen twee weken." },
+  "toegeven": "Ik gok wel eens, ja. En niet altijd met geluk. Maar daar los ik zelf wel iets op."
+ },
+ {
+  "motief": "achterstallige huur",
+  "onderwerp": "die brief van uw verhuurder",
+  "misdaden": ["diefstal", "fraude"],
+  "bewijs": { "soort": "document", "tekst": "In het kluisje van {naam} ligt een brief van de verhuurder: {bedrag} achterstallige huur en een laatste waarschuwing voor ontruiming." },
+  "toegeven": "Mijn huur is de laatste tijd lastig, dat geef ik toe. Maar ik heb een regeling getroffen."
+ },
+ {
+  "motief": "de ziekenhuisrekening van een familielid",
+  "onderwerp": "die rekening van het ziekenhuis",
+  "misdaden": ["diefstal", "fraude", "chantage"],
+  "bewijs": { "soort": "document", "tekst": "In de tas van {naam} zit een rekening van een privékliniek: {bedrag}, met in de kantlijn in pen: ‘Hoe dan?’" },
+  "toegeven": "Mijn familie heeft dure zorg nodig, ja. Daar lig ik ’s nachts wakker van."
+ },
+ {
+  "motief": "een eigen zaak die failliet gaat",
+  "onderwerp": "uw eigen bedrijfje",
+  "misdaden": ["diefstal", "fraude", "chantage"],
+  "bewijs": { "soort": "financieel", "tekst": "Uit de bankpapieren van {naam} blijkt dat {zijn} eigen bedrijfje {bedrag} schuld heeft en volgende maand wordt opgeheven." },
+  "toegeven": "Mijn eigen zaakje loopt niet zoals ik hoopte. Dat is geen geheim."
+ },
+ {
+  "motief": "een schuld bij een woekeraar",
+  "onderwerp": "die berichten over geld",
+  "misdaden": ["diefstal", "fraude", "chantage"],
+  "bewijs": { "soort": "telefoon", "tekst": "Op de telefoon van {naam} staan dreigende berichten van een onbekend nummer: ‘{bedrag}. Vrijdag. Anders komen we langs.’" },
+  "toegeven": "Ik heb geld geleend bij de verkeerde mensen. Dat was dom, maar het is mijn probleem."
+ },
+ {
+  "motief": "wraak voor een aangekondigd ontslag",
+  "onderwerp": "uw contract",
+  "misdaden": ["moord", "chantage", "vermissing", "diefstal"],
+  "bewijs": { "soort": "document", "tekst": "In de la van {naam} ligt een brief, getekend door {slachtoffer}: {zijn} contract wordt per de eerste van de maand niet verlengd." },
+  "toegeven": "Ze willen van me af, ja. Dat doet pijn na al die jaren."
+ },
+ {
+  "motief": "jaloezie",
+  "onderwerp": "die berichten aan {slachtoffer}",
+  "misdaden": ["moord", "vermissing", "chantage"],
+  "bewijs": { "soort": "telefoon", "tekst": "Op de telefoon van {naam} staan tientallen onbeantwoorde berichten aan {slachtoffer}, de laatste van gisteren: ‘Waarom zij wel en ik niet?’" },
+  "toegeven": "Ik was jaloers, ja. Daar ben ik niet trots op. Maar jaloers zijn is geen misdaad."
+ },
+ {
+  "motief": "een erfenis",
+  "onderwerp": "het testament",
+  "misdaden": ["moord", "vermissing"],
+  "bewijs": { "soort": "document", "tekst": "Een kopie van het testament van {slachtoffer} noemt {naam} als een van de erfgenamen, voor een bedrag van {bedrag}." },
+  "toegeven": "Ik weet dat ik in het testament sta. Iedereen hier weet dat."
+ },
+ {
+  "motief": "angst dat een oud geheim uitkomt",
+  "onderwerp": "dat bericht van {slachtoffer}",
+  "misdaden": ["moord", "vermissing", "chantage"],
+  "bewijs": { "soort": "telefoon", "tekst": "Op de telefoon van {naam} staat een bericht van {slachtoffer} van gisteren: ‘Ik vertel het morgen aan iedereen. Je hebt lang genoeg gezwegen.’" },
+  "toegeven": "Er is iets uit mijn verleden waar ik niet trots op ben. Dat wil ik graag zo houden."
+ },
+ {
+  "motief": "wrok om een gestolen idee",
+  "onderwerp": "die oude schets",
+  "misdaden": ["moord", "chantage", "diefstal", "fraude"],
+  "bewijs": { "soort": "document", "tekst": "In de map van {naam} zit een oude schets met {zijn} handtekening, en een knipsel waarin {slachtoffer} hetzelfde ontwerp als eigen werk presenteert." },
+  "toegeven": "Een idee van mij is ooit onder een andere naam verkocht. Dat zit me nog steeds dwars."
+ },
+ {
+  "motief": "verzekeringsgeld",
+  "onderwerp": "die verzekeringspolis",
+  "misdaden": ["diefstal"],
+  "zelf": true,
+  "bewijs": { "soort": "document", "tekst": "In het bureau van {naam} ligt een polis die vorige maand is aangepast: {buit} is sindsdien verzekerd voor het dubbele van de taxatiewaarde." },
+  "toegeven": "Natuurlijk is alles goed verzekerd. Dat hoort bij het vak."
+ },
+ {
+  "motief": "een zaak die op omvallen staat",
+  "onderwerp": "de cijfers van {zaak}",
+  "misdaden": ["diefstal"],
+  "zelf": true,
+  "bewijs": { "soort": "financieel", "tekst": "Uit de jaarcijfers in het bureau van {naam} blijkt dat {zaak} {bedrag} schuld heeft en dat de bank dreigt het krediet op te zeggen." },
+  "toegeven": "Het zijn zware jaren voor de zaak. Dat geldt voor iedereen in deze branche."
+ },
+ {
+  "motief": "een dure levensstijl",
+  "onderwerp": "uw creditcard",
+  "misdaden": ["diefstal", "fraude"],
+  "bewijs": { "soort": "financieel", "tekst": "Het creditcardoverzicht van {naam} staat {bedrag} in het rood, vol met rekeningen van dure restaurants en designwinkels." },
+  "toegeven": "Ik leef misschien wat boven mijn stand. Maar dat is mijn zaak."
+ },
+ {
+  "motief": "de studieschuld van een kind",
+  "onderwerp": "die brief van de universiteit",
+  "misdaden": ["diefstal", "fraude"],
+  "bewijs": { "soort": "document", "tekst": "In de tas van {naam} zit een brief van een buitenlandse universiteit: het collegegeld van {bedrag} moet voor het eind van de maand betaald zijn." },
+  "toegeven": "Mijn kind studeert in het buitenland. Dat kost meer dan ik dacht."
+ },
+ {
+  "motief": "een afgewezen promotie",
+  "onderwerp": "die promotie",
+  "misdaden": ["fraude", "chantage", "moord"],
+  "bewijs": { "soort": "document", "tekst": "In de prullenbak van {naam} ligt een verscheurde brief van {slachtoffer}: de promotie waar {naam} jaren op hoopte, gaat naar iemand van buiten." },
+  "toegeven": "Ik had die promotie verdiend. Dat zeg ik iedereen recht in het gezicht."
+ },
+ {
+  "motief": "zelf gechanteerd worden",
+  "onderwerp": "al dat contante geld",
+  "misdaden": ["moord", "vermissing"],
+  "bewijs": { "soort": "financieel", "tekst": "Uit de bankafschriften van {naam} blijkt dat {hij} al maanden elke week contant geld opneemt, telkens op de dag dat {slachtoffer} vrij heeft." },
+  "toegeven": "Ik neem wel eens contant geld op, ja. Dat is toch niet verboden?"
+ },
+ {
+  "motief": "een lening die werd opgeëist",
+  "onderwerp": "die lening",
+  "misdaden": ["moord", "fraude", "chantage", "vermissing"],
+  "bewijs": { "soort": "document", "tekst": "In het bureau van {slachtoffer} ligt een schuldbekentenis van {naam}: {bedrag}, terug te betalen ‘zodra ik erom vraag’. Op de achterkant staat de datum van vorige week." },
+  "toegeven": "Ik heb ooit geld geleend, ja. Dat zou ik heus terugbetalen."
+ },
+ {
+  "motief": "de verkoop van de zaak tegenhouden",
+  "onderwerp": "de verkoop van {zaak}",
+  "misdaden": ["moord", "vermissing", "fraude"],
+  "bewijs": { "soort": "document", "tekst": "In de mail van {naam} zit een conceptbrief aan de notaris: {hij} wil ‘met alle middelen’ voorkomen dat {zaak} wordt verkocht." },
+  "toegeven": "Ik ben tegen de verkoop. Dat weet iedereen hier."
+ }
 ]

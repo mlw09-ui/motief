@@ -68,10 +68,10 @@ Een beschuldiging bestaat uit drie delen: wie, welk motief en welk bewijs. Je kr
 
 Zo werkt de speler (gebouwd in fase 2):
 
-- **Briefing**: titel, inleiding, misdaad, locatie, level en de verdachten als polaroids.
-- **Verhoren**: per verdachte de verklaring (losse beweringen) en daaronder de doorvragen. Een doorvraag met `nodig` toont een slotje tot je dat bewijs hebt onderzocht; welk bewijs dat is, wordt niet verraden.
+- **Briefing**: titel, een korte scène (plek, slachtoffer, wat er gebeurde), misdaad, locatie, level, een kaart van het slachtoffer en per verdachte een dossierkaart met polaroid, achtergrond en relaties. Het motief staat er nooit in.
+- **Verhoren**: per verdachte de verklaring (losse beweringen) en daaronder de doorvragen. Een doorvraag met `nodig` toont een slotje tot je dat bewijs hebt onderzocht, of tot je die bewering als tegenstrijdig hebt ontmaskerd; wat er nodig is, wordt niet verraden.
 - **Bewijs**: bewijs dat vrij ligt, zit eerst in een envelop; met *Onderzoek* krijg je het in je dossier. Ander bewijs moet je **verdienen**: het komt pas vrij via een doorvraag of door een ander bewijsstuk te onderzoeken (`vrijDoor` in het zaak-formaat). De speler meldt *Nieuw bewijs gevonden* en telt hoeveel stukken nog niet gevonden zijn.
-- **Confronteren**: houd een onderzocht bewijsstuk tegen een bewering. Is de tegenstrijdigheid echt, dan krijgt de bewering de stempel TEGENSTRIJDIG en reageert de verdachte (met de doorvraag die bij dat bewijs hoort, of een reactie die past bij zijn persoonlijkheid).
+- **Confronteren**: houd een onderzocht bewijsstuk tegen een bewering. Een leugen is nooit met één stuk te ontmaskeren: het bewijsstuk telt als het, samen met ander bewijs dat je al hebt onderzocht, de bewering weerlegt (bijvoorbeeld een pasnummer plus de lijst van wie welke pas heeft). Is de tegenstrijdigheid echt, dan krijgt de bewering de stempel TEGENSTRIJDIG en reageert de verdachte (met de doorvraag die bij dat bewijs hoort, of een reactie die past bij zijn persoonlijkheid).
 - **Geloofwaardigheid**: je begint elke zaak met 3, getoond als drie kleine stempeltjes. Een confrontatie zonder echte tegenstrijdigheid kost er één. Bij 0 kun je niet meer confronteren, geen vragen meer stellen en geen bewijs meer onderzoeken: je kunt alleen nog beschuldigen.
 - **Notitieboek**: zinnen markeren en eigen notities, per zaak bewaard.
 - **Beschuldigen**: kies wie (twee bij Hoofdinspecteur), het motief uit de motieven van alle verdachten, en een of meer onderzochte bewijsstukken. Daarna volgt de **onthulling** met de stempel OPGELOST of NIET OPGELOST, je score per onderdeel, de oplossing, de leugens en wat er echt gebeurde.
@@ -155,10 +155,38 @@ De kern: een verklaring is geen lap tekst, maar een rij losse **beweringen**. El
 - `bewijs[].vrijDoor` (optioneel) zegt hoe je een bewijsstuk verdient. Zonder dit veld ligt het vanaf het begin klaar. Anders is het een lijst met bronnen, waarvan er één genoeg is: een bewijs-id (`"b2"`: komt vrij als je dat bewijsstuk onderzoekt) of een doorvraag als `"v1:0"` (verdachte `v1`, doorvraag 0, tellend vanaf 0; komt vrij als je die vraag stelt). Voorbeeld: `"vrijDoor": ["b2", "v3:1"]`. De checker test dat al het bewijs zo bereikbaar is.
 - `seed` is het nummer van een gegenereerde zaak; voor verhaalzaken blijft het `null`.
 - Persoonlijkheid zijn scores van 0 tot 100, geen labels.
+- `slachtoffer` (optioneel, verplicht bij gegenereerde zaken): `naam`, `geslacht`, `rol`, `beschrijving` en, als het slachtoffer zelf verdachte is, `verdachte` met dat id. In feiten heet het slachtoffer `"s"`.
+- Een verdachte heeft optioneel een `achtergrond` (tekst) en `relaties` (`[{ "met": "v2" of "s", "tekst": "..." }]`). Samen met het slachtoffer vormen ze de briefing; het motief hoort daar nooit in.
+- Een **feit** is één van vier soorten (`soort` weglaten betekent `plek`):
+  - `plek`: `{ wie, waar, van, tot, met? }`. Met `met: ["v2"]` zegt het feit dat v2 er ook was.
+  - `kent`: `{ "soort": "kent", wie, "kent": "s", "ja": true }`: had persoonlijk contact.
+  - `bezit`: `{ "soort": "bezit", wie, "voorwerp": "sleutel-depot", "ja": false }`: had iets bij zich.
+  - `koppeling`: `{ "soort": "koppeling", "kenmerk": "pas-4471", "wie": "v2" }`: een spoor hoort bij een persoon.
+- In plaats van `wie` kan een feit een `kenmerk` hebben (een spoor zoals een pasnummer, telefooncode of kledingstuk). Dat zegt pas iets over een persoon samen met een koppeling. Zo bouw je redeneerketens: geen enkel bewijsstuk wijst op zichzelf de dader aan.
+- `bewijs[].feit` mag ook een lijst feiten zijn (een register). `bewijs[].klopt: false` mag alleen bij een getuige die liegt; die getuige moet met ander bewijs te weerleggen zijn.
+- In `waarheid` staan naast gebeurtenissen ook feiten met `soort` (`kent`, `bezit`, `koppeling`) en een `wat`.
+- `bewering.onderwerp` (optioneel): waar de bewering over gaat, `waar`, `wanneer`, `met`, `kent`, `bezit` of `zag`.
+- `weerlegdDoor` zijn de stukken die de leugen **samen** weerleggen (een keten).
+- `doorvraag.nodig` is `null`, een bewijs-id (opent na onderzoeken) of een bewerings-id (opent zodra die leugen is ontmaskerd).
 
 ## De generator
 
 De generator bouwt eerst de waarheid en laat daarna pas iedereen praten. Zo klopt de zaak altijd van binnenuit.
+
+**Versie 2 (fase 3b)** maakt Agent-zaken van ongeveer 10 tot 15 minuten:
+
+- **Misdaden**: diefstal, fraude, chantage, moord en vermissing. Elke plek zegt welke misdaden er passen en waar ze gebeuren (`plaatsDelict` per misdaad).
+- **Iedereen heeft een avond**: zes stukken in de waarheid, waarvan ieder er vijf vertelt, plus wat hij zag en of hij het slachtoffer kent of een sleutel heeft. Dader en onschuldigen vertellen dus verhalen van dezelfde vorm en lengte, met beweging door de tijd.
+- **Leugens**: de dader liegt over **waar** hij was, **wanneer** hij ergens wegging, of **met wie** hij was, en soms ook over **of hij het slachtoffer kende** of **wat hij bij zich had**. Leugens komen uit dezelfde zinnen als ware beweringen.
+- **Redeneerketens**: elke leugen is pas te ontmaskeren met twee bewijsstukken samen: een spoor (pasnummer, telefooncode of kledingstuk op de plaats delict) en het register dat zegt van wie dat spoor is. Het register moet je verdienen door de juiste vraag te stellen.
+- **Een onschuldige die verdacht oogt**: in elke zaak was ook een onschuldige rond de misdaad op de plaats delict, met een eigen motief. Het tijdvenster (wanneer was alles nog in orde, wanneer was het gebeurd) laat zien dat het niet kan.
+- **Motieven**: iedereen heeft een motief, maar je vindt het pas via doorvragen en bewijs, niet in de briefing.
+- **Persoonlijkheid** kleurt hoe iemand praat: een nerveus iemand hakkelt, een prater dwaalt af, een opschepper maakt zichzelf groot, een kortaf iemand wil opschieten.
+- **Wendingen** (niet in elke zaak): een getuige liegt om de dader te beschermen; het slachtoffer zat er zelf achter (verzekering, een zaak die omvalt); of de buit was al weg toen de verdachte onschuldige langskwam.
+- **Variatie**: minstens 8 zinssjablonen per soort bewering en minstens 15 motieven; een test over 500 seeds keurt af als een sjabloon of motief te vaak voorkomt.
+- Lukt een opzet niet (de tijden passen niet, of de vorm van het verhaal van de dader valt op), dan trekt de generator met dezelfde seed opnieuw. Dezelfde seed geeft dus nog steeds dezelfde zaak.
+
+De stappen:
 
 1. Kies een plek ergens ter wereld en daarna een misdaad die daar realistisch is. Elke plek in de bouwstenen weet welke gebouwen, beroepen, namen, bedragen en misdaden er passen: een grachtenpand hoort in Amsterdam, niet in Kaapstad. De schaal hangt af van de mensen en de plek: een boer in een dorp mist geen 500 miljoen, een juwelier in Dubai kan wel voor miljoenen bestolen worden.
 2. Maak de verdachten: naam, rol, Big Five- en dark triad-scores, een motief en soms een geheim.
@@ -175,7 +203,7 @@ Elke zaak krijgt een **seed**: een nummer waarmee je precies dezelfde zaak opnie
 - Een gegenereerde zaak heeft `"soort": "gegenereerd"`, de seed als getal en het id `dienst-<seed>`.
 - Dezelfde seed geeft met dezelfde bouwstenen altijd precies dezelfde zaak. Veranderen de bouwstenen, dan kan een oud nummer een andere zaak worden.
 - Keurt de checker een seed af, dan probeert *Dienst draaien* het volgende nummer.
-- De bouwstenen staan in `data/bouwstenen/`: `plekken.json` (per locatie: land, gebouw, ruimtes, beroepen, namen, buit, bedragen, mogelijke bewijssoorten en misdaden) en `motieven.json` (motieven met het bewijs dat ze verraadt).
+- De bouwstenen staan in `data/bouwstenen/`: `plekken.json` (per locatie: land, gebouw, sfeer, ruimtes, beroepen, eigenaar, gasten, namen, buit, bedragen, getuigen, misdaden met hun plaats delict, en welke sporen er zijn: pasjes, wifi of kleding op camera) en `motieven.json` (minstens 15 motieven, met de misdaden waar ze bij passen, het bewijs dat ze verraadt en een halve bekentenis).
 
 ### Persoonlijkheid stuurt gedrag
 
@@ -196,11 +224,13 @@ De nerveuze onschuldige en de kalme leugenaar zijn bewuste vallen: lichaamstaal 
 De checker test elke zaak automatisch, zodat jij nooit hoeft te spieken. Hij draait op alle verhaalzaken na elke wijziging, en op elke gegenereerde zaak voordat je hem te zien krijgt.
 
 - **Uniek oplosbaar**: met het bewijs en de verklaringen is precies één dader (of één duo) aan te wijzen.
-- **Elke leugen van de dader is te ontmaskeren**: hij botst met minstens één bewijsstuk of de bewering van iemand anders.
+- **Elke leugen van de dader is te ontmaskeren**: hij botst met bewijs of de bewering van iemand anders, en wat er in `weerlegdDoor` staat, weerlegt hem ook echt.
+- **Redeneerketen**: geen leugen is met één bewijsstuk te ontmaskeren. Minimaal aantal stukken: Agent 2, Rechercheur 3, Inspecteur 3, Hoofdinspecteur 4.
+- **Geen verraad**: je herkent de dader niet aan de vorm van zijn verhaal: aantal beweringen, gemiddelde lengte, hoeveel hij door de tijd beweegt, de langste periode op één plek, de soorten beweringen en zinnen (`onderwerp`), en het aantal (afgesloten) doorvragen vallen binnen wat de onschuldigen hebben. Het motief van niemand staat in de briefing.
 - **Geen onschuldige wordt de dader**: geen bewijs wijst ten onrechte naar iemand anders.
 - **De waarheid klopt**: niemand is op hetzelfde moment op twee plekken.
-- **Realistisch**: gebouwen, beroepen, namen, bedragen en de misdaad passen bij de plek en de mensen.
-- **Het level klopt**: het aantal denkstappen past bij Agent, Rechercheur, Inspecteur of Hoofdinspecteur.
+- **Realistisch**: gebouwen, beroepen, namen, bedragen en de misdaad passen bij de plek en de mensen. Een gegenereerde zaak heeft een slachtoffer, een inleiding van minstens drie alinea's, en elke verdachte een achtergrond en relaties met het slachtoffer en de anderen.
+- **Het level klopt**: het aantal denkstappen past bij Agent, Rechercheur, Inspecteur of Hoofdinspecteur. Gegenereerde zaken hebben per verdachte minstens zoveel beweringen en doorvragen, en minstens zoveel bewijs, als hun level vraagt (Agent 6/5/10, Rechercheur 7/6/13, Inspecteur 7/6/15, Hoofdinspecteur 8/7/17), en er zit altijd een onschuldige in die verdacht oogt.
 - **De tekst is af**: geen lege plekken zoals `{naam}` en geen kapotte zinnen.
 - **Al het bewijs is bereikbaar**: via `vrijDoor` en `nodig` kun je vanaf het begin elk bewijsstuk en elke doorvraag bereiken, zonder kringetjes.
 
@@ -262,6 +292,8 @@ Bouw de zaken eerst en de training daarna: een spelbare zaak houdt je gemotiveer
    - Klaar als: je speelt zaak 1 zonder te spieken en de checker keurt hem goed.
 3. ✅ **Generator v1**: alleen Agent-level, 3 verdachten, één soort leugen, met seeds.
    - Klaar als: 20 gegenereerde zaken op rij komen door de checker en voelen speelbaar.
+3b. ✅ **Generator v2** (na feedback op fase 3): langere zaken met verhaal, redeneerketens, verhalen van gelijke vorm, vijf misdaden, meer soorten leugens, wendingen en een variatietest.
+   - Klaar als: honderden seeds komen door de checker (met de nieuwe regels `redeneerketen` en `geen-verraad`) en de variatietest slaagt.
 4. **Tijdlijn, rangen en dossierkast**: punten, rangen, statistieken.
    - Klaar als: je rang blijft bewaard na herladen en na export/import.
 5. **Academie: Het Brein**: het biases-verhaal, met bronnen.

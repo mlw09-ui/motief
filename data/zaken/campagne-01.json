@@ -114,6 +114,20 @@
     },
     {
       "van": "19:00",
+      "tot": "20:30",
+      "wie": "v3",
+      "waar": "zolderwerkplaats",
+      "wat": "schuurt een plafondpaneel"
+    },
+    {
+      "van": "20:30",
+      "tot": "20:50",
+      "wie": "v3",
+      "waar": "keuken",
+      "wat": "haalt water en spoelt zijn kwasten uit"
+    },
+    {
+      "van": "20:50",
       "tot": "22:20",
       "wie": "v3",
       "waar": "zolderwerkplaats",
@@ -133,15 +147,33 @@
       "wie": "v3",
       "waar": "zolderwerkplaats",
       "wat": "verstopt de parel in een blik met lijm"
+    },
+    {
+      "soort": "koppeling",
+      "kenmerk": "pas-0112",
+      "wie": "v1",
+      "wat": "pas 0112 is van de conservator"
+    },
+    {
+      "soort": "koppeling",
+      "kenmerk": "pas-0254",
+      "wie": "v2",
+      "wat": "pas 0254 is van de nachtwaker"
+    },
+    {
+      "soort": "koppeling",
+      "kenmerk": "pas-0417",
+      "wie": "v3",
+      "wat": "pas 0417 is van de restaurateur"
     }
   ],
   "bewijs": [
     {
       "id": "b1",
       "soort": "pasjeslog",
-      "tekst": "Het slot van de Parelkamer registreert om 22.31 uur de pas van P. Haverkamp.",
+      "tekst": "Het slot van de Parelkamer registreert om 22.31 uur pas nummer 0417.",
       "feit": {
-        "wie": "v3",
+        "kenmerk": "pas-0417",
         "waar": "parelkamer",
         "van": "22:31",
         "tot": "22:31"
@@ -153,9 +185,9 @@
     {
       "id": "b2",
       "soort": "pasjeslog",
-      "tekst": "Hetzelfde slot registreert om 21.42 uur de pas van A. Salim.",
+      "tekst": "Hetzelfde slot registreert om 21.42 uur pas nummer 0112.",
       "feit": {
-        "wie": "v1",
+        "kenmerk": "pas-0112",
         "waar": "parelkamer",
         "van": "21:42",
         "tot": "21:42"
@@ -214,6 +246,32 @@
       "soort": "sporen",
       "tekst": "Op het slot van de vitrine zitten resten van een grijze, snel uithardende kit, het soort waarmee je een afdruk van een sleutel maakt.",
       "feit": null
+    },
+    {
+      "id": "b8",
+      "soort": "document",
+      "tekst": "Het pasjesregister van het museum: pas 0112 hoort bij de conservator, pas 0254 bij de nachtwaker en pas 0417 bij de restaurateur.",
+      "feit": [
+        {
+          "soort": "koppeling",
+          "kenmerk": "pas-0112",
+          "wie": "v1"
+        },
+        {
+          "soort": "koppeling",
+          "kenmerk": "pas-0254",
+          "wie": "v2"
+        },
+        {
+          "soort": "koppeling",
+          "kenmerk": "pas-0417",
+          "wie": "v3"
+        }
+      ],
+      "vrijDoor": [
+        "b1",
+        "b2"
+      ]
     }
   ],
   "verklaringen": [
@@ -269,12 +327,17 @@
         {
           "vraag": "Uw pas is om 21.42 uur bij de Parelkamer gebruikt. Klopt dat?",
           "antwoord": "Ja, dat was mijn ronde. Ik ga elke avond langs de vitrines voordat ik afsluit.",
-          "nodig": "b2"
+          "nodig": "b8"
         },
         {
           "vraag": "Met wie belde u tussen kwart over tien en kwart voor elf?",
           "antwoord": "Met mijn zus in Dar es Salaam. We hadden ruzie over de verkoop van het huis van onze ouders. Het duurde langer dan ik wilde.",
           "nodig": "b4"
+        },
+        {
+          "vraag": "Wie heeft er een sleutel van de vitrine?",
+          "antwoord": "Alleen ik, en die ligt ’s nachts in de kluis. Maar wie een afdruk heeft, laat er in de souk zo een namaken.",
+          "nodig": "b7"
         }
       ]
     },
@@ -336,6 +399,11 @@
           "vraag": "De camera laat zien dat u om half elf aan uw bureau zat. Wat deed u toen?",
           "antwoord": "Een andere zender zoeken. Om half elf begint het nieuws uit Nairobi en daar luister ik altijd naar.",
           "nodig": "b3"
+        },
+        {
+          "vraag": "De visverkoper zegt dat u bij hem stond te roken. Hoe lang?",
+          "antwoord": "Een sigaret of twee. Twintig minuten, langer niet. Daarna zat ik weer achter mijn scherm.",
+          "nodig": "b5"
         }
       ]
     },
@@ -344,17 +412,44 @@
       "beweringen": [
         {
           "id": "v3-1",
-          "tekst": "Ik heb de hele avond op de zolder aan het plafondpaneel gewerkt. Ik ben niet één keer beneden geweest.",
+          "tekst": "Tot half negen heb ik op de zolder het plafondpaneel staan schuren.",
           "feit": {
             "wie": "v3",
             "waar": "zolderwerkplaats",
             "van": "19:00",
+            "tot": "20:30"
+          },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        },
+        {
+          "id": "v3-2",
+          "tekst": "Toen ben ik naar de keuken beneden gegaan om water te halen en mijn kwasten uit te spoelen.",
+          "feit": {
+            "wie": "v3",
+            "waar": "keuken",
+            "van": "20:30",
+            "tot": "20:50"
+          },
+          "klopt": true,
+          "liegtOver": null,
+          "weerlegdDoor": []
+        },
+        {
+          "id": "v3-3",
+          "tekst": "Vanaf tien voor negen zat ik weer boven aan het paneel, tot jullie kwamen. Ik ben niet meer beneden geweest.",
+          "feit": {
+            "wie": "v3",
+            "waar": "zolderwerkplaats",
+            "van": "20:50",
             "tot": "23:30"
           },
           "klopt": false,
           "liegtOver": "daad",
           "weerlegdDoor": [
-            "b1"
+            "b1",
+            "b8"
           ]
         }
       ],
@@ -367,7 +462,7 @@
         {
           "vraag": "Uw pas is om 22.31 uur gebruikt bij de Parelkamer. Hoe verklaart u dat?",
           "antwoord": "Die pas hangt overdag aan een spijker bij de trap. Iedereen kan hem hebben gepakt.",
-          "nodig": "b1"
+          "nodig": "v3-3"
         },
         {
           "vraag": "Wat is dit briefje met een bedrag in Keniaanse shilling?",
@@ -389,6 +484,7 @@
     "motief": "een gokschuld bij een handelaar in Mombasa",
     "sleutelbewijs": [
       "b1",
+      "b8",
       "b6"
     ]
   }

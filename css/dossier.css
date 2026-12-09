@@ -1129,3 +1129,67 @@
 .dienst-kop {
   margin: 0 0 1rem;
 }
+
+/* ---------- Briefing: slachtoffer en dossierkaarten (fase 3b) ---------- */
+
+.slachtoffer {
+  margin-top: var(--ruimte);
+  border-left: 4px solid var(--accent);
+}
+
+.slachtoffer .papier__titel {
+  margin-bottom: .1rem;
+}
+
+.verdachten-overzicht {
+  margin-top: var(--ruimte);
+}
+
+.dossierkaarten {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--ruimte);
+}
+
+.dossierkaart {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .9rem;
+}
+
+.dossierkaart .polaroidknop {
+  align-self: center;
+}
+
+.persoonsdossier {
+  width: 100%;
+  font-size: .92rem;
+  color: var(--inkt);
+}
+
+.persoonsdossier > p {
+  margin: 0 0 .6rem;
+}
+
+.relaties {
+  margin: 0;
+  border-top: 1px dashed var(--lijn-papier);
+  padding-top: .5rem;
+}
+
+.relaties > div {
+  padding: .25rem 0;
+}
+
+.relaties dt {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.relaties dd {
+  margin: 0;
+}

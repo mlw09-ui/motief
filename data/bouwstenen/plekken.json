@@ -130,9 +130,16 @@
    ]
   },
   "getuigen": [
-   "de nachtwaker van de souk",
-   "een kruidenverkoper van de overkant",
-   "de chauffeur van de eigenaar"
+   {
+    "rol": "nachtwaker van de souk",
+    "geslacht": "m"
+   },
+   {
+    "rol": "kruidenverkoper van de overkant"
+   },
+   {
+    "rol": "chauffeur van de eigenaar"
+   }
   ],
   "namen": {
    "m": [
@@ -329,9 +336,16 @@
    ]
   },
   "getuigen": [
-   "de buurman van de bovenverdieping",
-   "een fietskoerier",
-   "de schipper van een rondvaartboot"
+   {
+    "rol": "buurman van de bovenverdieping",
+    "geslacht": "m"
+   },
+   {
+    "rol": "fietskoerier"
+   },
+   {
+    "rol": "schipper van een rondvaartboot"
+   }
   ],
   "namen": {
    "m": [
@@ -525,9 +539,17 @@
    ]
   },
   "getuigen": [
-   "een seizoenarbeider",
-   "de buurman van de boerderij ernaast",
-   "de nachtwaker met zijn hond"
+   {
+    "rol": "seizoenarbeider"
+   },
+   {
+    "rol": "buurman van de boerderij ernaast",
+    "geslacht": "m"
+   },
+   {
+    "rol": "nachtwaker met de hond",
+    "geslacht": "m"
+   }
   ],
   "namen": {
    "m": [
@@ -717,9 +739,17 @@
    ]
   },
   "getuigen": [
-   "een theeplukster op weg naar huis",
-   "de nachtwaker van de fabriek",
-   "de jongen die de post rondbrengt"
+   {
+    "rol": "theeplukster",
+    "geslacht": "v"
+   },
+   {
+    "rol": "nachtwaker van de fabriek"
+   },
+   {
+    "rol": "postbode",
+    "geslacht": "m"
+   }
   ],
   "namen": {
    "m": [
@@ -902,10 +932,21 @@
    ]
   },
   "getuigen": [
-   "de buurvrouw die water haalde",
-   "een jongen met de geiten",
-   "de dominee op zijn fiets",
-   "de vrouw van de molenaar"
+   {
+    "rol": "buurvrouw",
+    "geslacht": "v"
+   },
+   {
+    "rol": "geitenhoeder",
+    "geslacht": "m"
+   },
+   {
+    "rol": "dominee"
+   },
+   {
+    "rol": "molenaarsvrouw",
+    "geslacht": "v"
+   }
   ],
   "namen": {
    "m": [
@@ -1096,9 +1137,16 @@
    ]
   },
   "getuigen": [
-   "een gast die laat terugkwam",
-   "de taxichauffeur bij de poort",
-   "de buurvrouw die haar hond uitliet"
+   {
+    "rol": "hotelgast"
+   },
+   {
+    "rol": "taxichauffeur"
+   },
+   {
+    "rol": "buurvrouw met de hond",
+    "geslacht": "v"
+   }
   ],
   "namen": {
    "m": [

@@ -1193,3 +1193,197 @@
 .relaties dd {
   margin: 0;
 }
+
+/* Tijdlijn: personen × tijdvakken */
+
+.tijdlijn__rol {
+  overflow-x: auto;
+  margin-top: 1rem;
+  border: 1px solid var(--lijn-papier);
+  border-radius: var(--hoek);
+}
+
+.tijdlijn__rol:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tijdlijn__raster {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: .82rem;
+}
+
+.tijdlijn__raster th,
+.tijdlijn__raster td {
+  border: 1px solid var(--lijn-papier);
+  padding: .3rem .35rem;
+  vertical-align: top;
+}
+
+.tijdlijn__hoek,
+.tijdlijn__wie {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--papier-donker);
+  text-align: left;
+  font-family: var(--letter-ui);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tijdlijn__tijd {
+  font-family: var(--letter-getypt);
+  font-weight: 400;
+  color: var(--gedempt);
+  white-space: nowrap;
+  min-width: 6.5rem;
+}
+
+.tijdlijn__vak {
+  min-width: 6.5rem;
+}
+
+.tijdlijn__lijst {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .25rem;
+}
+
+.tijdlijn__item {
+  display: inline-flex;
+  flex-direction: column;
+  padding: .15rem .35rem;
+  border-radius: 2px;
+  font-family: var(--letter-getypt);
+  line-height: 1.25;
+}
+
+.tijdlijn__item--verklaring {
+  border-left: 3px solid var(--gedempt);
+  background: var(--papier);
+}
+
+.tijdlijn__item--bewijs {
+  border-left: 3px solid var(--metaal);
+  background: var(--papier-donker);
+}
+
+.tijdlijn__item--ontmaskerd {
+  text-decoration: line-through;
+  text-decoration-color: var(--accent);
+}
+
+.tijdlijn__bron {
+  font-family: var(--letter-ui);
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--gedempt);
+}
+
+.tijdlijn__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: .75rem;
+  font-size: .82rem;
+}
+
+/* Dossierkast: rangladder en archief */
+
+.rangladder {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .35rem;
+}
+
+.rangladder__rang {
+  display: flex;
+  flex-direction: column;
+  padding: .4rem .45rem;
+  border: 1px solid var(--lijn-papier);
+  border-radius: var(--hoek);
+  color: var(--gedempt);
+  font-family: var(--letter-ui);
+  font-size: .78rem;
+}
+
+.rangladder__rang--gehaald {
+  color: var(--inkt);
+}
+
+.rangladder__rang--nu {
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  font-weight: 700;
+}
+
+.rangladder__punten {
+  font-size: .72rem;
+}
+
+.kast__archief {
+  grid-column: 1 / -1;
+}
+
+.archief {
+  list-style: none;
+  margin: .5rem 0 0;
+  padding: 0;
+}
+
+.archief__zaak {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .6rem 0;
+  border-bottom: 1px dashed var(--lijn-papier);
+}
+
+.archief__link {
+  display: flex;
+  flex-direction: column;
+  color: var(--inkt);
+  text-decoration: none;
+}
+
+.archief__link:hover .archief__titel,
+.archief__link:focus-visible .archief__titel {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.archief__titel {
+  font-family: var(--letter-kop);
+  font-size: 1.05rem;
+}
+
+.archief__meta {
+  font-size: .8rem;
+  color: var(--gedempt);
+}
+
+.archief__zaak .stempel--klein {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.bevordering {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 1rem;
+}
+
+.stempel--bevorderd {
+  display: inline-block;
+  margin: 0;
+}

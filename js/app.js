@@ -63,16 +63,9 @@
   }
 
   function toonVoortgang(save) {
-    var t = opslag.telling(save);
-    vul('rang', opslag.rangNaam(save.rang));
-    vul('punten', String(save.punten));
-    vul('opgelost', String(t.opgelost));
-    vul('gefaald', String(t.gefaald));
     vul('aangemaakt', datumTekst(save.aangemaakt));
     vul('bijgewerkt', datumTekst(save.bijgewerkt));
-
-    var leeg = document.querySelector('.leeg-melding');
-    if (leeg) leeg.hidden = t.opgelost + t.gefaald > 0;
+    window.Motief.dossierkast.toon(save);
   }
 
   function toonDienstregel() {

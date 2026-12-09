@@ -172,7 +172,7 @@
       'Was er iemand bij u rond {tijd}?',
       'Kan iemand bevestigen waar u om {tijd} was?',
       'Wie heeft u rond {tijd} gezien?',
-      'Was u om {tijd} alleen?'
+      'Wie kan bevestigen waar u om {tijd} was?'
     ],
     antwoordAlleen: [
       'Nee, ik was alleen. Dat is niet verboden.',
@@ -187,15 +187,15 @@
       '{Wie} was er ook, de hele tijd.'
     ],
     antwoordGetuige: [
-      'Vraag het {getuige} maar. Die heeft me gezien.',
-      '{Getuige} kan het bevestigen. Die zat bij me.',
-      'Ja: {getuige}. We hebben de hele tijd gepraat.',
-      'Ga maar naar {getuige}. Die vertelt u hetzelfde.'
+      '{Getuige} heeft me gezien. Vraag het maar na.',
+      '{Getuige}. Die liep toen langs.',
+      'Ja: {getuige}. We hebben nog even gepraat.',
+      '{Getuige} kan dat bevestigen.'
     ],
     vraagRelatie: [
       'Hoe goed kende u {s}?',
       'Wat was uw band met {s}?',
-      'Kende u {s} ook persoonlijk?',
+      'Hoe goed kent u {s} eigenlijk?',
       'Hoe ging u om met {s}?'
     ],
     antwoordRelatieJa: [
@@ -214,26 +214,26 @@
       diefstal: ['Had u een reden om {buitDe} mee te nemen?', 'Kon u {buitDe} goed gebruiken?'],
       moord: ['Had u een reden om {s} iets aan te doen?', 'Was er iets tussen u en {s} dat u liever kwijt was?'],
       fraude: ['Had u geld nodig?', 'Had u een reden om aan de rekening van {zaak} te komen?'],
-      chantage: ['Had u een reden om {s} onder druk te zetten?', 'Wat had u te winnen bij die envelop?'],
+      chantage: ['Had u een reden om {s} onder druk te zetten?', 'Had u iets te winnen bij die envelop?'],
       vermissing: ['Had u een reden om {s} uit de weg te willen hebben?', 'Was er iets tussen u en {s} dat u liever kwijt was?']
     },
     vraagGezien: [
       'Is u vanavond iets opgevallen?',
       'Hebt u vanavond iets vreemds gezien?',
-      'Wat viel u vanavond op?',
+      'Viel u vanavond iets op?',
       'Zag u vanavond iets bijzonders?'
     ],
     antwoordNiets: [
       'Niets bijzonders. Een gewone avond, dacht ik.',
       'Nee. Ik lette ook niet echt op.',
       'Niet dat ik weet. Ik was met mijn eigen werk bezig.',
-      'Eigenlijk niet, nee.'
+      'Nee, eigenlijk niet.'
     ],
     antwoordZagBij: [
-      'Rond {tijd} zag ik {wie} {ruimte}. Ik dacht er toen niets van.',
+      'Ja. Rond {tijd} zag ik {wie} {ruimte}. Ik dacht er toen niets van.',
       'Ja, eigenlijk wel: om {tijd} liep {wie} {ruimte}.',
-      'Ik zag {wie} om {tijd} {ruimte}. Wat moest {hij} daar?',
-      '{Wie} was om {tijd} {ruimte}. Dat viel me op.'
+      'Ja. Ik zag {wie} om {tijd} {ruimte}. Wat moest {hij} daar?',
+      'Ja: {wie} was om {tijd} {ruimte}. Dat viel me op.'
     ],
     vraagSpoor: [
       'Om {tijd} was er iemand {ruimte}. Was u dat?',
@@ -250,7 +250,7 @@
     vraagOntmaskerd: [
       'Uw verhaal klopt niet met het bewijs. Waar was u echt rond {tijd}?',
       'Het bewijs zegt iets anders dan u. Waar was u tussen {van} en {tot}?',
-      'U hebt gelogen over {tijd}. Wat deed u echt?',
+      'U hebt gelogen over {tijd}. Waar was u echt?',
       'Dit spoor leidt naar u. Waar was u rond {tijd}?'
     ],
     vraagMotief: [
@@ -290,8 +290,8 @@
   var STEM = {
     nerveus: {
       kans: 0.6,
-      voor: ['Eh… ', 'Sorry, ik ben er nog helemaal van in de war. ', 'Ik… ik moet even nadenken. ', 'Wacht, laat me even… Ja. '],
-      na: [' Denk ik.', ' Dat weet ik bijna zeker.', ' Of was het iets later? Nee, zo was het.', ' Sorry, ik ben een beetje zenuwachtig.']
+      voor: ['Eh… ', 'Ik… ', 'Wacht, eh… ', 'Sorry. '],
+      na: [' Denk ik. Ja.', ' Of was het iets later? Nee. Nee, zo was het.', ' Of… nee, zo was het. Sorry.', ' Dat weet ik bijna zeker. Ja.']
     },
     kortaf: {
       kans: 0.6,
@@ -301,12 +301,12 @@
     berekenend: {
       kans: 0.55,
       voor: ['Laat ik het rustig op een rij zetten. ', 'Voor de volledigheid. ', 'Ik zeg het zoals het was. ', 'U gaat het toch na, dus. '],
-      na: [' Dat kunt u allemaal nagaan.', ' Meer heb ik er niet aan toe te voegen.', ' Dat is alles wat ik weet.', ' Vraag het me morgen weer, dan zeg ik precies hetzelfde.']
+      na: [' Dat kunt u allemaal nagaan.', ' Meer heb ik er niet aan toe te voegen.', ' Dat is alles wat ik weet.', ' Morgen zeg ik precies hetzelfde.']
     },
     opschepper: {
       kans: 0.6,
-      voor: ['Ik zal het u uitleggen, want zonder mij loopt hier weinig. ', 'Natuurlijk weet ik dat nog; ik onthoud alles. ', 'U treft het met mij. ', 'Luister goed, want ik vertel het maar één keer. '],
-      na: [' Zonder mij was het vanavond een chaos geweest.', ' Iedereen hier kijkt naar mij op, weet u.', ' Ik heb een geheugen als een kluis.', ' Schrijf maar op, ik vergis me nooit.']
+      voor: ['Ik zal het u uitleggen, want zonder mij loopt hier weinig. ', 'Natuurlijk weet ik dat nog. ', 'U treft het met mij. ', 'Luister goed, ik vertel het maar één keer. '],
+      na: [' Zonder mij was het vanavond een chaos geweest.', ' Iedereen hier komt toch eerst bij mij.', ' Ik vergeet zulke dingen nooit.', ' Schrijf maar op, ik vergis me niet.']
     },
     charmant: {
       kans: 0.6,
@@ -315,13 +315,13 @@
     },
     precies: {
       kans: 0.55,
-      voor: ['Ik heb op mijn horloge gekeken. ', 'Ik let altijd op de klok. ', 'Even nauwkeurig. ', 'Ik schrijf zulke dingen altijd op. '],
-      na: [' Op de minuut.', ' Dat staat ook in mijn agenda.', ' Daar kunt u van op aan.', ' Ik vergis me zelden in tijden.']
+      voor: ['Ik heb op mijn horloge gekeken. ', 'Even nauwkeurig. ', 'Ik heb het nagekeken. ', 'Volgens mijn agenda klopt dit. '],
+      na: [' Op de minuut.', ' Dat staat ook in mijn agenda.', ' Daar kunt u van op aan.', ' Op de minuut, niet ervoor en niet erna.']
     },
     prater: {
       kans: 0.6,
-      voor: ['O, waar zal ik beginnen. ', 'Nou, dat is een heel verhaal, maar goed. ', 'Weet u, ik praat graag, dus stop me maar als het te veel wordt. ', 'Wat een avond was het, zeg. '],
-      na: [' Maar goed, dat terzijde.', ' Ik heb er trouwens nog met iedereen een praatje gemaakt.', ' Wat een drukte was het vanavond, zeg.', ' Mijn moeder zegt altijd dat ik te veel praat, maar zo ben ik nu eenmaal.']
+      voor: ['O, waar zal ik beginnen. ', 'Nou, dat is een heel verhaal, maar goed. ', 'Wat een avond was het, zeg. ', 'Ik had net mijn zus aan de lijn, die belt altijd op het verkeerde moment, maar goed. '],
+      na: [' Maar goed, dat terzijde.', ' De koffieautomaat was trouwens weer eens kapot.', ' Ik had die middag nog linzensoep gegeten, naar het recept van mijn oma.', ' Wat een drukte was het vanavond, zeg.']
     },
     gewoon: {
       kans: 0.2,
@@ -331,25 +331,26 @@
   };
 
   // Kleurt een zin met de stem van een stijl (soms een voorzetsel, soms een nazetsel).
-  function stem(ctx, stijl, tekst, kansFactor) {
+  // Met alleenNa blijft het begin van de zin het echte antwoord op de vraag.
+  function stem(ctx, stijl, tekst, kansFactor, alleenNa) {
     var s = STEM[stijl] || STEM.gewoon;
     var kans = Math.min(0.95, s.kans * (kansFactor || 1));
     if (ctx.rng() >= kans) return tekst;
-    if (ctx.rng() < 0.5) return trek(ctx, 'stem-voor-' + stijl, s.voor) + tekst;
+    if (!alleenNa && ctx.rng() < 0.5) return trek(ctx, 'stem-voor-' + stijl, s.voor) + tekst;
     return tekst + trek(ctx, 'stem-na-' + stijl, s.na);
   }
 
   /* ---------- Antwoorden waarin de stem het sterkst klinkt ---------- */
 
   var ONTKENNEN = {
-    nerveus: ['Nee! Echt niet. Waarom zou ik… nee.', 'Ik? Nee, nee. Ik zou nooit… Echt niet.', 'Nee, ik… u denkt toch niet dat ik… Nee.'],
-    kortaf: ['Nee.', 'Nee. Volgende vraag.', 'Geen reden. Klaar.'],
-    berekenend: ['Niet meer dan wie dan ook hier. Dat zult u snel genoeg zien.', 'Nee. En als ik die had, zou ik het u niet zo makkelijk maken.', 'Een reden? Ik zie die niet. Maar u mag zoeken.'],
-    opschepper: ['Ik? Ik heb dit soort dingen niet nodig, ik sta boven dit soort gedoe.', 'Kom op. Iemand als ik heeft dat toch niet nodig?', 'Ik heb alles wat ik wil. Waarom zou ik?'],
-    charmant: ['Een reden? Ik heb alles wat ik nodig heb, maar fijn dat u het vraagt.', 'Nee hoor. Ik begrijp dat u het moet vragen, maar nee.', 'Ach, rechercheur. Nee, echt niet.'],
-    precies: ['Nee. Mijn zaken zijn op orde, tot op de cent.', 'Nee. Ik kan u mijn administratie laten zien als u wilt.', 'Geen enkele. Dat kan ik met papieren aantonen.'],
-    prater: ['Nee, helemaal niet. Ik heb het hier prima naar mijn zin, al is de koffie slecht en het rooster een ramp, maar dat is een ander verhaal.', 'Ik? Nee! Al zou ik best wat meer kunnen verdienen, wie niet, maar dat is toch geen reden om… nee.', 'Nee hoor. Ik ben hier gelukkig, echt waar. Nou ja, meestal.'],
-    gewoon: ['Nee, waarom zou ik?', 'Nee. Daar heb ik geen reden voor.', 'Niet dat ik weet.']
+    nerveus: ['Nee! Echt niet. Waarom zou ik… nee.', 'Nee, nee. Ik zou nooit… Echt niet.', 'Nee. U denkt toch niet dat ik… Nee.'],
+    kortaf: ['Nee.', 'Nee. Volgende vraag.', 'Nee. Klaar.'],
+    berekenend: ['Nee. Niet meer dan wie dan ook hier, zult u merken.', 'Nee. En als ik die had, zou ik het u niet zo makkelijk maken.', 'Nee. Maar u mag gerust zoeken.'],
+    opschepper: ['Nee. Iemand als ik heeft dat soort gedoe niet nodig.', 'Nee, kom op. Ik heb alles wat ik wil.', 'Nee. Daar sta ik ver boven.'],
+    charmant: ['Nee hoor. Ik begrijp dat u het moet vragen.', 'Nee, rechercheur. Echt niet.', 'Nee. Maar fijn dat u het zo netjes vraagt.'],
+    precies: ['Nee. Mijn zaken zijn op orde, tot op de cent.', 'Nee. Ik kan u mijn administratie laten zien.', 'Nee. Dat kan ik met papieren aantonen.'],
+    prater: ['Nee, helemaal niet. Al is de koffie hier slecht en het rooster een ramp, maar dat is een ander verhaal.', 'Nee! Al zou ik best wat meer kunnen verdienen, wie niet, mijn buurman heeft net een nieuwe auto gekocht, maar goed.', 'Nee hoor. Ik zit hier goed. Nou ja, op maandag wat minder.'],
+    gewoon: ['Nee, waarom zou ik?', 'Nee. Daar heb ik geen reden voor.', 'Nee, niet dat ik weet.']
   };
 
   var SPOOR_NEE = {
@@ -363,15 +364,16 @@
     gewoon: ['Nee, dat was ik niet.', 'Nee. Ik was ergens anders.', 'Ik niet.']
   };
 
+  // {pIn}: de plaats delict ("in de kluiskamer"), {PIn} met hoofdletter.
   var UITVLUCHT = {
-    nerveus: ['Oké… oké. Ik was daar. Maar heel even! Ik heb niets gedaan, ik zweer het. Ik durfde het niet te zeggen.', 'Ja… ik was er. Ik was bang dat u zou denken dat ik… Ik heb het niet gedaan.'],
-    kortaf: ['Ik was er. Even. Verder heb ik niets te zeggen zonder advocaat.', 'Goed. Ik was daar. En nu?'],
-    berekenend: ['Goed. Ik was daar, ja. Ik zag geen reden om u met details lastig te vallen. Dat bewijst nog niets.', 'Een vergissing in de tijden, meer niet. Ik was er even. Dat maakt me nog geen dader.'],
-    opschepper: ['Ja, ik was daar. Ik mag overal komen, dat hoort bij mijn positie. Dat wilde ik niet aan de grote klok hangen.', 'Ik was er even, nou en? Ik heb hier meer verstand van dan iedereen samen.'],
-    charmant: ['U hebt me te pakken. Ik was er even, ja. Maar dat had niets te betekenen, echt.', 'Goed, goed. Ik was daar. Ik wilde u niet op een dwaalspoor zetten, maar zo is het gegaan.'],
-    precies: ['Ik heb me in de tijd vergist. Ik was er, kort. Dat corrigeer ik bij dezen.', 'Correctie: ik was daar wel. Een paar minuten. Ik had het moeten noemen.'],
-    prater: ['Ach, ja, ik was er. Ik had het moeten zeggen, maar ik dacht: dan wordt het zo’n heel verhaal, en u kent me nu, ik maak van alles een heel verhaal.', 'Ja, ja, ik was daar. Ik weet niet waarom ik het niet zei. Zenuwen, denk ik. Of de koffie.'],
-    gewoon: ['Goed. Ik was daar. Maar ik heb niets gedaan.', 'Ja, ik was er. Ik durfde het niet te zeggen.']
+    nerveus: ['Oké… oké. Ik was {pIn}. Maar heel even! Ik heb niets gedaan, echt niet. Ik durfde het niet te zeggen.', 'Ik was… {pIn}. Ja. Een paar minuten, hooguit tien. Nee, vijf. Ik heb het niet gedaan.'],
+    kortaf: ['{PIn}. Even. Verder zeg ik niets zonder advocaat.', 'Goed. {PIn}. En nu?'],
+    berekenend: ['Goed. Ik was {pIn}, ja. Ik zag geen reden om u met details lastig te vallen. Dat bewijst nog niets.', 'Ik was even {pIn}. Een vergissing in mijn tijden, meer niet. Dat maakt me nog geen dader.'],
+    opschepper: ['Ik was {pIn}, ja. Ik mag overal komen, dat hoort bij mijn positie.', 'Even {pIn}, nou en? Ik heb hier meer verstand van zaken dan iedereen samen.'],
+    charmant: ['U hebt me te pakken. Ik was even {pIn}. Maar dat had niets te betekenen, echt.', 'Goed, goed. Ik was {pIn}. Ik wilde u niet op een dwaalspoor zetten.'],
+    precies: ['Correctie: ik was {pIn}. Een paar minuten. Ik had het moeten noemen.', 'Ik heb me vergist in de tijd. Ik was kort {pIn}. Dat corrigeer ik bij dezen.'],
+    prater: ['Ach ja, ik was {pIn}. Ik had het moeten zeggen. Ik zocht eigenlijk mijn leesbril, die laat ik overal liggen, thuis worden ze er gek van.', 'Ja, ja, ik was {pIn}. Waarom ik het niet zei? De zenuwen. Of de koffie, die is hier echt veel te sterk.'],
+    gewoon: ['Goed. Ik was {pIn}. Maar ik heb niets gedaan.', 'Ja, ik was {pIn}. Ik durfde het niet te zeggen.']
   };
 
   function ontkennen(ctx, stijl) { return trek(ctx, 'ontkennen-' + stijl, ONTKENNEN[stijl] || ONTKENNEN.gewoon); }
@@ -511,9 +513,9 @@
       item: 'pas {k} is van {naam}',
       vraag: 'Volgens de uitgiftelijst is pas {k} van u. Hebt u die vanavond aan iemand uitgeleend?',
       wijzer: [
-        'Iedereen hier heeft een pas met een nummer. Er is vast een lijst van wie welke pas heeft.',
-        'Alle deuren gaan open met een pas. Op kantoor ligt een lijst van wie welk nummer heeft.',
-        'Het systeem houdt bij welke pas waar naar binnen gaat. Vraag de uitgiftelijst maar op.'
+        'Nee, niets vreemds. Maar iedereen hier heeft een pas met een nummer, en er is een lijst van wie welke pas heeft.',
+        'Nee. Al gaan alle deuren hier open met een pas, en op kantoor ligt een lijst van wie welk nummer heeft.',
+        'Niets bijzonders. Wel houdt het systeem bij welke pas waar naar binnen gaat; de uitgiftelijst zegt van wie elke pas is.'
       ]
     },
     wifi: {
@@ -529,9 +531,9 @@
       item: 'toestel {k} is van {naam}',
       vraag: 'Volgens de wifilijst is toestel {k} uw telefoon. Hebt u die vanavond aan iemand uitgeleend?',
       wijzer: [
-        'Iedereen zit hier op het wifi. Het netwerk weet welke telefoon waar is, en er is een lijst van wie welke telefoon heeft.',
-        'Onze telefoons melden zich overal aan op het wifi. Vraag de lijst maar op van wie welk toestel heeft.',
-        'Het wifi onthoudt elke telefoon. Er moet een lijst zijn van wie welke code heeft.'
+        'Nee, niets vreemds. Maar iedereen zit hier op het wifi; het netwerk weet welke telefoon waar is, en er is een lijst van wie welke telefoon heeft.',
+        'Nee. Al melden onze telefoons zich overal aan op het wifi, en er bestaat een lijst van wie welk toestel heeft.',
+        'Niets bijzonders. Wel onthoudt het wifi elke telefoon, en er is een lijst van wie welke code heeft.'
       ]
     },
     kleding: {
@@ -553,9 +555,9 @@
       item: '{naam} droeg {k}',
       vraag: 'Volgens {getuige} droeg u vanavond {k}. Hebt u die aan iemand uitgeleend?',
       wijzer: [
-        '{Getuige} let altijd op wat iedereen aanheeft. Vraag het maar.',
-        'Als u wilt weten wie wat droeg, moet u bij {getuige} zijn. Die ziet alles.',
-        '{Getuige} heeft vanavond iedereen gezien. Die weet nog wie wat aanhad.'
+        'Nee, niets vreemds. Maar {getuige} let altijd op wat iedereen aanheeft; vraag het maar na.',
+        'Nee. Maar als u wilt weten wie wat droeg, moet u bij {getuige} zijn.',
+        'Niets bijzonders. Wel heeft {getuige} vanavond iedereen gezien; die weet nog wie wat aanhad.'
       ]
     }
   };
@@ -564,7 +566,7 @@
     'Nee. Die heb ik de hele avond zelf gehad.',
     'Nee, natuurlijk niet.',
     'Nee. Niemand heeft die van me geleend.',
-    'Uitgeleend? Nee. Waarom zou ik?'
+    'Nee. Uitgeleend? Waarom zou ik?'
   ];
 
   var BEVESTIG_VRAAG = [

@@ -35,7 +35,9 @@
     'realistisch',
     'level-klopt',
     'tekst-af',
-    'bewijs-bereikbaar'
+    'bewijs-bereikbaar',
+    'antwoord-past',
+    'verwijzing-bestaat'
   ];
 
   /*
@@ -1050,6 +1052,113 @@
     if (dicht) fout(dicht === 1 ? 'één doorvraag gaat nooit open' : dicht + ' doorvragen gaan nooit open');
   }
 
+  /* ---------- Doorvragen: past het antwoord, en bestaan de mensen die genoemd worden? ---------- */
+
+  // Welke soorten antwoord bij welke soort vraag horen.
+  var PAST = {
+    wie: ['persoon', 'niemand'],
+    janee: ['ja', 'nee'],
+    hoe: ['omschrijving'],
+    uitleg: ['uitleg'],
+    waar: ['plek']
+  };
+
+  var VRAAGWOORD = /^(wie|wat|waar|wanneer|waarom|hoe|welke?)\b/i;
+
+  // Alle personen met een naam: verdachten, het slachtoffer (als het geen verdachte is) en getuigen.
+  function personen(zaak) {
+    var lijst = zaak.verdachten.map(function (v) { return { id: v.id, naam: v.naam }; });
+    if (zaak.slachtoffer && !zaak.slachtoffer.verdachte) lijst.push({ id: 's', naam: zaak.slachtoffer.naam });
+    (zaak.getuigen || []).forEach(function (g) { lijst.push({ id: g.id, naam: g.naam }); });
+    return lijst;
+  }
+
+  function noemt(tekst, naam) {
+    var veilig = naam.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+    return new RegExp('(^|[^A-Za-zÀ-ÿ])' + veilig + '([^A-Za-zÀ-ÿ]|$)').test(tekst);
+  }
+
+  function laatsteZin(t) {
+    var delen = t.trim().split(/(?<=[.!?…])\s+/);
+    return delen[delen.length - 1];
+  }
+
+  function regelAntwoord(zaak, opties, fout) {
+    var mensen = personen(zaak);
+    var plek = opties.bouwstenen && opties.bouwstenen.plekken && opties.bouwstenen.plekken[zaak.locatie];
+    var ruimtes = plek ? Object.keys(plek.ruimtes).map(function (k) { return plek.ruimtes[k]; }) : null;
+
+    zaak.verklaringen.forEach(function (v) {
+      v.doorvragen.forEach(function (d) {
+        if (!d.soort && !d.antwoordSoort) {
+          if (zaak.soort === 'gegenereerd') fout('een doorvraag zegt niet wat voor vraag en antwoord het is');
+          return;
+        }
+        if (!d.soort || !d.antwoordSoort) { fout('een doorvraag heeft maar half aangegeven wat voor vraag en antwoord het is'); return; }
+        if (PAST[d.soort].indexOf(d.antwoordSoort) === -1) { fout('een antwoord past niet bij de soort vraag'); return; }
+
+        // Is de vraag ook echt die soort vraag?
+        var vraag = laatsteZin(d.vraag);
+        if (d.soort === 'janee' && VRAAGWOORD.test(vraag)) fout('een ja/nee-vraag is geen ja/nee-vraag');
+        if (d.soort === 'wie' && !/\b(wie|iemand)\b/i.test(d.vraag)) fout('een wie-vraag vraagt niet naar iemand');
+        if (d.soort === 'hoe' && !/^(hoe|wat)\b/i.test(vraag)) fout('een hoe-vraag is geen open vraag');
+        if (d.soort === 'waar' && !/\bwaar\b/i.test(d.vraag)) fout('een waar-vraag vraagt niet naar een plek');
+
+        // Beantwoordt het antwoord de vraag, en wel meteen?
+        var a = d.antwoord.replace(/^["'“‘(«]+/, '');
+        var genoemd = (d.verwijst || []).map(function (id) { return mensen.filter(function (m) { return m.id === id; })[0]; }).filter(Boolean);
+        var goed = true;
+        if (d.antwoordSoort === 'ja') goed = /^(ja|klopt|dat klopt|inderdaad)\b/i.test(a);
+        if (d.antwoordSoort === 'nee') goed = /^(nee|niets|niemand|geen|niet)\b/i.test(a);
+        if (d.antwoordSoort === 'niemand') goed = /\b(niemand|alleen)\b/i.test(a);
+        if (d.antwoordSoort === 'persoon') goed = genoemd.some(function (m) { return noemt(a, m.naam); });
+        if (d.antwoordSoort === 'plek') {
+          goed = ruimtes
+            ? ruimtes.some(function (ru) { return a.toLowerCase().indexOf(ru.de.toLowerCase()) !== -1 || a.toLowerCase().indexOf(ru.in.toLowerCase()) !== -1; })
+            : /\b(in|op|bij)\b/i.test(a);
+        }
+        if (d.antwoordSoort === 'omschrijving' || d.antwoordSoort === 'uitleg') goed = a.trim().length >= 8;
+        if (!goed) fout('een antwoord beantwoordt de vraag niet');
+      });
+    });
+  }
+
+  // Woorden waarmee iemand naar een ander verwijst om iets te bevestigen.
+  var VERWIJZING = /\b(vraag (het|maar)|kan (het|dat) bevestigen|ga maar naar|die heeft me gezien|vertelt u hetzelfde|moet u bij)\b/i;
+
+  function regelVerwijzing(zaak, opties, fout) {
+    var mensen = personen(zaak);
+    var ids = mensen.map(function (m) { return m.id; });
+    var getuigen = zaak.getuigen || [];
+    var gIds = getuigen.map(function (g) { return g.id; });
+
+    if (new Set(gIds).size !== gIds.length) fout('twee getuigen hebben hetzelfde id');
+    getuigen.forEach(function (g) {
+      if (!zaak.bewijs.some(function (b) { return b.getuige === g.id; })) fout('een getuige heeft geen eigen verklaring in het bewijs');
+    });
+    zaak.bewijs.forEach(function (b) {
+      if (b.getuige && gIds.indexOf(b.getuige) === -1) fout('een bewijsstuk komt van een getuige die niet bestaat');
+      if (zaak.soort === 'gegenereerd' && b.soort === 'getuige' && !b.getuige) fout('een getuigenverklaring zegt niet van welke getuige hij is');
+    });
+
+    zaak.verklaringen.forEach(function (v) {
+      v.doorvragen.forEach(function (d) {
+        (d.verwijst || []).forEach(function (id) {
+          if (ids.indexOf(id) === -1) fout('een antwoord verwijst naar iemand die niet in de zaak bestaat');
+          if (id === v.verdachte) fout('een antwoord verwijst naar de spreker zelf');
+        });
+        if (zaak.soort !== 'gegenereerd') return;
+        if (VERWIJZING.test(d.antwoord) && !(d.verwijst || []).length) fout('een antwoord verwijst naar iemand zonder dat die in de zaak bestaat');
+        if (/\b(vraag het|ga maar naar) (een|de|het)\b/i.test(d.antwoord)) fout('een antwoord verwijst naar een omschrijving in plaats van naar een persoon');
+        mensen.forEach(function (m) {
+          if (m.id !== v.verdachte && noemt(d.antwoord, m.naam) && (d.verwijst || []).indexOf(m.id) === -1) {
+            fout('een antwoord noemt iemand die niet bij de verwijzingen staat');
+          }
+        });
+      });
+    });
+  }
+
   var UITVOER = {
     'formaat': regelFormaat,
     'waarheid-klopt': regelWaarheid,
@@ -1061,7 +1170,9 @@
     'level-klopt': regelLevel,
     'realistisch': regelRealistisch,
     'tekst-af': regelTekst,
-    'bewijs-bereikbaar': regelBereikbaar
+    'bewijs-bereikbaar': regelBereikbaar,
+    'antwoord-past': regelAntwoord,
+    'verwijzing-bestaat': regelVerwijzing
   };
 
   /* =====================================================================

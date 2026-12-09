@@ -106,6 +106,13 @@
     },
     "slachtoffer": {
       "$ref": "#/$defs/slachtoffer"
+    },
+    "getuigen": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/getuige"
+      },
+      "description": "Getuigen die geen verdachte zijn. Elke getuige heeft een eigen verklaring in het bewijs."
     }
   },
   "$defs": {
@@ -350,6 +357,10 @@
         "klopt": {
           "type": "boolean",
           "description": "Alleen false bij een getuige die liegt. Ontbreekt: het bewijs klopt."
+        },
+        "getuige": {
+          "$ref": "#/$defs/getuigeId",
+          "description": "De getuige van wie dit bewijs komt."
         }
       }
     },
@@ -431,6 +442,35 @@
               "$ref": "#/$defs/beweringId"
             }
           ]
+        },
+        "soort": {
+          "enum": [
+            "wie",
+            "janee",
+            "hoe",
+            "uitleg",
+            "waar"
+          ],
+          "description": "Wat voor vraag: wie (iemand noemen), janee, hoe (omschrijven), uitleg, waar (een plek)."
+        },
+        "antwoordSoort": {
+          "enum": [
+            "persoon",
+            "niemand",
+            "ja",
+            "nee",
+            "omschrijving",
+            "uitleg",
+            "plek"
+          ],
+          "description": "Wat voor antwoord; moet passen bij de soort vraag."
+        },
+        "verwijst": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/verwijsId"
+          },
+          "description": "Personen die het antwoord noemt."
         }
       }
     },
@@ -696,6 +736,34 @@
           "type": "boolean"
         },
         "wat": {
+          "$ref": "#/$defs/tekst"
+        }
+      }
+    },
+    "getuigeId": {
+      "type": "string",
+      "pattern": "^g[0-9]+$"
+    },
+    "verwijsId": {
+      "type": "string",
+      "pattern": "^(v[0-9]+|s|g[0-9]+)$"
+    },
+    "getuige": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "naam",
+        "rol"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/getuigeId"
+        },
+        "naam": {
+          "$ref": "#/$defs/tekst"
+        },
+        "rol": {
           "$ref": "#/$defs/tekst"
         }
       }

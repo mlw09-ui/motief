@@ -34,6 +34,8 @@ Elke zaak, met de hand geschreven of gegenereerd, gebruikt exact het JSON-formaa
 - Optioneel: `slachtoffer` (in feiten `"s"`), en per verdachte `achtergrond` en `relaties`; gegenereerde zaken hebben ze altijd. Het motief staat nooit in de briefing.
 - `weerlegdDoor` = de stukken die samen weerleggen. Geen leugen mag met één bewijsstuk te ontmaskeren zijn (regel `redeneerketen`: Agent 2, Rechercheur 3, Inspecteur 3, Hoofdinspecteur 4). `doorvraag.nodig` mag ook een bewerings-id zijn (opent na ontmaskeren).
 - De dader mag niet te herkennen zijn aan de vorm van zijn verhaal (regel `geen-verraad`).
+- Doorvragen hebben (bij gegenereerde zaken altijd) `soort` en `antwoordSoort`; het antwoord beantwoordt eerst de vraag (regel `antwoord-past`). `verwijst` noemt de personen in het antwoord; die moeten bestaan: een verdachte, `s` of een getuige uit `getuigen` met een eigen verklaring in het bewijs (regel `verwijzing-bestaat`).
+- Persoonlijkheid toon je in gedrag (uitweiden, zichzelf verbeteren, kortaf), nooit met een aankondiging als "ik praat graag".
 - `bewijs[].vrijDoor` (optioneel): lijst met bronnen waardoor een bewijsstuk vrijkomt, een bewijs-id (`"b2"`, onderzoeken) of een doorvraag (`"v1:0"`, stellen). Zonder dit veld ligt het bewijs vanaf het begin klaar. De checker-regel `bewijs-bereikbaar` test dat alles te bereiken is.
 - In de speler heeft de speler per zaak 3 geloofwaardigheid; een confrontatie zonder echte tegenstrijdigheid kost 1. Bij 0 kan hij alleen nog beschuldigen.
 - Persoonlijkheid is altijd een score van 0 tot 100 (Big Five: `O C E A N`; dark triad: `narcisme`, `machiavellisme`, `psychopathie`), nooit een label.
@@ -79,5 +81,6 @@ Een goede detectiveserie: sfeervol en rustig.
 
 - Gewone `<script>`-bestanden (geen ES-modules, geen bundler), zodat de site ook werkt als `index.html` los wordt geopend. Alles hangt onder het globale object `window.Motief`.
 - Voortgang staat in `localStorage` via `js/opslag.js` (sleutel `motief.save`). Andere code leest en schrijft de save alleen via `Motief.opslag`, niet rechtstreeks.
+- Rangen volgen de punten (drempels in `opslag.js`) en zakken nooit; zaken afsluiten gaat via `Motief.opslag.sluitZaak`.
 - Verhoog `VERSIE` in `opslag.js` en schrijf een migratie als de vorm van de save verandert, zodat oude exports blijven werken.
 - Lege mappen hebben een `.gitkeep`, zodat Git ze bewaart.

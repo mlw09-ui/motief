@@ -177,7 +177,9 @@ const FOUTEN = {
     z.bewijs.push({ id: 'b6', soort: 'getuige', tekst: 'Een bezorger zegt dat hij Bea om 20:30 op het kantoor zag.', feit: { wie: 'v2', waar: 'kantoor', van: '20:30', tot: '20:30' }, klopt: false });
   },
   'fout-zinsoort-verraadt-dader': (z) => { bewering(z, 'v1-2').onderwerp = 'wanneer'; },
-  'fout-nodig-onbekende-bewering': (z) => { z.verklaringen[1].doorvragen[1].nodig = 'v2-9'; }
+  'fout-nodig-onbekende-bewering': (z) => { z.verklaringen[1].doorvragen[1].nodig = 'v2-9'; },
+  'fout-antwoord-past-niet': (z) => { Object.assign(z.verklaringen[0].doorvragen[0], { soort: 'janee', antwoordSoort: 'persoon' }); },
+  'fout-verwijst-naar-niemand': (z) => { z.verklaringen[0].doorvragen[0].verwijst = ['g9']; }
 };
 
 function schrijf(naam, zaak) {

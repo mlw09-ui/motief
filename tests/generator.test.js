@@ -278,3 +278,32 @@ test('checker: een gegenereerde zaak buiten de bouwstenen faalt op realistisch',
   const eigen = Object.assign({}, opties, { bouwstenen: { plekken: {} } });
   assert.equal(checker.controleer(nep, eigen).regels.realistisch, false);
 });
+
+test('doorvragen: 1000 seeds, elk antwoord past bij de vraag en elke verwijzing bestaat', () => {
+  const fouten = {};
+  for (let seed = 1; seed <= 1000; seed++) {
+    const uitslag = checker.controleer(generator.genereer(seed, bouwstenen), opties);
+    ['antwoord-past', 'verwijzing-bestaat'].forEach((r) => { if (uitslag.regels[r] === false) fouten[r] = (fouten[r] || 0) + 1; });
+  }
+  assert.deepEqual(fouten, {});
+});
+
+test('getuigen bestaan: elke getuige heeft een naam en een eigen verklaring', () => {
+  for (let seed = 1; seed <= 100; seed++) {
+    const z = generator.genereer(seed, bouwstenen);
+    assert.ok(z.getuigen.length >= 1, '#' + seed + ': geen getuigen');
+    z.getuigen.forEach((g) => assert.ok(z.bewijs.some((b) => b.getuige === g.id), '#' + seed + ': getuige zonder verklaring'));
+  }
+});
+
+test('persoonlijkheid wordt getoond, niet aangekondigd', () => {
+  const labels = /\b(ik praat|praat graag|stop me|ben (zo )?nerveus|ben zenuwachtig|ik ben (een )?(prater|precies|kortaf|charmant|eerlijk)|zo ben ik)\b/i;
+  const stukken = [];
+  Object.values(sjablonen.STEM).forEach((s) => stukken.push(...s.voor, ...s.na));
+  stukken.forEach((t) => assert.ok(!labels.test(t), 'een stem-zin kondigt een eigenschap aan'));
+  for (let seed = 1; seed <= 200; seed++) {
+    zichtbareTeksten(generator.genereer(seed, bouwstenen)).forEach((t) => {
+      assert.ok(!labels.test(t), '#' + seed + ': een zin kondigt een eigenschap aan');
+    });
+  }
+});

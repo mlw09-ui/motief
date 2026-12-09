@@ -27,7 +27,7 @@
 })(typeof self !== 'undefined' ? self : this, function (P, S) {
   'use strict';
 
-  var VERSIE = 2;
+  var VERSIE = 3;
   var SEGMENTEN = 6;   // elke verdachte heeft zes stukken avond in de waarheid
   var MIN_STUK = 25;   // minuten
 
@@ -411,15 +411,26 @@
 
     var systeemNaam = kies(plek.systemen);
     var sys = S.SYSTEMEN[systeemNaam];
-    var getuigen = t.schud(plek.getuigen);
+    // Getuigen: echte mensen met een voornaam en een rol. Wie naar een getuige verwijst,
+    // verwijst naar iemand met een eigen verklaring in het bewijs.
+    var getuigen = [];
+    t.schud(plek.getuigen).forEach(function (gd, i) {
+      var gs = gd.geslacht || kies(['m', 'v']);
+      if (!voornamen[gs].length && !gd.geslacht) gs = gs === 'm' ? 'v' : 'm';
+      if (!voornamen[gs].length) return;
+      getuigen.push({ id: 'g' + (i + 1), naam: voornamen[gs].pop(), rol: gd.rol, geslacht: gs });
+    });
+    if (getuigen.length < 2) return null;
     var gi = 0;
     function getuige(vermijd) {
       for (var i = 0; i < getuigen.length; i++) {
-        var gname = getuigen[(gi + i) % getuigen.length];
-        if ((vermijd || []).indexOf(gname) === -1) { gi = (gi + i + 1) % getuigen.length; return gname; }
+        var gg = getuigen[(gi + i) % getuigen.length];
+        if ((vermijd || []).indexOf(gg) === -1) { gi = (gi + i + 1) % getuigen.length; return gg; }
       }
       return getuigen[gi++ % getuigen.length];
     }
+    function label(g) { return g.naam + ' (' + g.rol + ')'; }
+    function gw(g) { return { getuige: label(g), Getuige: label(g) }; }
 
     var regGetuige = systeemNaam === 'kleding' ? getuige() : null;
     var kenmerkenTekst = [];
@@ -449,8 +460,8 @@
       var w = { tijd: S.klok(moment), k: m.kTekst, ruimte: ru.in, ruimteDe: ru.de };
       if (systeemNaam === 'kleding' && !plek.camera) {
         var gn = getuige(vermijd);
-        w.getuige = gn; w.Getuige = S.hoofdletter(gn);
-        return { soort: 'getuige', tekst: S.vul(trek('spoor-getuige', sys.spoorGetuige), w) };
+        Object.assign(w, gw(gn));
+        return { soort: 'getuige', tekst: S.vul(trek('spoor-getuige', sys.spoorGetuige), w), g: gn };
       }
       return { soort: sys.spoorSoort, tekst: S.vul(trek('spoor-' + systeemNaam, sys.spoor), w) };
     }
@@ -507,7 +518,7 @@
     // Tijdvenster.
     var voor = S.VOOR[misdaad];
     var g1 = getuige([regGetuige]);
-    bw.voor = { soort: voor.soort, tekst: S.vul(trek('voor-' + misdaad, voor.tekst), Object.assign({ getuige: g1, Getuige: S.hoofdletter(g1) }, plekWaarden)), feit: null };
+    bw.voor = { soort: voor.soort, tekst: S.vul(trek('voor-' + misdaad, voor.tekst), Object.assign(gw(g1), plekWaarden)), feit: null, g: g1 };
     var na = wending === 'al-weg' ? S.NA.alWeg : S.NA[misdaad];
     var bMoment = wending === 'al-weg' ? T2 + getal(1, (v1 - T2) / 5 - 1) * 5
       : misdaad === 'vermissing' ? T2 - getal(0, 1) * 5
@@ -515,8 +526,9 @@
     var g2 = getuige([regGetuige]);
     bw.na = {
       soort: na.soort,
-      tekst: S.vul(trek('na-' + (wending === 'al-weg' ? 'alweg' : misdaad), na.tekst), Object.assign({ getuige: g2, Getuige: S.hoofdletter(g2), a: S.klok(t0), b: S.klok(bMoment) }, plekWaarden)),
-      feit: null
+      tekst: S.vul(trek('na-' + (wending === 'al-weg' ? 'alweg' : misdaad), na.tekst), Object.assign(gw(g2), { a: S.klok(t0), b: S.klok(bMoment) }, plekWaarden)),
+      feit: null,
+      g: g2
     };
 
     // Sporen van alle drie.
@@ -532,17 +544,18 @@
     ['D', 'R', 'A'].forEach(function (k) {
       var m = regel[k];
       var sp = spoorTekst(m, momenten[k].waar, momenten[k].m, [regGetuige]);
-      bw['spoor' + k] = { soort: sp.soort, tekst: sp.tekst, feit: { kenmerk: m.kenmerk, waar: momenten[k].waar, van: tijd(momenten[k].m), tot: tijd(momenten[k].m) } };
+      bw['spoor' + k] = { soort: sp.soort, tekst: sp.tekst, g: sp.g, feit: { kenmerk: m.kenmerk, waar: momenten[k].waar, van: tijd(momenten[k].m), tot: tijd(momenten[k].m) } };
     });
 
     // Het register.
     var items = t.schud(mensen).map(function (m) { return S.vul(sys.item, { k: m.kTekst, naam: m.naam }); });
     var regWaarden = { lijst: S.opsomming(items) };
-    if (regGetuige) { regWaarden.getuige = regGetuige; regWaarden.Getuige = S.hoofdletter(regGetuige); }
+    if (regGetuige) Object.assign(regWaarden, gw(regGetuige));
     bw.register = {
       soort: sys.registerSoort,
       tekst: S.vul(trek('register-' + systeemNaam, sys.register), regWaarden),
-      feit: mensen.map(function (m) { return { soort: 'koppeling', kenmerk: m.kenmerk, wie: m.id }; })
+      feit: mensen.map(function (m) { return { soort: 'koppeling', kenmerk: m.kenmerk, wie: m.id }; }),
+      g: regGetuige
     };
 
     // Motieven.
@@ -576,8 +589,9 @@
       m.alibi = { getuige: gn, waar: s.waar, van: gv, tot: gt };
       bw['alibi' + m.id] = {
         soort: 'getuige',
-        tekst: S.zin(ctx, 'getuigePeriode', { getuige: gn, Getuige: S.hoofdletter(gn), naam: m.naam, van: S.klok(gv), tot: S.klok(gt), ruimte: ru.in }),
-        feit: { wie: m.id, waar: s.waar, van: tijd(gv), tot: tijd(gt) }
+        tekst: S.zin(ctx, 'getuigePeriode', Object.assign(gw(gn), { naam: m.naam, van: S.klok(gv), tot: S.klok(gt), ruimte: ru.in })),
+        feit: { wie: m.id, waar: s.waar, van: tijd(gv), tot: tijd(gt) },
+        g: gn
       };
     });
 
@@ -590,14 +604,14 @@
         if (verbodenVan !== undefined && mo >= verbodenVan && mo <= verbodenTot) continue;
         var ru = ruimteVan(segs[i].waar);
         var w = { naam: m.naam, tijd: S.klok(mo), ruimte: ru.in };
-        var tekst, soort;
+        var tekst, soort, gn = null;
         if (plek.camera) { soort = 'camera'; tekst = S.zin(ctx, 'cameraMoment', w); }
         else {
-          var gn = getuige([regGetuige]);
-          w.getuige = gn; w.Getuige = S.hoofdletter(gn);
+          gn = getuige([regGetuige]);
+          Object.assign(w, gw(gn));
           soort = 'getuige'; tekst = S.zin(ctx, 'getuigeMoment', w);
         }
-        return { soort: soort, tekst: tekst, feit: { wie: m.id, waar: segs[i].waar, van: tijd(mo), tot: tijd(mo) } };
+        return { soort: soort, tekst: tekst, g: gn || null, feit: { wie: m.id, waar: segs[i].waar, van: tijd(mo), tot: tijd(mo) } };
       }
       return null;
     }
@@ -608,10 +622,10 @@
     // Tweede keten.
     var ketenW = Object.assign({ bijnaam: bijnaam, Bijnaam: bijnaam, nr: bosNr, naam: ketenDoel.naam }, plekWaarden);
     var g3 = getuige([regGetuige]);
-    ketenW.getuige = g3; ketenW.Getuige = S.hoofdletter(g3);
+    Object.assign(ketenW, gw(g3));
     if (ks === 'kent') {
       bw.keten1 = { soort: 'telefoon', tekst: S.vul(trek('kent-spoor', S.KENT_SPOOR), ketenW), feit: { soort: 'kent', kenmerk: ketenKenmerk, kent: 's', ja: true } };
-      bw.keten2 = { soort: 'getuige', tekst: S.vul(trek('kent-koppel', S.KENT_KOPPEL), ketenW), feit: { soort: 'koppeling', kenmerk: ketenKenmerk, wie: ketenDoel.id } };
+      bw.keten2 = { soort: 'getuige', g: g3, tekst: S.vul(trek('kent-koppel', S.KENT_KOPPEL), ketenW), feit: { soort: 'koppeling', kenmerk: ketenKenmerk, wie: ketenDoel.id } };
     } else {
       bw.keten1 = { soort: 'sporen', tekst: S.vul(trek('bezit-spoor', S.BEZIT_SPOOR), ketenW), feit: { soort: 'bezit', kenmerk: ketenKenmerk, voorwerp: voorwerp, ja: true } };
       bw.keten2 = { soort: 'document', tekst: S.vul(trek('bezit-koppel', S.BEZIT_KOPPEL), ketenW), feit: { soort: 'koppeling', kenmerk: ketenKenmerk, wie: ketenDoel.id } };
@@ -626,7 +640,8 @@
       lw = { getuige: lgn };
       bw.bescherm = {
         soort: 'getuige',
-        tekst: S.zin(ctx, 'getuigePeriode', { getuige: lgn, Getuige: S.hoofdletter(lgn), naam: D.naam, van: S.klok(y1 + 5), tot: S.klok(y2 - 5), ruimte: lwRu.in }),
+        g: lgn,
+        tekst: S.zin(ctx, 'getuigePeriode', Object.assign(gw(lgn), { naam: D.naam, van: S.klok(y1 + 5), tot: S.klok(y2 - 5), ruimte: lwRu.in })),
         feit: { wie: D.id, waar: lwWaar, van: tijd(y1 + 5), tot: tijd(y2 - 5) },
         klopt: false
       };
@@ -759,11 +774,13 @@
 
     /* ---------- 10. Doorvragen ---------- */
 
-    function vraag(m, v, a, nodig) {
-      verklaringen[m.id].doorvragen.push({ vraag: v, antwoord: a, nodig: nodig || null });
+    // soort: wat voor vraag; antwoordSoort: wat voor antwoord (zie de checker-regel 'antwoord-past').
+    function vraag(m, v, a, nodig, soort, antwoordSoort) {
+      verklaringen[m.id].doorvragen.push({ vraag: v, antwoord: a, nodig: nodig || null, soort: soort, antwoordSoort: antwoordSoort });
       return m.id + ':' + (verklaringen[m.id].doorvragen.length - 1);
     }
-    function praat(m, tekst) { return S.stem(ctx, m.stijl, tekst, 1); }
+    // De stem komt achter het antwoord, zodat het antwoord zelf voorop staat.
+    function praat(m, tekst) { return S.stem(ctx, m.stijl, tekst, 1, true); }
 
     var wijzer = kies(anderen);
     var sleutelVraag = {};
@@ -771,56 +788,59 @@
       // 0. Bevestigen.
       var vt = m === D ? vijf((y1 + y2) / 2) : vijf((m.alibi.van + m.alibi.tot) / 2);
       var antwoord0;
+      var soort0 = 'persoon';
       if (m === D) {
-        if (lw) antwoord0 = S.zin(ctx, 'antwoordGetuige', { getuige: lw.getuige, Getuige: S.hoofdletter(lw.getuige) });
+        if (lw) antwoord0 = S.zin(ctx, 'antwoordGetuige', { getuige: lw.getuige.naam, Getuige: lw.getuige.naam });
         else if (leugen === 'met') antwoord0 = S.zin(ctx, 'antwoordMet', Object.assign({ wie: A.naam, Wie: A.naam, hem: S.hem(A) }, ruW(Q)));
-        else antwoord0 = S.zin(ctx, 'antwoordAlleen', {});
+        else { antwoord0 = S.zin(ctx, 'antwoordAlleen', {}); soort0 = 'niemand'; }
       } else {
-        antwoord0 = S.zin(ctx, 'antwoordGetuige', { getuige: m.alibi.getuige, Getuige: S.hoofdletter(m.alibi.getuige) });
+        antwoord0 = S.zin(ctx, 'antwoordGetuige', { getuige: m.alibi.getuige.naam, Getuige: m.alibi.getuige.naam });
       }
-      sleutelVraag[m.id] = { v0: vraag(m, S.zin(ctx, 'vraagBevestigen', { tijd: S.klok(vt) }), praat(m, antwoord0)) };
+      sleutelVraag[m.id] = { v0: vraag(m, S.zin(ctx, 'vraagBevestigen', { tijd: S.klok(vt) }), praat(m, antwoord0), null, 'wie', soort0) };
 
       // 1. Band met het slachtoffer.
       if (wending === 'zelf' && m === D) {
-        vraag(m, S.vul(trek('zaken-vraag', S.ZAKEN_VRAAG), { zaak: zaakNaam }), praat(m, trek('zaken-antwoord', S.ZAKEN_ANTWOORD)));
+        vraag(m, S.vul(trek('zaken-vraag', S.ZAKEN_VRAAG), { zaak: zaakNaam }), praat(m, trek('zaken-antwoord', S.ZAKEN_ANTWOORD)), null, 'hoe', 'omschrijving');
       } else {
         var kent = ks === 'kent' ? m.ksZegt : t.kans(0.5);
-        vraag(m, S.zin(ctx, 'vraagRelatie', { s: sNaam }), praat(m, S.zin(ctx, kent ? 'antwoordRelatieJa' : 'antwoordRelatieNee', { s: sNaam })));
+        vraag(m, S.zin(ctx, 'vraagRelatie', { s: sNaam }), praat(m, S.zin(ctx, kent ? 'antwoordRelatieJa' : 'antwoordRelatieNee', { s: sNaam })), null, 'hoe', 'omschrijving');
       }
 
       // 2. Een reden?
       var rv = S.ZINNEN.vraagReden[misdaad];
-      sleutelVraag[m.id].v2 = vraag(m, S.vul(trek('vraagReden-' + misdaad, rv), { buitDe: buit ? buit.de : '', s: sNaam, zaak: zaakNaam }), S.ontkennen(ctx, m.stijl));
+      sleutelVraag[m.id].v2 = vraag(m, S.vul(trek('vraagReden-' + misdaad, rv), { buitDe: buit ? buit.de : '', s: sNaam, zaak: zaakNaam }), S.ontkennen(ctx, m.stijl), null, 'janee', 'nee');
 
       // 3. Iets gezien?
       var a3;
+      var soort3 = 'nee';
       if (m === wijzer) {
-        a3 = S.vul(trek('wijzer-' + systeemNaam, sys.wijzer), regGetuige ? { getuige: regGetuige, Getuige: S.hoofdletter(regGetuige) } : {});
+        a3 = S.vul(trek('wijzer-' + systeemNaam, sys.wijzer), regGetuige ? { getuige: regGetuige.naam, Getuige: regGetuige.naam } : {});
       } else {
         var doel = kies(mensen.filter(function (x) { return x !== m; }));
         var seg = kies(doel.avond.filter(function (s) { return s.waar !== pSlug && !(doel === D && s.tot >= y1 - 15 && s.van <= y2 + 15); }).concat([null]));
         var mo = seg ? momentIn(t, seg) : null;
         if (mo !== null && !(m === D && mo >= y1 && mo <= y2)) {
           a3 = S.zin(ctx, 'antwoordZagBij', Object.assign({ tijd: S.klok(mo), wie: doel.naam, Wie: doel.naam, hij: S.hij(doel) }, ruW(seg.waar)));
+          soort3 = 'ja';
         } else {
           a3 = S.zin(ctx, 'antwoordNiets', {});
         }
       }
-      sleutelVraag[m.id].v3 = vraag(m, S.zin(ctx, 'vraagGezien', {}), praat(m, a3));
+      sleutelVraag[m.id].v3 = vraag(m, S.zin(ctx, 'vraagGezien', {}), praat(m, a3), null, 'janee', soort3);
 
       // 4. Het eigen spoor (gaat open met het register).
-      vraag(m, S.vul(sys.vraag, { k: m.kTekst, getuige: regGetuige || '' }), praat(m, trek('uitgeleend', S.UITGELEEND)), bw.register.id);
+      vraag(m, S.vul(sys.vraag, { k: m.kTekst, getuige: regGetuige ? regGetuige.naam : '' }), praat(m, trek('uitgeleend', S.UITGELEEND)), bw.register.id, 'janee', 'nee');
 
       // 5. Het motief (gaat open met het bewijs daarvan).
-      vraag(m, S.zin(ctx, 'vraagMotief', { onderwerp: m.onderwerp }), praat(m, m.mot.toegeven), bw['motief' + m.id].id);
+      vraag(m, S.zin(ctx, 'vraagMotief', { onderwerp: m.onderwerp }), praat(m, m.mot.toegeven), bw['motief' + m.id].id, 'uitleg', 'uitleg');
 
       // 6. Dader: na het ontmaskeren. Anderen: na hun alibi-getuige.
       if (m === D) {
-        vraag(m, S.zin(ctx, 'vraagOntmaskerd', { tijd: S.klok(tk), van: S.klok(y1), tot: S.klok(y2) }), S.uitvlucht(ctx, m.stijl), hoofdleugen[D.id].uit.id);
+        vraag(m, S.zin(ctx, 'vraagOntmaskerd', { tijd: S.klok(tk), van: S.klok(y1), tot: S.klok(y2) }), S.vul(S.uitvlucht(ctx, m.stijl), { pIn: pd.in, PIn: S.hoofdletter(pd.in) }), hoofdleugen[D.id].uit.id, 'waar', 'plek');
       } else {
         var al = m.alibi;
-        var bvw = Object.assign({ getuige: al.getuige, Getuige: S.hoofdletter(al.getuige), van: S.klok(al.van), tot: S.klok(al.tot) }, ruW(al.waar));
-        vraag(m, S.vul(trek('bevestig-vraag', S.BEVESTIG_VRAAG), bvw), praat(m, trek('bevestig', S.BEVESTIG)), bw['alibi' + m.id].id);
+        var bvw = Object.assign({ getuige: al.getuige.naam, Getuige: al.getuige.naam, van: S.klok(al.van), tot: S.klok(al.tot) }, ruW(al.waar));
+        vraag(m, S.vul(trek('bevestig-vraag', S.BEVESTIG_VRAAG), bvw), praat(m, trek('bevestig', S.BEVESTIG)), bw['alibi' + m.id].id, 'janee', 'ja');
       }
     });
 
@@ -865,7 +885,8 @@
     var slachtofferUit = { naam: sNaam, geslacht: slachtoffer.geslacht, rol: slachtoffer.rol, beschrijving: sTekst };
     if (slachtofferSoort === 'zelf') slachtofferUit.verdachte = D.id;
 
-    var vinder = getuige([]);
+    var gebruikteGetuigen = getuigen.filter(function (g) { return Object.keys(bw).some(function (k) { return bw[k].g === g && bw[k].tekst.indexOf(label(g)) !== -1; }); });
+    var vinder = gebruikteGetuigen.length ? label(kies(gebruikteGetuigen)) : 'de schoonmaker';
     var verhaal = Object.assign({}, plekWaarden, {
       rolS: slachtoffer.rol, hemS: S.hem(sVoor), zijnS: S.zijn(sVoor), ZijnS: S.hoofdletter(S.zijn(sVoor)),
       tEind: S.klok(tEind), tBegin: S.klok(B), waarde: buit ? buit.waarde : '', bedrag: kies(plek.schulden),
@@ -887,10 +908,33 @@
     var bewijs = sleutels.map(function (k) {
       var b = bw[k];
       var uit = { id: b.id, soort: b.soort, tekst: b.tekst, feit: b.feit };
+      if (b.g && b.tekst.indexOf(label(b.g)) !== -1) uit.getuige = b.g.id;
       if (b.vrijDoor) uit.vrijDoor = b.vrijDoor;
       if (b.klopt === false) uit.klopt = false;
       return uit;
     });
+
+    var getuigenUit = getuigen
+      .filter(function (g) { return bewijs.some(function (b) { return b.getuige === g.id; }); })
+      .map(function (g) { return { id: g.id, naam: g.naam, rol: g.rol }; })
+      .sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+
+    // Wie noemt een antwoord? Alleen mensen die in de zaak bestaan.
+    var bekend = mensen.map(function (m) { return { id: m.id, naam: m.naam }; });
+    if (slachtofferSoort !== 'zelf') bekend.push({ id: 's', naam: sNaam });
+    getuigenUit.forEach(function (g) { bekend.push({ id: g.id, naam: g.naam }); });
+    function noemt(tekst, naam) {
+      return new RegExp('(^|[^A-Za-zÀ-ÿ])' + naam.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&') + '([^A-Za-zÀ-ÿ]|$)').test(tekst);
+    }
+    var verwijzingOk = true;
+    mensen.forEach(function (m) {
+      verklaringen[m.id].doorvragen.forEach(function (d) {
+        var ids = bekend.filter(function (p) { return p.id !== m.id && noemt(d.antwoord, p.naam); }).map(function (p) { return p.id; });
+        if (ids.length) d.verwijst = ids;
+        if (d.antwoordSoort === 'persoon' && !ids.length) verwijzingOk = false;
+      });
+    });
+    if (!verwijzingOk) return null;
 
     meta.misdaad = misdaad;
     meta.wending = wending;
@@ -909,6 +953,7 @@
       misdaad: misdaad,
       locatie: locatie,
       slachtoffer: slachtofferUit,
+      getuigen: getuigenUit,
       verdachten: verdachten,
       waarheid: waarheid,
       bewijs: bewijs,

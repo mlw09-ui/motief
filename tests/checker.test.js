@@ -41,6 +41,8 @@ test('de goede nep-zaak slaagt voor alle regels', () => {
 
 // Per nep-zaak: welke regels in elk geval moeten falen.
 const VERWACHT = {
+  'fout-antwoord-past-niet': ['antwoord-past'],
+  'fout-verwijst-naar-niemand': ['verwijzing-bestaat'],
   'fout-formaat': ['formaat'],
   'fout-verwijzing': ['formaat'],
   'fout-niet-oplosbaar': ['uniek-oplosbaar'],

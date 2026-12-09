@@ -130,16 +130,35 @@
       <div class="kast">
         <article class="papier">
           <p class="papier__label">Personeelsdossier</p>
-          <h3 class="papier__titel">Rechercheur, naam onbekend</h3>
+          <h3 class="papier__titel">Naam onbekend</h3>
           <dl class="gegevens getypt">
             <div><dt>Rang</dt><dd data-veld="rang">Agent</dd></div>
             <div><dt>Punten</dt><dd data-veld="punten">0</dd></div>
-            <div><dt>Zaken opgelost</dt><dd data-veld="opgelost">0</dd></div>
-            <div><dt>Zaken gefaald</dt><dd data-veld="gefaald">0</dd></div>
+            <div><dt>Volgende rang</dt><dd data-veld="volgende">–</dd></div>
             <div><dt>In dienst sinds</dt><dd data-veld="aangemaakt">–</dd></div>
             <div><dt>Laatst bewaard</dt><dd data-veld="bijgewerkt">–</dd></div>
           </dl>
+          <ol class="rangladder" id="rangladder" aria-label="Rangen"></ol>
+        </article>
+
+        <article class="papier">
+          <p class="papier__label">Statistieken</p>
+          <h3 class="papier__titel">Staat van dienst</h3>
+          <dl class="gegevens getypt">
+            <div><dt>Zaken opgelost</dt><dd data-veld="opgelost">0</dd></div>
+            <div><dt>Zaken gefaald</dt><dd data-veld="gefaald">0</dd></div>
+            <div><dt>Opgelost</dt><dd data-veld="percentage">–</dd></div>
+            <div><dt>Reeks nu</dt><dd data-veld="reeks">0</dd></div>
+            <div><dt>Langste reeks</dt><dd data-veld="besteReeks">0</dd></div>
+          </dl>
+          <div id="statistiek-details"></div>
+        </article>
+
+        <article class="papier kast__archief">
+          <p class="papier__label">Archief</p>
+          <h3 class="papier__titel">Afgesloten zaken</h3>
           <p class="getypt gedempt leeg-melding">Nog geen zaken in de kast.</p>
+          <ol class="archief" id="archief"></ol>
         </article>
 
         <article class="papier">
@@ -167,12 +186,14 @@
   <script src="js/checker/checker.js"></script>
   <script src="js/zaak/notitieboek.js"></script>
   <script src="js/zaak/confronteren.js"></script>
+  <script src="js/zaak/tijdlijn.js"></script>
   <script src="js/generator/persoonlijkheid.js"></script>
   <script src="js/generator/sjablonen.js"></script>
   <script src="js/generator/generator.js"></script>
   <script src="js/zaak/speler.js"></script>
   <script src="js/campagne.js"></script>
   <script src="js/dienst.js"></script>
+  <script src="js/dossierkast.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

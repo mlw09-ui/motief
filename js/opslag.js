@@ -8,7 +8,7 @@
 
   var SLEUTEL = 'motief.save';
   var SLEUTEL_KAPOT = 'motief.save.kapot';
-  var VERSIE = 3;
+  var VERSIE = 4;
   var RANGEN = ['agent', 'rechercheur', 'inspecteur', 'hoofdinspecteur'];
   var RANGNAMEN = {
     agent: 'Agent',
@@ -16,6 +16,11 @@
     inspecteur: 'Inspecteur',
     hoofdinspecteur: 'Hoofdinspecteur'
   };
+  // Punten die je nodig hebt voor een rang. Een rang die je hebt gehaald, raak je niet meer kwijt.
+  var DREMPELS = { agent: 0, rechercheur: 400, inspecteur: 1000, hoofdinspecteur: 2000 };
+  var SOORTEN = ['verhaal', 'gegenereerd'];
+  var LEVELS = RANGEN;
+  var MISDADEN = ['moord', 'diefstal', 'fraude', 'vermissing', 'chantage'];
 
   /* ---------- localStorage, met terugval als die niet werkt ---------- */
 
@@ -60,9 +65,9 @@
       bijgewerkt: nu,
       rang: 'agent',
       punten: 0,
-      // Per zaak-id of seed: { status: 'opgelost' | 'gefaald', punten, datum, keuze }
+      // Per zaak-id: { status: 'opgelost' | 'gefaald', punten, datum, keuze, soort, misdaad, level, titel, onderdelen }
       zaken: {},
-      // Per zaak-id een zaak die nog loopt: { geopend, gevraagd, ontmaskerd, markeringen, notities, misslagen }
+      // Per zaak-id een zaak die nog loopt: { geopend, gevraagd, ontmaskerd, markeringen, notities, misslagen, verhoord }
       lopend: {},
       // Per hoofdstuk-id van de Academie: datum van voltooien
       academie: {},
@@ -96,6 +101,18 @@
       s.lopend = lopend;
       s.versie = 3;
     }
+    if (s.versie === 3) {
+      // Versie 4: wie je hebt verhoord (voor de tijdlijn), en per afgesloten zaak soort, misdaad, level en titel.
+      var lp = {};
+      Object.keys(s.lopend || {}).forEach(function (id) { lp[id] = Object.assign({}, s.lopend[id], { verhoord: [] }); });
+      s.lopend = lp;
+      var zk = {};
+      Object.keys(s.zaken || {}).forEach(function (id) {
+        zk[id] = Object.assign({}, s.zaken[id], { soort: /^dienst-/.test(id) ? 'gegenereerd' : 'verhaal' });
+      });
+      s.zaken = zk;
+      s.versie = 4;
+    }
     return s;
   }
 
@@ -104,7 +121,7 @@
   }
 
   function nieuwLopend() {
-    return { geopend: [], gevraagd: [], ontmaskerd: [], markeringen: [], notities: '', misslagen: 0 };
+    return { geopend: [], gevraagd: [], ontmaskerd: [], markeringen: [], notities: '', misslagen: 0, verhoord: [] };
   }
 
   function schoonLopend(l) {
@@ -114,7 +131,8 @@
       ontmaskerd: tekstLijst(l.ontmaskerd),
       markeringen: tekstLijst(l.markeringen),
       notities: typeof l.notities === 'string' ? l.notities.slice(0, 50000) : '',
-      misslagen: typeof l.misslagen === 'number' && isFinite(l.misslagen) ? Math.max(0, Math.min(3, Math.floor(l.misslagen))) : 0
+      misslagen: typeof l.misslagen === 'number' && isFinite(l.misslagen) ? Math.max(0, Math.min(3, Math.floor(l.misslagen))) : 0,
+      verhoord: tekstLijst(l.verhoord)
     };
   }
 
@@ -125,6 +143,23 @@
       motief: typeof k.motief === 'string' ? k.motief : '',
       bewijs: tekstLijst(k.bewijs)
     };
+  }
+
+  function schoonOnderdelen(o) {
+    if (!isObject(o)) return null;
+    return { wie: o.wie === true, motief: o.motief === true, bewijs: o.bewijs === true };
+  }
+
+  // De rang die bij een aantal punten hoort.
+  function rangVoorPunten(punten) {
+    var uit = 'agent';
+    RANGEN.forEach(function (r) { if (punten >= DREMPELS[r]) uit = r; });
+    return uit;
+  }
+
+  // De hoogste van twee rangen.
+  function hoogste(a, b) {
+    return RANGEN.indexOf(a) >= RANGEN.indexOf(b) ? a : b;
   }
 
   /*
@@ -178,7 +213,12 @@
           status: z.status,
           punten: typeof z.punten === 'number' && isFinite(z.punten) ? z.punten : 0,
           datum: isDatum(z.datum) ? z.datum : null,
-          keuze: schoonKeuze(z.keuze)
+          keuze: schoonKeuze(z.keuze),
+          soort: SOORTEN.indexOf(z.soort) !== -1 ? z.soort : (/^dienst-/.test(id) ? 'gegenereerd' : 'verhaal'),
+          misdaad: MISDADEN.indexOf(z.misdaad) !== -1 ? z.misdaad : null,
+          level: LEVELS.indexOf(z.level) !== -1 ? z.level : null,
+          titel: typeof z.titel === 'string' ? z.titel.slice(0, 200) : null,
+          onderdelen: schoonOnderdelen(z.onderdelen)
         };
       });
     }
@@ -196,8 +236,8 @@
       versie: VERSIE,
       aangemaakt: isDatum(save.aangemaakt) ? save.aangemaakt : basis.aangemaakt,
       bijgewerkt: isDatum(save.bijgewerkt) ? save.bijgewerkt : basis.bijgewerkt,
-      rang: save.rang || basis.rang,
-      punten: typeof save.punten === 'number' ? save.punten : basis.punten,
+      rang: hoogste(save.rang || basis.rang, rangVoorPunten(typeof save.punten === 'number' ? Math.max(0, save.punten) : 0)),
+      punten: typeof save.punten === 'number' ? Math.max(0, save.punten) : basis.punten,
       zaken: zaken,
       lopend: lopend,
       academie: save.academie ? Object.assign({}, save.academie) : {},
@@ -333,6 +373,77 @@
     return { opgelost: opgelost, gefaald: gefaald };
   }
 
+  // De volgende rang en hoeveel punten je daarvoor nog nodig hebt (null op de hoogste rang).
+  function volgendeRang(save) {
+    var i = RANGEN.indexOf(save.rang);
+    if (i === RANGEN.length - 1) return null;
+    var volgende = RANGEN[i + 1];
+    return { rang: volgende, nodig: Math.max(0, DREMPELS[volgende] - save.punten) };
+  }
+
+  /*
+   * Sluit een zaak af na de eerste beschuldiging: bewaart de uitslag, telt de punten
+   * en past de rang aan. Geeft { save, oudeRang, nieuweRang } terug, of null als de
+   * zaak al was afgesloten (dan telt er niets).
+   */
+  function sluitZaak(id, uitslag) {
+    var uit = null;
+    wijzig(function (save) {
+      if (save.zaken[id]) return;
+      var oudeRang = save.rang;
+      save.zaken[id] = {
+        status: uitslag.opgelost ? 'opgelost' : 'gefaald',
+        punten: uitslag.punten,
+        datum: new Date().toISOString(),
+        keuze: schoonKeuze(uitslag.keuze),
+        soort: SOORTEN.indexOf(uitslag.soort) !== -1 ? uitslag.soort : 'verhaal',
+        misdaad: MISDADEN.indexOf(uitslag.misdaad) !== -1 ? uitslag.misdaad : null,
+        level: LEVELS.indexOf(uitslag.level) !== -1 ? uitslag.level : null,
+        titel: typeof uitslag.titel === 'string' ? uitslag.titel.slice(0, 200) : null,
+        onderdelen: schoonOnderdelen(uitslag.onderdelen)
+      };
+      save.punten = Math.max(0, save.punten + uitslag.punten);
+      save.rang = hoogste(save.rang, rangVoorPunten(save.punten));
+      uit = { oudeRang: oudeRang, nieuweRang: save.rang };
+    });
+    return uit;
+  }
+
+  // Statistieken over alle afgesloten zaken.
+  function statistiek(save) {
+    var ids = Object.keys(save.zaken);
+    var st = {
+      totaal: ids.length, opgelost: 0, gefaald: 0, punten: 0,
+      onderdelen: { wie: 0, motief: 0, bewijs: 0, bekend: 0 },
+      perSoort: { verhaal: { opgelost: 0, totaal: 0 }, gegenereerd: { opgelost: 0, totaal: 0 } },
+      perMisdaad: {},
+      reeks: 0, besteReeks: 0
+    };
+    MISDADEN.forEach(function (m) { st.perMisdaad[m] = { opgelost: 0, totaal: 0 }; });
+    var opDatum = ids.map(function (id) { return save.zaken[id]; }).sort(function (a, b) {
+      return String(a.datum || '').localeCompare(String(b.datum || ''));
+    });
+    var reeks = 0;
+    opDatum.forEach(function (z) {
+      var goed = z.status === 'opgelost';
+      if (goed) st.opgelost++; else st.gefaald++;
+      st.punten += z.punten;
+      var ps = st.perSoort[z.soort] || st.perSoort.verhaal;
+      ps.totaal++; if (goed) ps.opgelost++;
+      if (z.misdaad && st.perMisdaad[z.misdaad]) { st.perMisdaad[z.misdaad].totaal++; if (goed) st.perMisdaad[z.misdaad].opgelost++; }
+      if (z.onderdelen) {
+        st.onderdelen.bekend++;
+        if (z.onderdelen.wie) st.onderdelen.wie++;
+        if (z.onderdelen.motief) st.onderdelen.motief++;
+        if (z.onderdelen.bewijs) st.onderdelen.bewijs++;
+      }
+      reeks = goed ? reeks + 1 : 0;
+      st.besteReeks = Math.max(st.besteReeks, reeks);
+    });
+    st.reeks = reeks;
+    return st;
+  }
+
   // Wijzigingen uit een ander tabblad doorgeven.
   window.addEventListener('storage', function (e) {
     if (e.key === SLEUTEL) meld(laad());
@@ -360,6 +471,11 @@
   window.Motief.opslag = {
     VERSIE: VERSIE,
     RANGEN: RANGEN.slice(),
+    DREMPELS: Object.assign({}, DREMPELS),
+    rangVoorPunten: rangVoorPunten,
+    volgendeRang: volgendeRang,
+    sluitZaak: sluitZaak,
+    statistiek: statistiek,
     blijvend: opslagWerkt,
     laad: laad,
     bewaar: bewaar,

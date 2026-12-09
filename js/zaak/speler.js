@@ -15,6 +15,7 @@
   var el = dom.el;
   var notitieboek = M.notitieboek;
   var confronteren = M.confronteren;
+  var tijdlijn = M.tijdlijn;
 
   var MISDADEN = {
     moord: 'Moord',
@@ -38,6 +39,7 @@
     ['briefing', 'Briefing'],
     ['verhoren', 'Verhoren'],
     ['bewijs', 'Bewijs'],
+    ['tijdlijn', 'Tijdlijn'],
     ['notitieboek', 'Notitieboek'],
     ['beschuldigen', 'Beschuldigen']
   ];
@@ -54,7 +56,8 @@
     keuze: { daders: [], motief: null, bewijs: [] },
     oefenen: false,             // opnieuw spelen zonder punten
     uitslag: null,
-    nieuwBewijs: []             // ids van bewijs dat net is vrijgekomen
+    nieuwBewijs: [],            // ids van bewijs dat net is vrijgekomen
+    bouwstenen: null            // bij gegenereerde zaken: voor de namen van ruimtes
   };
 
   /* ---------- Laden ---------- */
@@ -142,6 +145,7 @@
       return false;
     }
     staat.zaak = zaak;
+    staat.bouwstenen = opties.bouwstenen || null;
     staat.verdachte = zaak.verdachten[0].id;
     staat.confronteer = null;
     staat.laatsteConfrontatie = null;
@@ -281,6 +285,7 @@
       briefing: toonBriefing,
       verhoren: toonVerhoren,
       bewijs: toonBewijs,
+      tijdlijn: function () { return tijdlijn.toon(z, lopend(), { bouwstenen: staat.bouwstenen, naam: persoonNaam, bewijsNummer: function (id) { return 'B' + bewijsNummer(id).replace(/D+/g, ''); } }); },
       notitieboek: function () { return notitieboek.toon(z, render); },
       beschuldigen: toonBeschuldigen,
       onthulling: toonOnthulling
@@ -397,6 +402,10 @@
     var l = lopend();
     var v = verdachte(staat.verdachte);
     var verkl = verklaring(v.id);
+    // Wie je verhoort, komt op de tijdlijn.
+    if (l.verhoord.indexOf(v.id) === -1) {
+      l = opslag.wijzigLopend(z.id, function (lp) { voegToe(lp.verhoord, v.id); });
+    }
 
     var keuze = el('ul', { class: 'polaroidrij polaroidrij--klein', 'aria-label': 'Kies wie je verhoort' }, z.verdachten.map(function (d) {
       var gekozen = d.id === v.id;
@@ -721,18 +730,20 @@
     };
     var b = beoordeel(z, keuze);
     var telt = !staat.oefenen && !opslag.laad().zaken[z.id];
+    var rang = null;
     if (telt) {
-      opslag.wijzig(function (s) {
-        s.zaken[z.id] = {
-          status: b.opgelost ? 'opgelost' : 'gefaald',
-          punten: b.punten,
-          datum: new Date().toISOString(),
-          keuze: keuze
-        };
-        s.punten = Math.max(0, s.punten + b.punten);
+      rang = opslag.sluitZaak(z.id, {
+        opgelost: b.opgelost,
+        punten: b.punten,
+        keuze: keuze,
+        soort: z.soort,
+        misdaad: z.misdaad,
+        level: z.level,
+        titel: z.titel,
+        onderdelen: { wie: b.wie, motief: b.motief, bewijs: b.bewijs }
       });
     }
-    staat.uitslag = { keuze: keuze, beoordeling: b, oefening: !telt };
+    staat.uitslag = { keuze: keuze, beoordeling: b, oefening: !telt, rang: rang };
     gaNaar('onthulling');
   }
 
@@ -764,6 +775,12 @@
       el('p', { class: 'papier__label', tekst: 'Onthulling' }),
       el('span', { class: 'stempel stempel--groot' + (b.opgelost ? '' : ' stempel--mislukt'), tekst: b.opgelost ? 'Opgelost' : 'Niet opgelost' }),
       el('p', { class: 'getypt onthulling__punten', tekst: punten }),
+      u.rang && u.rang.nieuweRang !== u.rang.oudeRang
+        ? el('p', { class: 'bevordering' }, [
+          el('span', { class: 'stempel stempel--bevorderd', tekst: 'Bevorderd' }),
+          el('span', { class: 'getypt', tekst: ' Je bent nu ' + opslag.rangNaam(u.rang.nieuweRang) + '.' })
+        ])
+        : null,
       el('table', { class: 'uitslag' }, [
         el('caption', { class: 'papier__label', tekst: 'Jouw beschuldiging' }),
         el('tbody', {}, [
@@ -842,6 +859,7 @@
             l.gevraagd = [];
             l.ontmaskerd = [];
             l.misslagen = 0;
+            l.verhoord = [];
           });
           staat.oefenen = true;
           staat.uitslag = null;

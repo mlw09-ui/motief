@@ -62,7 +62,9 @@ Alles begint op **Het Bureau**, de hub met vijf deuren.
 | Inspecteur | 5 | Subtiele leugens en valse sporen |
 | Hoofdinspecteur | 6 | Twee daders die elkaar dekken |
 
-Een beschuldiging bestaat uit drie delen: wie, welk motief en welk bewijs. Je krijgt punten per goed onderdeel, en een verkeerde beschuldiging kost punten. Zo stijg je in rang.
+Een beschuldiging bestaat uit drie delen: wie, welk motief en welk bewijs. Je krijgt punten per goed onderdeel, en een verkeerde beschuldiging kost punten. Zo stijg je in rang: Agent vanaf 0 punten, Rechercheur vanaf 400, Inspecteur vanaf 1000, Hoofdinspecteur vanaf 2000. Een rang die je hebt gehaald, raak je niet meer kwijt; bij een bevordering zet de onthulling de stempel BEVORDERD.
+
+De **Dossierkast** toont je rang met de rangladder en hoeveel punten je nog nodig hebt, statistieken (opgelost en gefaald, percentage, huidige en langste reeks, per onderdeel van de beschuldiging, per soort zaak en per misdaad) en het archief van afgesloten zaken met stempel, punten en datum.
 
 ### Een zaak spelen
 
@@ -75,6 +77,7 @@ Zo werkt de speler (gebouwd in fase 2):
 - **Geloofwaardigheid**: je begint elke zaak met 3, getoond als drie kleine stempeltjes. Een confrontatie zonder echte tegenstrijdigheid kost er één. Bij 0 kun je niet meer confronteren, geen vragen meer stellen en geen bewijs meer onderzoeken: je kunt alleen nog beschuldigen.
 - **Notitieboek**: zinnen markeren en eigen notities, per zaak bewaard.
 - **Beschuldigen**: kies wie (twee bij Hoofdinspecteur), het motief uit de motieven van alle verdachten, en een of meer onderzochte bewijsstukken. Daarna volgt de **onthulling** met de stempel OPGELOST of NIET OPGELOST, je score per onderdeel, de oplossing, de leugens en wat er echt gebeurde.
+- **Tijdlijn**: een raster van personen × tijdvakken van een half uur. Het vult zich met wat je hebt gelezen (de verklaringen van wie je hebt verhoord) en onderzocht (plek-feiten uit bewijs; sporen zonder naam krijgen een eigen rij). Botsingen worden niet gemarkeerd: die zie je zelf. Een bewering die je hebt ontmaskerd, staat doorgestreept.
 - **Punten**: juiste dader(s) +50, juist motief +25, minstens één sleutelbewijs gekozen +25 (motief en bewijs tellen alleen als de dader goed is). Verkeerde dader −25. Je totaal zakt nooit onder 0. Alleen je eerste beschuldiging telt; daarna kun je een zaak opnieuw spelen als oefenronde zonder punten.
 - Elke zaak gaat eerst door de checker; een afgekeurde zaak is niet speelbaar.
 
@@ -87,6 +90,7 @@ De save staat in `localStorage` en is te exporteren en importeren. Wordt de vorm
 | 1 | Rang, punten, opgeloste zaken, Academie, Naslag |
 | 2 | Lopende zaken: onderzocht bewijs, gestelde vragen, ontmaskerde beweringen, markeringen, notities |
 | 3 | Geloofwaardigheid per lopende zaak |
+| 4 | Per lopende zaak wie je hebt verhoord (tijdlijn); per afgesloten zaak soort, misdaad, level, titel en goede onderdelen (statistieken) |
 
 ## Het zaak-formaat
 
@@ -168,6 +172,9 @@ De kern: een verklaring is geen lap tekst, maar een rij losse **beweringen**. El
 - `bewering.onderwerp` (optioneel): waar de bewering over gaat, `waar`, `wanneer`, `met`, `kent`, `bezit` of `zag`.
 - `weerlegdDoor` zijn de stukken die de leugen **samen** weerleggen (een keten).
 - `doorvraag.nodig` is `null`, een bewijs-id (opent na onderzoeken) of een bewerings-id (opent zodra die leugen is ontmaskerd).
+- Een doorvraag heeft optioneel `soort` (`wie`, `janee`, `hoe`, `uitleg`, `waar`) en `antwoordSoort` (`persoon`, `niemand`, `ja`, `nee`, `omschrijving`, `uitleg`, `plek`); gegenereerde zaken hebben ze altijd. Het antwoord beantwoordt eerst de vraag (ja/nee, wie, waar), daarna mag er iets bij.
+- `doorvraag.verwijst` (optioneel): de ids van de personen die het antwoord noemt (`v1`, `s`, `g1`). Wie naar een ander verwijst, verwijst naar iemand die in de zaak bestaat.
+- `getuigen` (optioneel, bij gegenereerde zaken altijd): `[{ "id": "g1", "naam": "...", "rol": "..." }]`, mensen die geen verdachte zijn. Elke getuige heeft een eigen verklaring in het bewijs (`bewijs[].getuige` = het id).
 
 ## De generator
 
@@ -217,6 +224,8 @@ Elke zaak krijgt een **seed**: een nummer waarmee je precies dezelfde zaak opnie
 | Extraversie | Praat veel en geeft ongevraagd extra informatie |
 | Lage vriendelijkheid | Kortaf, wil niet meewerken, maakt zich daardoor verdacht |
 
+Persoonlijkheid laat je zien, je kondigt hem niet aan. Een prater weidt uit over bijzaken (de koffie, zijn zus aan de telefoon), een nerveus iemand verbetert zichzelf ("om negen uur. Of iets later? Nee."), een kortaf iemand wil door. Nooit zinnen als "ik praat graag" of "ik ben nu eenmaal nerveus".
+
 De nerveuze onschuldige en de kalme leugenaar zijn bewuste vallen: lichaamstaal bewijst niets, de inhoud wel.
 
 ## De checker
@@ -233,6 +242,8 @@ De checker test elke zaak automatisch, zodat jij nooit hoeft te spieken. Hij dra
 - **Het level klopt**: het aantal denkstappen past bij Agent, Rechercheur, Inspecteur of Hoofdinspecteur. Gegenereerde zaken hebben per verdachte minstens zoveel beweringen en doorvragen, en minstens zoveel bewijs, als hun level vraagt (Agent 6/5/10, Rechercheur 7/6/13, Inspecteur 7/6/15, Hoofdinspecteur 8/7/17), en er zit altijd een onschuldige in die verdacht oogt.
 - **De tekst is af**: geen lege plekken zoals `{naam}` en geen kapotte zinnen.
 - **Al het bewijs is bereikbaar**: via `vrijDoor` en `nodig` kun je vanaf het begin elk bewijsstuk en elke doorvraag bereiken, zonder kringetjes.
+- **Antwoord past** (`antwoord-past`): per doorvraag past het soort antwoord bij het soort vraag (wie → een persoon of niemand, ja/nee → ja of nee, waar → een plek), de vraag is echt die soort vraag, en het antwoord begint met het antwoord.
+- **Verwijzing bestaat** (`verwijzing-bestaat`): elke verwijzing naar een persoon gaat naar een verdachte, het slachtoffer of een getuige met een eigen verklaring in het bewijs. Geen "vraag het een buurman" zonder dat die buurman bestaat.
 
 Claude Code meldt alleen *geslaagd* of *gefaald* met het zaak-id of de seed, nooit de inhoud of de oplossing.
 
@@ -253,11 +264,12 @@ motief/
 │   ├── dom.js               ← hulpje om veilig HTML te bouwen
 │   ├── campagne.js          ← lijst met verhaalzaken
 │   ├── dienst.js            ← Dienst draaien: gegenereerde zaken
+│   ├── dossierkast.js       ← rangladder, statistieken, archief
 │   ├── zaak/
 │   │   ├── speler.js        ← een zaak spelen en beschuldigen
 │   │   ├── notitieboek.js
 │   │   ├── confronteren.js
-│   │   ├── tijdlijn.js
+│   │   ├── tijdlijn.js      ← raster personen × tijdvakken
 │   │   └── bewijsbord.js
 │   ├── generator/
 │   │   ├── generator.js
@@ -294,7 +306,7 @@ Bouw de zaken eerst en de training daarna: een spelbare zaak houdt je gemotiveer
    - Klaar als: 20 gegenereerde zaken op rij komen door de checker en voelen speelbaar.
 3b. ✅ **Generator v2** (na feedback op fase 3): langere zaken met verhaal, redeneerketens, verhalen van gelijke vorm, vijf misdaden, meer soorten leugens, wendingen en een variatietest.
    - Klaar als: honderden seeds komen door de checker (met de nieuwe regels `redeneerketen` en `geen-verraad`) en de variatietest slaagt.
-4. **Tijdlijn, rangen en dossierkast**: punten, rangen, statistieken.
+4. ✅ **Tijdlijn, rangen en dossierkast**: punten, rangen, statistieken. Eerst kregen doorvragen de regels `antwoord-past` en `verwijzing-bestaat`, kregen getuigen een naam en een eigen verklaring, en laat persoonlijkheid zich zien in gedrag in plaats van in aankondigingen.
    - Klaar als: je rang blijft bewaard na herladen en na export/import.
 5. **Academie: Het Brein**: het biases-verhaal, met bronnen.
    - Klaar als: alle hoofdstukken speelbaar zijn en elke bron te controleren is.
